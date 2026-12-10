@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>高校生物 〇×スワイプ【理系生物・全8章版】</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: #f8fafc;
+    }
+
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: 820px;
+        max-height: calc(100dvh - 2rem);
+      }
+    }
+
+    .swipe-card {
+      touch-action: pan-y;
+      will-change: transform, opacity;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    .swipe-card.animating {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .stamp {
+      opacity: 0;
+      transition: opacity 0.08s linear;
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.22em;
+    }
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.45em;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200">
+
+  <div id="app" class="app-shell w-full max-w-md sm:my-4 bg-white sm:rounded-[2rem] shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden relative">
+
+    <!-- ==================== 1. ホーム画面（4分野選択） ==================== -->
+    <div id="home-screen" class="flex-1 min-h-0 flex flex-col px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto">
+      <!-- ヘッダー -->
+      <div class="text-center mt-0.5 mb-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold tracking-wider mb-1.5 border border-emerald-100">
+          <span>HIGH SCHOOL BIOLOGY · CHAPTERS 1 - 8</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center justify-center gap-2">
+          <span>高校生物 〇×スワイプ</span>
+        </h1>
+        <p class="text-xs font-bold text-emerald-600 mt-0.5">
+          理系生物 全範囲（第1章〜第8章｜48テーマ・192種）
+        </p>
+        <p class="text-[11px] text-slate-500 mt-0.5">
+          右へスワイプで「〇」、左へスワイプで「×」
+        </p>
+      </div>
+
+      <!-- 総合定着度サマリーバナー -->
+      <button type="button" onclick="openAnalytics()" class="w-full mb-3 p-3 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-green-50 border border-emerald-100/90 hover:border-emerald-300 transition-all text-left group shadow-sm shrink-0">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">📊</span>
+            <span class="text-xs font-extrabold text-emerald-950">累計の学習定着度（第1章〜第8章）</span>
+          </div>
+          <span class="text-[11px] font-bold text-emerald-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+            章別分析を見る
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </span>
+        </div>
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden flex border border-emerald-100/80 mb-1.5">
+          <div id="home-bar-mastered" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+          <div id="home-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+          <span>習得済み: <strong id="home-mastered-count" class="text-emerald-600">0</strong> / <span id="home-total-count">48</span>テーマ (<span id="home-mastered-rate">0%</span>)</span>
+          <span id="home-review-badge" class="text-rose-500 hidden">要復習: <strong id="home-review-count">0</strong>テーマ</span>
+        </div>
+      </button>
+
+      <!-- 1回の出題数セレクター -->
+      <div class="mb-3 flex items-center justify-between bg-slate-100/90 px-3 py-2 rounded-xl border border-slate-200/70 shrink-0">
+        <span class="text-[11px] font-extrabold text-slate-600 flex items-center gap-1">
+          <span>🎯</span>
+          <span>1回の出題数</span>
+        </span>
+        <div id="question-limit-selector" class="flex items-center gap-1">
+          <button type="button" data-limit="10" onclick="setQuestionLimit(10)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm">10問</button>
+          <button type="button" data-limit="15" onclick="setQuestionLimit(15)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">15問</button>
+          <button type="button" data-limit="20" onclick="setQuestionLimit(20)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">20問</button>
+          <button type="button" data-limit="all" onclick="setQuestionLimit('all')" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">全問</button>
+        </div>
+      </div>
+
+      <!-- 分野選択カード一覧（4分野＋ミックス） -->
+      <div class="space-y-2 flex-1 flex flex-col justify-start sm:justify-center">
+        <!-- 1. 進化・細胞と分子（第1章・第2章） -->
+        <button type="button" onclick="startQuiz('cat1')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第1章〜第2章（12テーマ・48種）
+                </span>
+                <span id="home-cat-rate-cat1" class="text-[11px] font-extrabold text-emerald-100">定着度 0%</span>
+              </div>
+              <h2 class="text-sm font-extrabold tracking-tight">1. 生物の進化・細胞と分子</h2>
+              <p class="text-[10px] sm:text-[11px] text-emerald-50 mt-0.5 leading-snug">生命の起源・遺伝と進化・分類と系統・細胞小器官と骨格・生体膜・酵素と阻害</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 2. 代謝・遺伝情報の発現（第3章・第4章） -->
+        <button type="button" onclick="startQuiz('cat2')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-500 text-white shadow-md shadow-sky-500/20 hover:shadow-sky-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第3章〜第4章（12テーマ・48種）
+                </span>
+                <span id="home-cat-rate-cat2" class="text-[11px] font-extrabold text-sky-100">定着度 0%</span>
+              </div>
+              <h2 class="text-sm font-extrabold tracking-tight">2. 代謝・遺伝情報の発現</h2>
+              <p class="text-[10px] sm:text-[11px] text-sky-50 mt-0.5 leading-snug">呼吸と発酵・光合成とC4/CAM・細菌の炭素同化・DNA複製・転写翻訳と発現調節</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 3. 生殖と発生・動物の反応と行動（第5章・第6章） -->
+        <button type="button" onclick="startQuiz('cat3')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-md shadow-rose-500/20 hover:shadow-rose-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第5章〜第6章（12テーマ・48種）
+                </span>
+                <span id="home-cat-rate-cat3" class="text-[11px] font-extrabold text-rose-100">定着度 0%</span>
+              </div>
+              <h2 class="text-sm font-extrabold tracking-tight">3. 生殖と発生・動物の反応と行動</h2>
+              <p class="text-[10px] sm:text-[11px] text-rose-50 mt-0.5 leading-snug">受精と胚発生・誘導と体軸形成・被子植物の発生・受容器・ニューロンと筋収縮・行動</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 4. 植物の環境応答・生物群集と生態系（第7章・第8章） -->
+        <button type="button" onclick="startQuiz('cat4')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/20 hover:shadow-orange-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第7章〜第8章（12テーマ・48種）
+                </span>
+                <span id="home-cat-rate-cat4" class="text-[11px] font-extrabold text-amber-100">定着度 0%</span>
+              </div>
+              <h2 class="text-sm font-extrabold tracking-tight">4. 植物の環境応答・生物群集と生態系</h2>
+              <p class="text-[10px] sm:text-[11px] text-amber-50 mt-0.5 leading-snug">植物ホルモン・屈性と花芽形成・気孔開閉・個体群と生存曲線・物質生産と生物多様性</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- オプション：全範囲ランダムミックス -->
+        <button type="button" onclick="startQuiz('mix')" class="group w-full text-left p-2.5 rounded-2xl bg-slate-800 text-white shadow-md hover:bg-slate-700 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 mt-0.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-base shrink-0">
+                ⚡
+              </div>
+              <div>
+                <h3 id="mix-btn-title" class="text-xs sm:text-sm font-bold">全範囲 ランダムミックス（10問）</h3>
+                <p class="text-[10px] sm:text-[11px] text-slate-300">第1章〜第8章（全48テーマ・192パターン）から出題</p>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </button>
+      </div>
+
+      <!-- 操作ガイドフッター -->
+      <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-around text-xs text-slate-500 shrink-0">
+        <div class="flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 font-bold flex items-center justify-center text-[10px]">←</span>
+          <span>左スワイプで <strong>×</strong></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center text-[10px]">→</span>
+          <span>右スワイプで <strong>〇</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. クイズ画面（スワイプUI） ==================== -->
+    <div id="quiz-screen" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 relative overflow-hidden">
+      <div class="px-4 sm:px-5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-2.5 sm:pb-3 bg-white border-b border-slate-100 z-20 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <span>分野選択</span>
+          </button>
+          <span id="quiz-category-title" class="text-xs font-extrabold text-slate-700 tracking-wide truncate max-w-[48%]">生物の進化・細胞と分子</span>
+          <span id="quiz-progress-text" class="text-xs font-extrabold text-slate-600 tabular-nums">1 / 10問</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <div class="flex-1 min-h-0 relative flex items-center justify-center px-4 py-3 sm:p-5 overflow-hidden">
+        <div class="absolute inset-x-4 flex justify-between pointer-events-none opacity-25">
+          <div class="flex flex-col items-center text-rose-500">
+            <span class="text-2xl font-black">×</span>
+            <span class="text-[10px] font-bold">FALSE</span>
+          </div>
+          <div class="flex flex-col items-center text-emerald-500">
+            <span class="text-2xl font-black">〇</span>
+            <span class="text-[10px] font-bold">TRUE</span>
+          </div>
+        </div>
+
+        <div id="card-stack" class="relative w-full h-full max-h-[430px] flex items-center justify-center"></div>
+      </div>
+
+      <div class="px-6 pt-1.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7 flex items-center justify-center gap-8 z-20 shrink-0 bg-slate-50">
+        <button type="button" id="btn-false" onclick="triggerAnswer(false)" aria-label="誤り（×）" class="group w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-rose-200 text-rose-500 shadow-lg shadow-rose-500/10 hover:bg-rose-500 hover:text-white hover:border-rose-500 hover:scale-105 active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">誤り</span>
+        </button>
+
+        <div class="hidden sm:flex flex-col items-center text-[10px] text-slate-400 font-medium">
+          <span>ドラッグ or キー操作</span>
+          <span class="mt-0.5 px-2 py-0.5 bg-slate-200/70 rounded text-slate-500 font-mono">← / →</span>
+        </div>
+
+        <button type="button" id="btn-true" onclick="triggerAnswer(true)" aria-label="正しい（〇）" class="group w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-emerald-200 text-emerald-500 shadow-lg shadow-emerald-500/10 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 hover:scale-105 active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">正しい</span>
+        </button>
+      </div>
+
+      <!-- 解答フィードバック・解説オーバーレイ -->
+      <div id="feedback-overlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-30 flex items-end sm:items-center justify-center p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div id="feedback-modal" class="w-full max-h-[85dvh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-100 animate-pop-in">
+          <div class="flex items-center justify-between mb-3">
+            <div id="feedback-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-black"></div>
+            <div id="feedback-correct-answer" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full"></div>
+          </div>
+
+          <div id="feedback-question" class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3 leading-relaxed"></div>
+
+          <div class="mb-5">
+            <div class="text-[11px] font-extrabold text-emerald-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>ポイント解説</span>
+            </div>
+            <p id="feedback-explanation" class="text-sm text-slate-700 font-medium leading-relaxed"></p>
+          </div>
+
+          <button type="button" id="btn-next" onclick="nextQuestion()" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+            <span id="btn-next-text">次の問題へ</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. リザルト画面 ==================== -->
+    <div id="result-screen" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+      <div id="result-header" class="px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] bg-gradient-to-br from-slate-800 to-slate-900 text-white text-center shrink-0">
+        <span id="result-category-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/15 text-xs font-bold mb-1.5">
+          生物の進化・細胞と分子
+        </span>
+        <h2 class="text-lg font-extrabold">学習結果リザルト</h2>
+
+        <div class="mt-3 flex items-center justify-center gap-6">
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正解数</div>
+            <div class="text-2xl sm:text-3xl font-black mt-0.5">
+              <span id="result-score">0</span><span class="text-sm font-bold text-slate-400"> / <span id="result-total">10</span></span>
+            </div>
+          </div>
+          <div class="w-px h-9 bg-white/15"></div>
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正答率</div>
+            <div id="result-rate" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">0%</div>
+          </div>
+        </div>
+        <p id="result-message" class="text-xs text-slate-200 mt-2.5 font-medium"></p>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>📈</span>
+              <span>分野別の定着度・正答率</span>
+            </span>
+            <button type="button" onclick="openAnalytics()" class="text-xs font-extrabold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+              <span>全8章を見る</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <div id="session-category-breakdown" class="space-y-2 mb-3"></div>
+
+          <div class="pt-2.5 border-t border-slate-100">
+            <div class="text-[10px] font-bold text-slate-400 mb-1.5">累計の分野別 習得率（第1章〜第8章）</div>
+            <div class="grid grid-cols-2 gap-2 text-center" id="result-cumulative-mini"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-500 px-1 flex items-center justify-between">
+            <span>今回の解答履歴と解説</span>
+            <span>タップで解説開閉</span>
+          </div>
+          <div id="result-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div class="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-retry-wrong" onclick="retryWrongQuestions()" class="hidden w-full py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>間違えた問題だけ復習する（<span id="wrong-count">0</span>問）</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="retrySameCategory()" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-colors">
+            別パターンで再挑戦
+          </button>
+          <button type="button" onclick="goHome()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors">
+            分野選択に戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 学習定着度・分析ダッシュボード画面 ==================== -->
+    <div id="analytics-screen" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+      <div class="px-5 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
+        <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>ホーム</span>
+        </button>
+        <h2 class="text-sm font-black text-slate-800">学習定着度・分析レポート</h2>
+        <button type="button" onclick="confirmResetProgress()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 py-1 px-2 -mr-2 rounded-lg hover:bg-rose-50 transition-colors">
+          履歴リセット
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <div class="bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-700 rounded-2xl p-4 text-white shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-emerald-100">理系生物 全範囲（第1章〜第8章）</span>
+            <span id="analytics-overall-rate" class="text-xl font-black text-amber-300">0%</span>
+          </div>
+
+          <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden flex mb-2.5">
+            <div id="analytics-bar-mastered" class="bg-emerald-300 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="analytics-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-2 backdrop-blur-sm mb-3">
+            <div>
+              <div class="text-[10px] text-emerald-200 font-bold">● 習得済み</div>
+              <div id="analytics-cnt-mastered" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div class="border-x border-white/15">
+              <div class="text-[10px] text-rose-200 font-bold">● 要復習</div>
+              <div id="analytics-cnt-review" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-emerald-100 font-bold">● 未学習</div>
+              <div id="analytics-cnt-unanswered" class="text-sm font-black">48テーマ</div>
+            </div>
+          </div>
+
+          <div class="bg-white/15 rounded-xl p-3 text-xs leading-relaxed text-emerald-50 flex items-start gap-2">
+            <span class="text-base shrink-0">💡</span>
+            <p id="analytics-advice">まずは4分野の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <h3 class="text-xs font-extrabold text-slate-800 mb-3 flex items-center justify-between">
+            <span>分野別の定着度・累計正答率</span>
+            <span class="text-[10px] font-bold text-slate-400">緑:習得 / 赤:要復習 / 灰:未学習</span>
+          </h3>
+          <div id="analytics-categories-container" class="space-y-4"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold text-slate-800">章別（第1章〜第8章）定着度一覧</h3>
+            <span class="text-[10px] font-bold text-slate-400">タップでその章を練習</span>
+          </div>
+          <div id="analytics-units-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-practice-weak" onclick="startWeaknessDrill()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+          <span>🔥 苦手・要復習＋未学習の問題に集中挑戦（最大15問）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- カスタム確認ダイアログ -->
+    <div id="confirm-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl border border-slate-100 animate-pop-in text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl font-black">
+          !
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-1.5">学習履歴をリセットしますか？</h3>
+        <p class="text-xs text-slate-500 leading-relaxed mb-5">
+          これまでの正答数・習得済みステータス・章別データがすべて初期状態に戻ります。
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeConfirmModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+            キャンセル
+          </button>
+          <button type="button" onclick="executeResetProgress()" class="py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs transition-colors">
+            リセットする
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== JavaScript（問題データ & スワイプ制御 & 定着度分析） ==================== -->
+  <script>
+    /**
+     * 高校生物 〇×問題データベース【理系生物・全8章版】
+     * 全48テーマ × 同一暗記事項4バリエーション（〇2種・×2種）＝ 192パターン
+     * - cat1: 第1章 生物の進化（6テーマ）＋ 第2章 細胞と分子（6テーマ）
+     * - cat2: 第3章 代謝（6テーマ）＋ 第4章 遺伝情報の発現（6テーマ）
+     * - cat3: 第5章 生殖と発生（6テーマ）＋ 第6章 動物の反応と行動（6テーマ）
+     * - cat4: 第7章 植物の環境応答（6テーマ）＋ 第8章 生物群集と生態系（6テーマ）
+     */
+    const QUESTION_BANK = {
+      "cat1": [
+        // ===== 第1章：生物の進化（6テーマ） =====
+        {
+          "id": "bio1_1",
+          "subTag": "第1章｜生命の起源・化学進化と細胞内共生",
+          "variants": [
+            {
+              "question": "原始地球において無機物からアミノ酸や糖などの有機物が生成された過程を「化学進化」といい、約27億年前のシアノバクテリアが水を用いて光合成を始めたことで酸素が放出され、しま状鉄鉱層やオゾン層が形成された。",
+              "answer": true,
+              "explanation": "〇（正しい）です。大気中に酸素が蓄積したことで好気性生物が出現し、上空にオゾン層が形成されて有害な紫外線が遮られたことで生物の陸上進出が可能になりました。"
+            },
+            {
+              "question": "ミトコンドリアと葉緑体はそれぞれ独自の環状DNAをもち、細胞内で分裂によって増えることから、宿主細胞に好気性細菌とシアノバクテリアが取りこまれて共生した「細胞内共生説」が有力視されている。",
+              "answer": true,
+              "explanation": "〇（正しい）です。二重膜構造をもつことも細胞内共生の根拠の1つです。"
+            },
+            {
+              "question": "初期の独立栄養生物である紅色硫黄細菌や緑色硫黄細菌は、水を分解して酸素を発生する光合成を行い、約27億年前の地層にストロマトライトを残した。",
+              "answer": false,
+              "explanation": "×（誤り）です。初期の光合成細菌は硫化水素（H<sub>2</sub>S）などを電子供与体としており酸素を発生しません。水を分解して酸素を発生しストロマトライトを形成したのは「シアノバクテリア」です。"
+            },
+            {
+              "question": "初期の生命において、DNAが遺伝情報と酵素のような触媒作用の両方を担っていた時代を「DNAワールド」といい、のちにRNAが遺伝情報を担うようになった。",
+              "answer": false,
+              "explanation": "×（誤り）です。初期にRNAが遺伝情報と触媒作用（リボザイム）の両方を担っていたとする仮説を「RNAワールド」といい、現在がDNAワールドです。"
+            }
+          ]
+        },
+        {
+          "id": "bio1_2",
+          "subTag": "第1章｜突然変異とフレームシフト・染色体の変化",
+          "variants": [
+            {
+              "question": "DNAの塩基配列において、3の倍数でない個数の塩基が挿入または欠失すると、それ以降のコドンの読み枠がずれる「フレームシフト」が起こり、アミノ酸配列が大きく変化する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。1塩基の置換では1か所のアミノ酸変化や終止コドン化（または変化なし）にとどまりますが、フレームシフトはそれ以降のアミノ酸すべてが変わるため影響が大きくなります。"
+            },
+            {
+              "question": "同種の集団内の1%以上で見られる塩基配列の個体差を「遺伝的多型」といい、特定の1塩基対のみが異なる「一塩基多型（SNP）」や反復配列のくり返し回数の違いなどがある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。SNP（スニップ）は個人間の体質や疾患リスクの解析などに利用されます。"
+            },
+            {
+              "question": "鎌状赤血球貧血症は、ヘモグロビン遺伝子に3塩基対が挿入されるフレームシフトによって起こり、赤血球の酸素運搬能力が低下する遺伝病である。",
+              "answer": false,
+              "explanation": "×（誤り）です。鎌状赤血球貧血症は「1塩基の置換」によってグルタミン酸がバリンに置きかわることで生じる遺伝病です。"
+            },
+            {
+              "question": "体細胞の分裂時に生じた突然変異は配偶子を通じて必ず次世代に受け継がれるが、減数分裂時に配偶子に生じた突然変異は次世代に遺伝しない。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。進化に関係して次世代に受け継がれるのは「配偶子（生殖細胞）」に生じた突然変異であり、体細胞のみに生じた突然変異は遺伝しません。"
+            }
+          ]
+        },
+        {
+          "id": "bio1_3",
+          "subTag": "第1章｜減数分裂と遺伝子の独立・連鎖・組換え価",
+          "variants": [
+            {
+              "question": "減数分裂の第一分裂前期には相同染色体が対合して「二価染色体」を形成し、相同染色体間で染色体の一部が交換される「乗換え」によって新たな遺伝子の組み合わせ（組換え）が生じることがある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。第一分裂で相同染色体が分離して核相が 2n から n になり、第二分裂では複製された染色体（姉妹染色分体）が分離します。"
+            },
+            {
+              "question": "遺伝子型 AaBb の個体を検定交雑（aabb と交配）したとき、子の表現型〔AB〕：〔Ab〕：〔aB〕：〔ab〕が 1：1：1：1 なら独立、n：1：1：n（n＞1）なら連鎖しており組換え価は 2÷(2n＋2)×100（%）で求められる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。検定交雑では潜性ホモ接合体（abのみ）と交配するため、子の表現型の比がそのまま親（AaBb）の配偶子の分離比になります。"
+            },
+            {
+              "question": "連鎖している2つの遺伝子の間で「二重乗換え」が起こった場合、それらの遺伝子の連鎖関係は1回だけ乗換えが起こった場合と同じになる。",
+              "answer": false,
+              "explanation": "×（誤り）です。同じ2つの遺伝子の間で2回乗換え（二重乗換え）が起こると元に戻るため、連鎖関係は「乗換えが起こらなかったとき」と同じになります。"
+            },
+            {
+              "question": "ヒトの生殖細胞の形成では、減数分裂の第一分裂終了時に核相が 2n のまま維持され、第二分裂終了時に初めて核相が n になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。相同染色体が両極へ分かれる「第一分裂終了時」に染色体数が半減して核相は n になります。"
+            }
+          ]
+        },
+        {
+          "id": "bio1_4",
+          "subTag": "第1章｜集団遺伝学・遺伝的浮動とハーディ-ワインベルグの法則",
+          "variants": [
+            {
+              "question": "十分な大きさの集団で自由交配が行われ、突然変異・自然選択・個体の移出入がない場合、世代を経ても遺伝子頻度は変化せず、遺伝子型頻度は (pA＋qa)<sup>2</sup> ＝ p<sup>2</sup>AA＋2pqAa＋q<sup>2</sup>aa で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。これをハーディ・ワインベルグの法則といい、遺伝子平衡が保たれます。"
+            },
+            {
+              "question": "自然選択とは無関係に偶然によって遺伝子頻度が変化する現象を「遺伝的浮動」といい、集団の個体数が小さいほど（びん首効果などの際）その影響は大きくなる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。木村資生の中立説では、分子レベルの進化の多くは中立的な突然変異が遺伝的浮動によって集団内に固定されることで起こるとされます。"
+            },
+            {
+              "question": "遺伝的浮動による遺伝子頻度の偶然の変動は、集団の個体数が大きいほど顕著に現れ、小さな集団ではほとんど起こらない。",
+              "answer": false,
+              "explanation": "×（誤り）です。偶然の偏りは試行回数（個体数）が少ないほど大きくなるため、遺伝的浮動の影響は「集団が小さいほど」大きくなります。"
+            },
+            {
+              "question": "外観や働きは異なるが同じ基本構造をもつ器官を「相似器官」といい、異なる系統の生物が似た環境に適応して似た形態をもつようになる現象を「適応放散」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。共通祖先からの多様化が「適応放散（相同器官）」であり、異なる系統が似た環境で似た形態になるのが「収れん（相似器官）」です。"
+            }
+          ]
+        },
+        {
+          "id": "bio1_5",
+          "subTag": "第1章｜生物の分類・3ドメイン説と分子時計",
+          "variants": [
+            {
+              "question": "ウーズらはリボソームRNA（rRNA）の塩基配列に基づく分子系統解析から、生物を「細菌（バクテリア）」「アーキア（古細菌）」「真核生物（ユーカリア）」の3ドメインに分類した。",
+              "answer": true,
+              "explanation": "〇（正しい）です。アーキアは原核生物ですが、細胞膜の脂質や細胞壁の成分（ペプチドグリカンを含まない）が細菌と異なり、真核生物により近縁です。"
+            },
+            {
+              "question": "DNAの塩基配列やタンパク質のアミノ酸配列の変化速度が遺伝子ごとにほぼ一定である性質を「分子時計」といい、タンパク質の機能に重要な部位ほど自然選択で排除されやすいため変化速度が小さい。",
+              "answer": true,
+              "explanation": "〇（正しい）です。逆にイントロンやコドンの3番目の塩基など形質に影響しにくい部位ほど中立的な変異が蓄積しやすく、変化速度が大きくなります。"
+            },
+            {
+              "question": "リンネが考案した二名法による学名は「科名＋属名」の2語で表され、分類階級は小さい方から「種 ＜ 科 ＜ 属 ＜ 目 ＜ 綱 ＜ 門 ＜ 界」の順である。",
+              "answer": false,
+              "explanation": "×（誤り）です。学名は「属名＋種小名」で表し、分類階級は小さい方から「種 ＜ 属 ＜ 科 ＜ 目 ＜ 綱 ＜ 門 ＜ 界 ＜ ドメイン」です。"
+            },
+            {
+              "question": "タンパク質の機能に極めて重要な部位のアミノ酸配列は、適応的な変異が次々と起こるため、機能に無関係なイントロンよりも変化速度が大きい。",
+              "answer": false,
+              "explanation": "×（誤り）です。重要な部位の変異は生存に不利になり自然選択で排除されるため、変化速度は「小さい」です。"
+            }
+          ]
+        },
+        {
+          "id": "bio1_6",
+          "subTag": "第1章｜種分化と霊長類・人類の進化",
+          "variants": [
+            {
+              "question": "山や海などの地理的隔離によって遺伝子プールが分断され、それぞれの環境に適応して生殖的隔離が生じる種分化を「異所的種分化」といい、植物では染色体の倍数化によって短期間に「同所的種分化」が起こることがある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。二倍体どうしの雑種が倍数化して四倍体になると、もとの二倍体と交配しても三倍体（不稔）になるため即座に生殖的隔離が生じます。"
+            },
+            {
+              "question": "霊長類は樹上生活への適応として平爪・拇指対向性・両眼の前面配置による立体視を発達させ、人類は直立二足歩行に伴い大後頭孔が頭骨の真下に位置し、骨盤が横広になり、足の裏に土踏まずが形成された。",
+              "answer": true,
+              "explanation": "〇（正しい）です。人類はサヘラントロプス・アウストラロピテクス（猿人）→ホモ・エレクトス（原人）→ホモ・ネアンデルターレンシス（旧人）→ホモ・サピエンス（新人）へと進化しました。"
+            },
+            {
+              "question": "人類は直立二足歩行を行うようになったことで、内臓を支えるために骨盤は「縦長で幅が狭く」なり、頭骨の大後頭孔は頭骨の「後方斜め」に位置するようになった。",
+              "answer": false,
+              "explanation": "×（誤り）です。直立姿勢で内臓を支えるため骨盤は「縦が短く幅が広く（横広）」なり、重い頭を脊柱の真上で支えるため大後頭孔は「頭骨の真下」に位置します。"
+            },
+            {
+              "question": "サヘラントロプスやアウストラロピテクスなどの猿人はすでに脳容積が約 1500 mL に達しており、火や精巧な石器を使用してアフリカから世界中に拡散した。",
+              "answer": false,
+              "explanation": "×（誤り）です。猿人の脳容積は約 350〜550 mL でチンパンジーと同程度です。火や石器を使ったのは原人（ホモ・エレクトス、約1000 mL）、脳容積約1500 mL で世界中に拡散したのは新人（ホモ・サピエンス）です。"
+            }
+          ]
+        },
+        // ===== 第2章：細胞と分子（6テーマ） =====
+        {
+          "id": "bio2_1",
+          "subTag": "第2章｜細胞の構成物質と細胞小器官",
+          "variants": [
+            {
+              "question": "細胞を構成する物質は水が最も多く、次いで動物細胞ではタンパク質、植物細胞では細胞壁のセルロースを含むため炭水化物が2番目に多い。",
+              "answer": true,
+              "explanation": "〇（正しい）です。水分子は極性分子で水素結合を形成するため比熱が大きく、生体内の急激な温度変化を緩和します。"
+            },
+            {
+              "question": "粗面小胞体のリボソームで合成された分泌タンパク質は、小胞に包まれてゴルジ体へ運ばれ糖鎖付加などの修飾を受けたあと、分泌小胞として細胞膜と融合しエキソサイトーシスで細胞外へ分泌される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、ゴルジ体から生じるリソソームは加水分解酵素を含み、細胞内の不要物質を分解するオートファジーに関与します。"
+            },
+            {
+              "question": "細胞分画法で細胞小器官を遠心分離する際は、浸透圧によって細胞小器官が吸水して破裂するのを防ぐため、純水（蒸留水）を等張液として用いる。",
+              "answer": false,
+              "explanation": "×（誤り）です。純水は低張液であるため細胞小器官が破裂してしまいます。細胞分画法では「等張なスクロース溶液」などを冷却して用います。"
+            },
+            {
+              "question": "滑面小胞体は表面に多数のリボソームが付着しており、分泌タンパク質や膜タンパク質の合成を盛んに行う細胞小器官である。",
+              "answer": false,
+              "explanation": "×（誤り）です。リボソームが付着しているのは「粗面小胞体」です。滑面小胞体はリボソームが付着しておらず、脂質の合成やカルシウムイオンの貯蔵などに関わります。"
+            }
+          ]
+        },
+        {
+          "id": "bio2_2",
+          "subTag": "第2章｜細胞骨格・モータータンパク質と細胞間結合",
+          "variants": [
+            {
+              "question": "細胞骨格には直径の小さい順に「アクチンフィラメント（約7 nm）」「中間径フィラメント（8〜12 nm）」「微小管（約25 nm）」があり、モータータンパク質のミオシンはアクチンフィラメント上を、キネシンやダイニンは微小管上をATPを用いて移動する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。植物細胞の細胞質流動はアクチンフィラメントとミオシン、鞭毛・繊毛運動や紡錘糸での物質輸送は微小管とダイニン・キネシンが関わります。"
+            },
+            {
+              "question": "動物の細胞間結合のうち、細胞間隙をふさいで物質の通過を防ぐのが「密着結合」、細胞骨格と結びついて機械的強度を保つのが「固定結合（接着結合・デスモソーム）」、低分子やイオンを通す通路をつくるのが「ギャップ結合」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。植物細胞では隣接細胞と細胞質が連絡する「原形質連絡」がギャップ結合と似た物質輸送の役割を果たします。"
+            },
+            {
+              "question": "細胞骨格の中で最も太い微小管は「アクチン」が重合してできており、最も細いアクチンフィラメントは「チューブリン」が重合してできている。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。最も太い（約25 nm）微小管は「チューブリン」、最も細い（約7 nm）アクチンフィラメントは「アクチン」からなります。"
+            },
+            {
+              "question": "動物の細胞間結合のうち「ギャップ結合」は、隣接する細胞の膜どうしを隙間なく密着させ、体内と体外の間で水やイオンが漏れるのを完全に防いでいる。",
+              "answer": false,
+              "explanation": "×（誤り）です。隙間をふさぐのは「密着結合」です。ギャップ結合は円筒状の膜タンパク質で隣接細胞をつなぎ、低分子物質やイオンを通過させて細胞間の情報伝達に関わります。"
+            }
+          ]
+        },
+        {
+          "id": "bio2_3",
+          "subTag": "第2章｜生体膜の構造（流動モザイクモデル）と浸透圧",
+          "variants": [
+            {
+              "question": "生体膜は、リン脂質が親水性の頭部を外側、疎水性の尾部を内側に向けて二重層をつくり、その中に膜タンパク質がモザイク状に分布して自由に移動できる「流動モザイクモデル」の構造をとる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。O<sub>2</sub> や CO<sub>2</sub> などの疎水性分子や極めて小さな分子は脂質二重層を通過できますが、イオンやグルコースなどは輸送タンパク質を介して通過します。"
+            },
+            {
+              "question": "細胞を高張液に浸すと細胞内から外へ水が移動して動物細胞は収縮し、植物細胞では細胞膜が細胞壁から離れる「原形質分離」が起こる。また、植物細胞が吸水して膨圧が最大になった状態を「最大膨潤」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。植物細胞の吸水力は「吸水力 ＝ 細胞の浸透圧 − 膨圧」で表され、最大膨潤時には細胞の浸透圧と膨圧が等しくなり吸水力は 0 になります。"
+            },
+            {
+              "question": "生体膜を構成するリン脂質は、疎水性の尾部を膜の外側（水側）に向け、親水性の頭部を膜の内側に向けて向き合う二重層構造を形成している。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。水と馴染みやすい「親水性の頭部」を外側（水側）に、水をはじく「疎水性の尾部」を内側に向けて二重層を形成します。"
+            },
+            {
+              "question": "赤血球などの動物細胞を「低張液（蒸留水など）」に浸すと、細胞内の水が外部へ急速に流出するため、細胞はしわしわに収縮する。",
+              "answer": false,
+              "explanation": "×（誤り）です。低張液に浸すと水が「細胞外から細胞内へ」流入し、動物細胞は膨張して破裂（溶血）します。"
+            }
+          ]
+        },
+        {
+          "id": "bio2_4",
+          "subTag": "第2章｜タンパク質の立体構造と変性",
+          "variants": [
+            {
+              "question": "ポリペプチドのアミノ酸配列順序を「一次構造」、水素結合による部分的なαヘリックスやβシート構造を「二次構造」、さらにジスルフィド結合（S-S結合）などで折りたたまれた全体の立体構造を「三次構造」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ヘモグロビンのように三次構造をもつ複数のポリペプチド（サブユニット）が集合した構造を「四次構造」といいます。"
+            },
+            {
+              "question": "高温や強酸・強アルカリなどの条件によって水素結合やS-S結合が切れ、一次構造（ペプチド結合）は保たれたまま立体構造が変化して機能を失う現象を「変性（失活）」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。変性ではアミノ酸の並び順（一次構造）自体は壊れませんが、活性部位などの立体構造が崩れるため機能が失われます。"
+            },
+            {
+              "question": "隣りあうアミノ酸どうしは、一方のアミノ基と他方のカルボキシ基の間から水1分子が取れて「グリコシド結合」を形成し、ポリペプチドとなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。アミノ酸どうしの結合は「ペプチド結合」です。グリコシド結合は糖どうしの結合です。"
+            },
+            {
+              "question": "タンパク質が高温や強酸によって「変性」すると、アミノ酸どうしをつなぐペプチド結合がすべて切断され、一次構造そのものが破壊される。",
+              "answer": false,
+              "explanation": "×（誤り）です。変性では水素結合やS-S結合などが切れて二次・三次構造（立体構造）が変化しますが、一次構造（ペプチド結合）は保たれます。"
+            }
+          ]
+        },
+        {
+          "id": "bio2_5",
+          "subTag": "第2章｜酵素の反応速度・競争的阻害と非競争的阻害",
+          "variants": [
+            {
+              "question": "酵素は反応の「活性化エネルギー」を小さくして反応を促進する生体触媒であり、基質濃度を上げていくとすべての酵素が酵素-基質複合体となるため、最大反応速度に達して一定になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。酵素濃度を2倍にすると、飽和時の最大反応速度も2倍になります。"
+            },
+            {
+              "question": "基質と似た構造の物質が活性部位に結合する「競争的阻害」では基質濃度を十分高くすると最大反応速度に達するが、アロステリック部位に結合する「非競争的阻害」では基質濃度を上げても最大反応速度が低下したままになる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。代謝経路の最終産物が初期段階の酵素のアロステリック部位に結合して反応を抑えるしくみを「フィードバック阻害（フィードバック調節）」といいます。"
+            },
+            {
+              "question": "酵素は化学反応の「活性化エネルギー」を大きくすることで反応速度を高め、反応終了後は生成物とともに消費されて減少する。",
+              "answer": false,
+              "explanation": "×（誤り）です。酵素は活性化エネルギーを「小さく」することで反応を促進し、反応の前後で自身は変化せず消費されません。"
+            },
+            {
+              "question": "酵素の活性部位以外の部位（アロステリック部位）に阻害物質が結合する「非競争的阻害」では、基質の濃度を十分に高くすれば阻害が解除され、阻害物質がないときと同じ最大反応速度に達する。",
+              "answer": false,
+              "explanation": "×（誤り）です。基質濃度を高くして阻害が解除されるのは「競争的阻害」です。非競争的阻害では基質濃度を上げても最大反応速度は回復しません。"
+            }
+          ]
+        },
+        {
+          "id": "bio2_6",
+          "subTag": "第2章｜膜輸送タンパク質と受容体",
+          "variants": [
+            {
+              "question": "膜輸送のうち、イオンチャネルや水分子を通す「アクアポリン」を介した移動は濃度勾配に従う「受動輸送」であり、ATPのエネルギーを使って濃度勾配に逆らって物質を運ぶ輸送を「能動輸送」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ナトリウムポンプ（Na<sup>+</sup>-K<sup>+</sup> ATPアーゼ）はATPを分解して細胞内から外へ Na<sup>+</sup> を排出し、細胞外から内へ K<sup>+</sup> を取りこみます。"
+            },
+            {
+              "question": "細胞膜の受容体には、情報伝達物質が結合するとイオンが通過する「イオンチャネル型受容体」と、立体構造が変化して細胞内の酵素活性化や遺伝子発現を調節する「イオンチャネル型ではない受容体」がある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。神経伝達物質の受容体にはイオンチャネル型が多く、多くのペプチドホルモンなどの受容体はイオンチャネル型ではありません。"
+            },
+            {
+              "question": "ナトリウムポンプはATPのエネルギーを用いた能動輸送によって、細胞外から細胞内へ Na<sup>+</sup> を取りこみ、細胞内から細胞外へ K<sup>+</sup> を排出している。",
+              "answer": false,
+              "explanation": "×（誤り）です。イオンの向きが逆です。ナトリウムポンプは細胞内から細胞外へ「Na<sup>+</sup>」を排出し、細胞外から細胞内へ「K<sup>+</sup>」を取りこみます。"
+            },
+            {
+              "question": "細胞膜に存在する「アクアポリン」は、ATPのエネルギーを使って濃度勾配に逆らいグルコースを細胞内に能動輸送する担体タンパク質である。",
+              "answer": false,
+              "explanation": "×（誤り）です。アクアポリンは「水分子」のみを濃度勾配に従って通過させるチャネルタンパク質（受動輸送）です。"
+            }
+          ]
+        }
+      ],
+      "cat2": [
+        // ===== 第3章：代謝（6テーマ） =====
+        {
+          "id": "bio3_1",
+          "subTag": "第3章｜酸化還元反応と補酵素（NAD+・FAD・NADP+）",
+          "variants": [
+            {
+              "question": "生体内の酸化還元反応では電子の受け渡しを仲立ちする補酵素がはたらき、呼吸では酸化型の NAD<sup>+</sup> と FAD が電子と H<sup>+</sup> を受け取って還元型の NADH と FADH<sub>2</sub> になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。光合成では酸化型の NADP<sup>+</sup> が還元されて還元型の NADPH となり、カルビン回路での CO<sub>2</sub> 還元に利用されます。"
+            },
+            {
+              "question": "化学においてある原子や分子が電子を失うことを「酸化」、電子を受け取ることを「還元」といい、脱水素酵素による反応では基質から水素（H<sup>+</sup> と電子）が奪われて酸化される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ツンベルク管の実験では、コハク酸から奪われた電子によって青色のメチレンブルー（Mb）が還元され無色の還元型Mbに変化します。"
+            },
+            {
+              "question": "光合成において、酸化還元反応の電子の運搬体としてはたらく補酵素は NAD<sup>+</sup> と FAD であり、呼吸においては NADP<sup>+</sup> がはたらく。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。呼吸ではたらくのは「NAD<sup>+</sup> と FAD」、光合成ではたらくのは「NADP<sup>+</sup>」です。"
+            },
+            {
+              "question": "ツンベルク管にコハク酸脱水素酵素液とメチレンブルーを入れ、真空ポンプで脱気せずに空気を残したまま反応させると、メチレンブルーは速やかに無色に変化する。",
+              "answer": false,
+              "explanation": "×（誤り）です。管内に酸素が残っていると、奪われた電子と水素がメチレンブルーではなく酸素と結びついて水になるため、青色は脱色されません。"
+            }
+          ]
+        },
+        {
+          "id": "bio3_2",
+          "subTag": "第3章｜呼吸の3過程（解糖系・クエン酸回路・電子伝達系）",
+          "variants": [
+            {
+              "question": "グルコース1分子の呼吸では、サイトゾルの「解糖系」で2ATP、ミトコンドリアのマトリックスの「クエン酸回路」で2ATP、内膜の「電子伝達系」で約28ATPが合成され、合計約32分子のATPが生じる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。解糖系とクエン酸回路でのATP合成を「基質レベルのリン酸化」、電子伝達系でのATP合成を「酸化的リン酸化」といいます。"
+            },
+            {
+              "question": "電子伝達系では、NADH や FADH<sub>2</sub> から渡された電子が内膜を流れるエネルギーで H<sup>+</sup> がマトリックスから膜間へ輸送され、その濃度勾配に従って H<sup>+</sup> がATP合成酵素を通ってマトリックスへもどるときにATPが合成される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電子伝達系を流れた電子は最終的に酸素（O<sub>2</sub>）を還元して水（H<sub>2</sub>O）を生じます。"
+            },
+            {
+              "question": "クエン酸回路はミトコンドリアの「内膜」で行われ、ここで酸素が消費されて水が生じるとともに、グルコース1分子当たり約28分子のATPが合成される。",
+              "answer": false,
+              "explanation": "×（誤り）です。それは「電子伝達系」の説明です。クエン酸回路はミトコンドリアの「マトリックス」で行われ、CO<sub>2</sub> と NADH・FADH<sub>2</sub> および2分子のATPが生じます。"
+            },
+            {
+              "question": "電子伝達系では、H<sup>+</sup> が膜間からマトリックスへ能動輸送されてマトリックス側の H<sup>+</sup> 濃度が高くなり、ATP合成酵素を通って膜間へ流出する際にATPが合成される。",
+              "answer": false,
+              "explanation": "×（誤り）です。向きが逆です。H<sup>+</sup> は「マトリックスから膜間へ」輸送されて膜間の濃度が高くなり、ATP合成酵素を通って「膜間からマトリックスへ」もどるときにATPが合成されます。"
+            }
+          ]
+        },
+        {
+          "id": "bio3_3",
+          "subTag": "第3章｜発酵と呼吸商（RQ）",
+          "variants": [
+            {
+              "question": "酸素がない条件下では電子伝達系が働かず NADH を NAD<sup>+</sup> にもどせないため、酵母はピルビン酸を脱炭酸して生じたアセトアルデヒドで NADH を酸化してエタノールと CO<sub>2</sub> を生じ（アルコール発酵）、乳酸菌はピルビン酸で NADH を酸化して乳酸を生じる（乳酸発酵）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。どちらの発酵も解糖系を継続させるために NAD<sup>+</sup> を再生しており、グルコース1分子当たり2分子のATPが合成されます。"
+            },
+            {
+              "question": "呼吸において「呼吸商（RQ）＝ 放出した CO<sub>2</sub> の体積 ÷ 吸収した O<sub>2</sub> の体積」は呼吸基質によって決まり、炭水化物は 1.0、タンパク質（アミノ酸）は約 0.8、脂肪は約 0.7 である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。脂肪は分子中の酸素原子の割合が少ないため、酸化に多くの O<sub>2</sub> を必要とし呼吸商が最も小さく（約0.7）なります。"
+            },
+            {
+              "question": "酵母が行うアルコール発酵では CO<sub>2</sub> は発生せずエタノールのみが生成され、乳酸菌が行う乳酸発酵では乳酸とともに2分子の CO<sub>2</sub> が発生する。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。アルコール発酵ではエタノールとともに「2CO<sub>2</sub>」が発生し、乳酸発酵では CO<sub>2</sub> は発生せず乳酸のみが生じます。"
+            },
+            {
+              "question": "呼吸基質ごとの呼吸商（RQ）の値は、炭水化物が約 0.7、脂肪が 1.0 であり、脂肪を呼吸基質としたときの方が吸収した O<sub>2</sub> に対する放出 CO<sub>2</sub> の割合が大きい。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。炭水化物の呼吸商が「1.0」、脂肪の呼吸商が「約 0.7」です。"
+            }
+          ]
+        },
+        {
+          "id": "bio3_4",
+          "subTag": "第3章｜光合成のしくみ（チラコイド膜とストロマ）",
+          "variants": [
+            {
+              "question": "葉緑体のチラコイド膜では、光化学系Ⅱで水が分解されて O<sub>2</sub> が発生し、光化学系Ⅰを経て NADP<sup>+</sup> が還元されて NADPH が生じるとともに、チラコイド内腔へ輸送された H<sup>+</sup> がストロマ側へもどる濃度勾配でATPが合成される（光リン酸化）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。光合成の電子伝達系では H<sup>+</sup> がストロマ側からチラコイド内腔へ輸送されるため、チラコイド内側の H<sup>+</sup> 濃度が高くなります。"
+            },
+            {
+              "question": "ストロマのカルビン回路では、CO<sub>2</sub> が炭素数5のリブロース二リン酸（RuBP）と結合して炭素数3のホスホグリセリン酸（PGA）となり、チラコイドでつくられた ATP と NADPH を用いてグリセルアルデヒドリン酸（GAP）へと還元される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。生成されたGAPの一部から有機物（スクロースやデンプン）が合成され、残りはATPを使ってRuBPの再生に利用されます。"
+            },
+            {
+              "question": "光合成において、水が分解されて酸素（O<sub>2</sub>）が発生するのは「光化学系Ⅰ」であり、NADP<sup>+</sup> が還元されて NADPH が生成されるのは「光化学系Ⅱ」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。水の分解による酸素発生は「光化学系Ⅱ」、NADPHの生成は「光化学系Ⅰ」で起こります。"
+            },
+            {
+              "question": "葉緑体のチラコイド膜では、電子伝達に伴って H<sup>+</sup> がチラコイド内側からストロマ側へ能動輸送され、H<sup>+</sup> がチラコイド内側へもどるときにATP合成酵素によりATPが合成される。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。H<sup>+</sup> は「ストロマ側からチラコイド内側へ」輸送されてチラコイド内の濃度が高くなり、ATP合成酵素を通って「チラコイド内側からストロマ側へ」もどるときにATPが合成されます。"
+            }
+          ]
+        },
+        {
+          "id": "bio3_5",
+          "subTag": "第3章｜C3植物・C4植物・CAM植物の比較",
+          "variants": [
+            {
+              "question": "トウモロコシやサトウキビなどの C<sub>4</sub>植物は、葉肉細胞で CO<sub>2</sub> を炭素数4のオキサロ酢酸・リンゴ酸として固定したのち維管束鞘細胞へ運んで CO<sub>2</sub> を放出するため、カルビン回路周囲の CO<sub>2</sub> 濃度を高められ高温・乾燥下で有利に光合成できる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。C<sub>3</sub>植物の葉には発達した葉緑体をもつ維管束鞘細胞は見られませんが、C<sub>4</sub>植物では維管束鞘細胞にも発達した葉緑体がありそこでカルビン回路が働きます。"
+            },
+            {
+              "question": "サボテンやベンケイソウなどの CAM植物は、昼間の蒸散を防ぐため夜間に気孔を開いて取りこんだ CO<sub>2</sub> をリンゴ酸として液胞に貯蔵し、昼間は気孔を閉じたままリンゴ酸から CO<sub>2</sub> を取り出してカルビン回路で光合成を行う。",
+              "answer": true,
+              "explanation": "〇（正しい）です。C<sub>4</sub>植物は「空間的（葉肉細胞と維管束鞘細胞）」に、CAM植物は「時間的（夜間と昼間）」に CO<sub>2</sub> 固定とカルビン回路を分けています。"
+            },
+            {
+              "question": "C<sub>4</sub>植物では、取りこまれた CO<sub>2</sub> が最初に炭素数3のホスホグリセリン酸（PGA）として固定され、C<sub>3</sub>植物では最初に炭素数4のオキサロ酢酸として固定される。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。最初に炭素数3の化合物（PGA）をつくるのが「C<sub>3</sub>植物」、最初に炭素数4の化合物（オキサロ酢酸）をつくるのが「C<sub>4</sub>植物」です。"
+            },
+            {
+              "question": "CAM植物は乾燥した砂漠などに適応した植物であり、昼間に気孔を開いて大気中の CO<sub>2</sub> を取りこみ、夜間に気孔を閉じてカルビン回路を働かせる。",
+              "answer": false,
+              "explanation": "×（誤り）です。昼夜の働きが逆です。CAM植物は「夜間」に気孔を開いて CO<sub>2</sub> をリンゴ酸として液胞に貯蔵し、「昼間」に気孔を閉じて光合成（カルビン回路）を行います。"
+            }
+          ]
+        },
+        {
+          "id": "bio3_6",
+          "subTag": "第3章｜光合成色素・光合成細菌と化学合成細菌",
+          "variants": [
+            {
+              "question": "植物の緑葉のクロロフィル a・b はおもに赤色光と青色（青紫色）光を吸収し緑色光をほとんど吸収しないため葉は緑色に見え、クロマトグラフィーで分離すると各色素固有の Rf値（色素の移動距離 ÷ 展開液の移動距離）を示す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。作用スペクトルとクロロフィルの吸収スペクトルがよく一致することから、赤色光と青色光が光合成に有効であることがわかります。"
+            },
+            {
+              "question": "紅色硫黄細菌や緑色硫黄細菌はバクテリオクロロフィルをもち H<sub>2</sub>O の代わりに H<sub>2</sub>S を分解して硫黄（S）を生じる酸素非発生型光合成を行い、亜硝酸菌や硝酸菌はアンモニウムイオンや亜硝酸イオンを酸化した化学エネルギーで炭素同化（化学合成）を行う。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、シアノバクテリア（ネンジュモなど）は原核生物ですがクロロフィル a をもち、水を使って酸素を発生する光合成を行います。"
+            },
+            {
+              "question": "紅色硫黄細菌や緑色硫黄細菌が行う光合成では、植物と同様に水を分解して二酸化炭素を還元するため、多量の酸素（O<sub>2</sub>）が発生する。",
+              "answer": false,
+              "explanation": "×（誤り）です。紅色硫黄細菌・緑色硫黄細菌は水の代わりに硫化水素（H<sub>2</sub>S）を電子供与体として用いるため、酸素ではなく「硫黄（S）」が生じます。"
+            },
+            {
+              "question": "亜硝酸菌や硝酸菌などの化学合成細菌は、太陽の光エネルギーを直接吸収してATPを合成し、無機物から有機物を合成する。",
+              "answer": false,
+              "explanation": "×（誤り）です。化学合成細菌は光エネルギーではなく、アンモニウムイオンや亜硝酸イオンなどの「無機物を酸化したときに放出される化学エネルギー」を用いて炭素同化を行います。"
+            }
+          ]
+        },
+        // ===== 第4章：遺伝情報の発現（6テーマ） =====
+        {
+          "id": "bio4_1",
+          "subTag": "第4章｜DNAの半保存的複製と岡崎フラグメント",
+          "variants": [
+            {
+              "question": "DNA複製では、DNAヘリカーゼが2本鎖をほどき、RNAプライマーを起点に DNAポリメラーゼが 5'→3' 方向に新しい鎖を合成する。連続的に合成される鎖をリーディング鎖、短い断片（岡崎フラグメント）として不連続に合成され DNAリガーゼで連結される鎖をラギング鎖という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。DNAポリメラーゼは 5'→3' 方向にしかヌクレオチドを伸長できないため、逆向きの鋳型鎖はラギング鎖として断片的に合成されます。"
+            },
+            {
+              "question": "メセルソンとスタールは窒素の重い同位体 <sup>15</sup>N と通常の <sup>14</sup>N で標識した大腸菌のDNAを密度勾配遠心法で分離し、複製1世代目で中間密度のみ、2世代目で中間密度と軽い密度が 1：1 になることから半保存的複製を証明した。",
+              "answer": true,
+              "explanation": "〇（正しい）です。<sup>15</sup>N-DNA をもつ大腸菌を <sup>14</sup>N 培地で培養すると、3世代目では中間：軽い ＝ 2：6 ＝ 1：3 になります。"
+            },
+            {
+              "question": "DNAポリメラーゼは鋳型鎖に沿って 3'→5' 方向に新しいヌクレオチド鎖を伸長させるため、リーディング鎖もラギング鎖もすべて連続的に合成される。",
+              "answer": false,
+              "explanation": "×（誤り）です。DNAポリメラーゼが新しい鎖を伸長できるのは「5'→3' 方向」のみであるため、一方の鎖（ラギング鎖）は岡崎フラグメントとして不連続に合成されます。"
+            },
+            {
+              "question": "メセルソンとスタールの実験で、<sup>15</sup>N のみを含むDNAをもつ大腸菌を <sup>14</sup>N の培地に移して2回分裂させたとき、重いDNA（<sup>15</sup>N-<sup>15</sup>N）と軽いDNA（<sup>14</sup>N-<sup>14</sup>N）が 1：1 の割合で生じる。",
+              "answer": false,
+              "explanation": "×（誤り）です。半保存的複製では1回目の分裂で重いDNAは消失し、2回目の分裂後は「中間DNA（<sup>15</sup>N-<sup>14</sup>N）：軽いDNA（<sup>14</sup>N-<sup>14</sup>N）＝ 1：1」になります。"
+            }
+          ]
+        },
+        {
+          "id": "bio4_2",
+          "subTag": "第4章｜転写・スプライシングと選択的スプライシング",
+          "variants": [
+            {
+              "question": "RNAポリメラーゼがDNAのプロモーターに結合して転写された真核生物のmRNA前駆体からは、翻訳されない「イントロン」が取り除かれ、残った「エキソン」どうしが連結される「スプライシング」を経て成熟mRNAとなり核膜孔を通って細胞質へ出る。",
+              "answer": true,
+              "explanation": "〇（正しい）です。原核生物のDNAにはイントロンがほとんどなく核膜もないため、転写と同時にリボソームが結合して翻訳が始まります。"
+            },
+            {
+              "question": "1つの遺伝子から転写された同一のmRNA前駆体であっても、スプライシングの際に残されるエキソンの組み合わせが変わる「選択的スプライシング」によって、複数種類の異なるタンパク質が合成されることがある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ヒトの遺伝子数が約2万個であるのに対し、10万種類以上のタンパク質がつくられる理由の1つが選択的スプライシングです。"
+            },
+            {
+              "question": "真核生物の転写において、mRNA前駆体から取り除かれる塩基配列を「エキソン」、連結されて成熟mRNAに残る塩基配列を「イントロン」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。取り除かれるのが「イントロン」、連結されて残るのが「エキソン」です。"
+            },
+            {
+              "question": "原核生物である大腸菌では、核内で転写とスプライシングが完了してイントロンが除去されたあと、mRNAが細胞質へ移動して翻訳が行われる。",
+              "answer": false,
+              "explanation": "×（誤り）です。大腸菌は原核生物で核膜もイントロンもなく、スプライシングは行われずに転写と並行して翻訳が進みます。"
+            }
+          ]
+        },
+        {
+          "id": "bio4_3",
+          "subTag": "第4章｜翻訳のしくみ・開始コドンと終止コドン",
+          "variants": [
+            {
+              "question": "翻訳はmRNAの「開始コドン（AUG：メチオニンを指定）」から始まり、リボソーム上でtRNAのアンチコドンがコドンと相補的に結合してアミノ酸がペプチド結合でつながれ、「終止コドン（UAA・UAG・UGA）」に達すると終了する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。終止コドンに対応するtRNAはなく、終止コドンはアミノ酸を指定しません。"
+            },
+            {
+              "question": "アミノ酸 150 個からなるポリペプチドが合成されるとき、開始コドンから終止コドンまでのmRNAの塩基数は、アミノ酸を指定する 150×3＝450 塩基に終止コドンの 3 塩基を加えた 453 塩基である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。なお、翻訳後に最初のメチオニンが切り離される場合は 149 個のポリペプチドになります。"
+            },
+            {
+              "question": "mRNAの終止コドン（UAA・UAG・UGA）には、それぞれ特定のアミノ酸を運ぶ専用のtRNAが結合し、ポリペプチド鎖の末端に終止アミノ酸を付加して翻訳を終わらせる。",
+              "answer": false,
+              "explanation": "×（誤り）です。終止コドンに対応するtRNAやアミノ酸は存在せず、終止コドンがリボソームに入るとポリペプチド鎖が切り離されて翻訳が終了します。"
+            },
+            {
+              "question": "翻訳の開始コドン「AUG」は、タンパク質合成の開始を合図するだけの配列であり、特定のアミノ酸（メチオニン）を指定することはない。",
+              "answer": false,
+              "explanation": "×（誤り）です。開始コドン「AUG」は翻訳の開始点であると同時に「メチオニン」を指定するコドンでもあります。"
+            }
+          ]
+        },
+        {
+          "id": "bio4_4",
+          "subTag": "第4章｜原核生物の遺伝子発現調節（オペロン説）",
+          "variants": [
+            {
+              "question": "ジャコブとモノーが提唱したラクトースオペロンでは、培地にラクトースがないとき調節遺伝子からつくられたリプレッサーがオペレーターに結合して転写を抑制し、ラクトースがあると代謝産物がリプレッサーに結合してオペレーターから離れ転写が促進される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。調節遺伝子・プロモーター・オペレーター・構造遺伝子群のしくみにより、必要なときだけラクトース分解酵素群を合成します。"
+            },
+            {
+              "question": "オペロンにおいて、RNAポリメラーゼが結合するDNA領域を「プロモーター」、リプレッサーが結合してRNAポリメラーゼの進行を妨げる領域を「オペレーター」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。グルコースとラクトースが両方ある場合は、まず効率のよいグルコースが優先的に利用されます。"
+            },
+            {
+              "question": "ラクトースオペロンにおいて、培地中にラクトースが存在しないときはリプレッサーがプロモーターから離れているため、ラクトース分解酵素の遺伝子が常に盛んに転写される。",
+              "answer": false,
+              "explanation": "×（誤り）です。ラクトースがないときはリプレッサーが「オペレーター」に結合しており、RNAポリメラーゼの転写を阻害しています。"
+            },
+            {
+              "question": "ラクトースオペロンの調節遺伝子から合成される「リプレッサー」は、オペレーターに結合することでRNAポリメラーゼによる転写を強く促進するタンパク質である。",
+              "answer": false,
+              "explanation": "×（誤り）です。リプレッサーはオペレーターに結合して転写を「抑制（阻害）」するタンパク質です。"
+            }
+          ]
+        },
+        {
+          "id": "bio4_5",
+          "subTag": "第4章｜真核生物の遺伝子発現調節とエピジェネティクス",
+          "variants": [
+            {
+              "question": "真核生物では、基本転写因子とRNAポリメラーゼがプロモーターに結合し、さらに離れた調節領域（エンハンサーなど）に特定の「転写調節因子」が結合して作用することで、細胞の種類や時期に応じた転写調節が行われる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。この転写調節因子の組み合わせの違いによって、同じゲノムをもつ体細胞でも異なる遺伝子が発現し分化が起こります。"
+            },
+            {
+              "question": "真核生物のDNAはヒストンに巻きついて「ヌクレオソーム」を形成しており、ヒストンがアセチル化されるとDNAとの結合が緩んで転写が促進され、DNAの塩基がメチル化されると転写が抑制される（エピジェネティクス）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、ショウジョウバエの眼の形成を誘導するPax6（アイレス）遺伝子のように、多数の遺伝子の発現を統括する遺伝子を「マスター遺伝子」といいます。"
+            },
+            {
+              "question": "真核生物において、DNAがヒストンにきつく巻きついて凝縮している「ヘテロクロマチン」の領域では、RNAポリメラーゼが結合しやすいため盛んに転写が行われる。",
+              "answer": false,
+              "explanation": "×（誤り）です。DNAがヒストンにきつく凝縮している領域ではRNAポリメラーゼが近づけないため転写は「抑制」されます。転写されるのは緩んだ領域です。"
+            },
+            {
+              "question": "真核生物の遺伝子発現調節は、原核生物と同様に数個の構造遺伝子が1つのオペレーターでまとめて制御されるオペロン構造が基本となっている。",
+              "answer": false,
+              "explanation": "×（誤り）です。オペロンは原核生物特有のしくみです。真核生物では原則として1つの遺伝子ごとにプロモーターと調節領域があり、転写調節因子の組み合わせで制御されます。"
+            }
+          ]
+        },
+        {
+          "id": "bio4_6",
+          "subTag": "第4章｜バイオテクノロジー（PCR法・電気泳動・遺伝子組換え）",
+          "variants": [
+            {
+              "question": "PCR法では、熱変性（約95℃で1本鎖化）→アニーリング（約55〜65℃でプライマー結合）→伸長反応（約72℃で耐熱性DNAポリメラーゼによる合成）をくり返すことで、目的のDNA領域を指数関数的に増幅できる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。1サイクルごとにDNA量は約2倍になるため、nサイクル後には 2<sup>n</sup> 倍に増幅されます。"
+            },
+            {
+              "question": "DNAはリン酸基をもつため水溶液中で負（マイナス）に帯電しており、アガロースゲル電気泳動を行うと陰極側から陽極側へ移動し、塩基対数の短いDNA断片ほど速く移動する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。制限酵素で切断したDNA断片を電気泳動で分離することで、塩基配列の個人差や遺伝子組換えの確認ができます。"
+            },
+            {
+              "question": "アガロースゲル電気泳動では、DNAは正（プラス）の電荷を帯びているため陽極側から陰極側へ移動し、分子量の大きい長いDNA断片ほどゲルの網目を速く通り抜ける。",
+              "answer": false,
+              "explanation": "×（誤り）です。DNAは「負（マイナス）」に帯電しているため「陰極側から陽極側」へ移動し、「短い（小さい）」DNA断片ほど速く移動します。"
+            },
+            {
+              "question": "遺伝子組換え実験でプラスミドに目的の遺伝子を組みこむ際は、DNAリガーゼでDNAを特定の塩基配列で切断し、制限酵素で切断面どうしを連結する。",
+              "answer": false,
+              "explanation": "×（誤り）です。酵素の働きが逆です。特定の塩基配列で切断するのが「制限酵素」、DNA鎖どうしを連結するのが「DNAリガーゼ」です。"
+            }
+          ]
+        }
+      ],
+      "cat3": [
+        // ===== 第5章：生殖と発生（6テーマ） =====
+        {
+          "id": "bio5_1",
+          "subTag": "第5章｜動物の配偶子形成と受精のしくみ",
+          "variants": [
+            {
+              "question": "動物の減数分裂では、1個の一次精母細胞（2n）から4個の機能的な精子（n）がつくられるのに対し、1個の一次卵母細胞（2n）からは不均等な細胞質分裂により1個の大きな卵（n）と3個の小さな極体（n）が生じる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。卵に栄養分（卵黄）を集中させるため、極体にはごくわずかな細胞質しか分配されずやがて退化します。"
+            },
+            {
+              "question": "ウニなどの受精では、精子が卵のゼリー層に達すると「先体反応」を起こして先体突起が卵膜（受精膜の前身）と融合し、その直後に卵の表層粒がエキソサイトーシスで内容物を放出して「受精膜」を形成し多精拒否を行う。",
+              "answer": true,
+              "explanation": "〇（正しい）です。受精膜の形成（表層反応）と細胞膜の電位変化により、2匹目以降の精子の侵入が防がれます。"
+            },
+            {
+              "question": "動物の卵形成では、1個の一次卵母細胞が減数分裂を行うと、大きさも機能も同じ4個の卵細胞が形成され、すべて受精能力をもつ。",
+              "answer": false,
+              "explanation": "×（誤り）です。卵形成では細胞質分裂が不均等に起こるため、できるのは「1個の卵」と「3個の極体」です。"
+            },
+            {
+              "question": "ウニの受精において、卵の表層粒が崩壊して「受精膜」が形成されるのは、精子が卵に接近する前の未受精卵の段階である。",
+              "answer": false,
+              "explanation": "×（誤り）です。受精膜は、最初の精子が卵細胞膜と融合した「直後」に表層反応によって形成され、多精（複数の精子の侵入）を防ぎます。"
+            }
+          ]
+        },
+        {
+          "id": "bio5_2",
+          "subTag": "第5章｜動物の初期発生（卵割・胞胚・原腸胚・神経胚）",
+          "variants": [
+            {
+              "question": "受精卵の分裂（卵割）は体細胞分裂と異なり細胞の成長期（G<sub>1</sub>・G<sub>2</sub>期）がほとんどないため1個当たりの割球は次第に小さくなり、ウニでは全割（等割）、カエルでは全割（不等割）、ニワトリや昆虫では部分割を行う。",
+              "answer": true,
+              "explanation": "〇（正しい）です。卵黄の量と分布によって卵割様式が決まり、端黄卵の魚類・は虫類・鳥類は盤割、心黄卵の昆虫は表割を行います。"
+            },
+            {
+              "question": "両生類の原腸胚では原口背唇部から細胞が陥入して原腸が形成され、外胚葉からは表皮と神経系、中胚葉からは脊索・骨格・筋肉・循環系・腎臓、内胚葉からは消化管上皮・肺・肝臓などが分化する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。神経胚期には、外胚葉の背側が陥入して「神経管」が形成され、のちに脳と脊髄に分化します。"
+            },
+            {
+              "question": "両生類の発生において、脳や脊髄などの中枢神経系は「中胚葉」から分化し、心臓や骨格・筋肉は「外胚葉」から分化する。",
+              "answer": false,
+              "explanation": "×（誤り）です。神経系（脳・脊髄）や表皮は「外胚葉」から、心臓・血管・骨格・筋肉・腎臓などは「中胚葉」から分化します。"
+            },
+            {
+              "question": "受精卵の卵割は通常の体細胞分裂と同様に間期の成長期が長いため、割球の数が増えるにつれて胚全体の体積は急激に大きくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。卵割では成長期がほとんどないため、胚全体の大きさはほとんど変わらず、割球1個当たりの大きさは分裂ごとに小さくなります。"
+            }
+          ]
+        },
+        {
+          "id": "bio5_3",
+          "subTag": "第5章｜発生のしくみ（誘導・形成体・決定）",
+          "variants": [
+            {
+              "question": "シュペーマンらはイモリの初期原腸胚の「原口背唇部（形成体＝オーガナイザー）」を別の胚の腹側に移植すると二次胚が誘導されることを発見し、さらに眼胞が表皮に作用して水晶体を誘導する「誘導の連鎖」を明らかにした。",
+              "answer": true,
+              "explanation": "〇（正しい）です。フォークトは局所生体染色法を用いてイモリ初期原腸胚の予定運命図を作成しました。"
+            },
+            {
+              "question": "イモリの初期原腸胚の予定表皮域を予定神経域へ移植すると移植片は周囲に合わせて神経に分化する（調節卵）が、後期原腸胚で同じ交換移植を行うと発生運命が「決定」しているためもとの予定通り表皮に分化する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。発生が進むにつれて細胞の発生運命がしだいに限定され（決定）、特定の構造と機能をもつ細胞へと分化します。"
+            },
+            {
+              "question": "シュペーマンが発見した両生類の形成体（オーガナイザー）は初期原腸胚の「予定表皮域」であり、これが陥入して神経管そのものになる。",
+              "answer": false,
+              "explanation": "×（誤り）です。形成体（オーガナイザー）は「原口背唇部（予定脊索域）」であり、自ら陥入して脊索になるとともに、上の外胚葉に作用して神経管を誘導します。"
+            },
+            {
+              "question": "イモリの初期原腸胚の予定神経域を予定表皮域に移植すると、すでに発生運命が完全に決定しているため、周囲に関係なく必ず神経に分化する。",
+              "answer": false,
+              "explanation": "×（誤り）です。初期原腸胚の段階ではまだ予定表皮域・予定神経域の運命は決定していないため、移植先の周囲の環境に応じて「表皮」に分化します。"
+            }
+          ]
+        },
+        {
+          "id": "bio5_4",
+          "subTag": "第5章｜ショウジョウバエの発生と体軸・分節形成",
+          "variants": [
+            {
+              "question": "ショウジョウバエの卵の前後軸は卵形成中に母親の遺伝子（母性効果遺伝子）からつくられたmRNAの濃度勾配で決まり、ビコイドタンパク質は前端側で濃度が高く頭部の形成に、ナノスタンパク質は後端側で濃度が高く腹部の形成にはたらく。",
+              "answer": true,
+              "explanation": "〇（正しい）です。モルフォゲン（ビコイドなど）の濃度勾配に応じてギャップ遺伝子→ペアルール遺伝子→セグメントポラリティ遺伝子が順次発現し体節構造がつくられます。"
+            },
+            {
+              "question": "ショウジョウバエの各体節の個性（触角・はね・平均棍などの形成）は「ホメオティック遺伝子」によって決まり、この遺伝子群は共通の「ホメオボックス」配列をもち、染色体上の並び順と体軸上の発現領域の順序が一致している。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ホメオティック遺伝子に突然変異が起こると、本来触角ができる場所に脚ができる（アンテナペディア）などの異所的形成が起こります。"
+            },
+            {
+              "question": "ショウジョウバエの卵において、前端側に局在して頭部や胸部の形成を誘導するモルフォゲンは「ナノス」であり、後端側に局在して腹部を形成するのは「ビコイド」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。前端側に局在するのが「ビコイド」、後端側に局在するのが「ナノス」です。"
+            },
+            {
+              "question": "ホメオティック遺伝子は卵の前後軸や背腹軸を最初に決定する母性効果遺伝子であり、受精前の未受精卵の段階ですべての体節の形成を完了させる。",
+              "answer": false,
+              "explanation": "×（誤り）です。ホメオティック遺伝子は胚自身の遺伝子（接合体遺伝子）であり、分節遺伝子によって区切られた各体節にどのような器官をつくるかを決定します。"
+            }
+          ]
+        },
+        {
+          "id": "bio5_5",
+          "subTag": "第5章｜被子植物の配偶子形成と重複受精・胚発生",
+          "variants": [
+            {
+              "question": "被子植物の胚のう形成では、1個の胚のう母細胞（2n）が減数分裂で4個の細胞（n）となり、うち3個が退化して残った1個が3回の核分裂を行い、1個の卵細胞・2個の助細胞・1個の中央細胞（2個の極核）・3個の反足細胞からなる胚のうができる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、おしべのやくでは1個の花粉母細胞（2n）から減数分裂で4個の花粉四分子（n）ができ、それぞれが雄原細胞と花粉管細胞を含む花粉になります。"
+            },
+            {
+              "question": "被子植物の「重複受精」では、花粉管内の2個の精細胞（n）のうち1個が卵細胞（n）と受精して受精卵（2n：胚になる）となり、もう1個が中央細胞の2個の極核（n＋n）と受精して胚乳核（3n：胚乳になる）となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。カキやイネなどの有胚乳種子では発達した胚乳に養分を蓄え、エンドウやアブラナなどの無胚乳種子では胚乳の養分が子葉に吸収されます。"
+            },
+            {
+              "question": "被子植物の重複受精では、2個の精細胞がそれぞれ別々の卵細胞と受精し、1つの胚珠の中に2個の2nの受精卵（双子の胚）が形成される。",
+              "answer": false,
+              "explanation": "×（誤り）です。1個の精細胞は「卵細胞（n）」と受精して受精卵（2n）に、もう1個の精細胞は「中央細胞の2個の極核（n＋n）」と受精して胚乳核（3n）になります。"
+            },
+            {
+              "question": "被子植物の花粉管が胚珠の珠孔に向かって伸長するとき、花粉管を誘引する物質（ルアーなど）を分泌しているのは胚のう内の「反足細胞」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。花粉管を誘引する物質（ルアー）を分泌するのは、卵細胞の隣にある「助細胞」です。"
+            }
+          ]
+        },
+        {
+          "id": "bio5_6",
+          "subTag": "第5章｜植物の器官形成（ABCモデル）",
+          "variants": [
+            {
+              "question": "被子植物の花器官の形成を説明する「ABCモデル」では、外側から順に、クラスA遺伝子のみが働くと「がく」、A＋Bで「花弁」、B＋Cで「おしべ」、クラスC遺伝子のみが働くと「めしべ」が形成される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、AとCは互いに相手の働きを抑制する性質があるため、Aが欠損するとCが全領域で働き、Cが欠損するとAが全領域で働きます。"
+            },
+            {
+              "question": "ABCモデルにおいて、クラスC遺伝子が突然変異で欠損するとクラスA遺伝子がすべての領域で働くため、外側から順に「がく・花弁・花弁・がく」の花が形成される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。同様に、Aが欠損すると「めしべ・おしべ・おしべ・めしべ」、Bが欠損すると「がく・がく・めしべ・めしべ」になります。"
+            },
+            {
+              "question": "花の器官形成のABCモデルにおいて、クラスB遺伝子が単独ではたらく領域に「花弁」が形成され、クラスA・B・Cの3つすべてが同時にはたらく領域に「めしべ」が形成される。",
+              "answer": false,
+              "explanation": "×（誤り）です。花弁は「A＋B」、めしべは「C単独」で形成されます。AとCは互いに抑制し合うため3つ同時には働きません。"
+            },
+            {
+              "question": "ABCモデルにおいて、クラスB遺伝子のみが欠損した植物では、外側から順に「めしべ・おしべ・おしべ・めしべ」の配列をもつ花が形成される。",
+              "answer": false,
+              "explanation": "×（誤り）です。Bが欠損するとA単独・A単独・C単独・C単独となるため、「がく・がく・めしべ・めしべ」の花が形成されます。"
+            }
+          ]
+        },
+        // ===== 第6章：動物の反応と行動（6テーマ） =====
+        {
+          "id": "bio6_1",
+          "subTag": "第6章｜受容器のしくみ（視覚・聴覚と平衡感覚）",
+          "variants": [
+            {
+              "question": "ヒトの網膜には、弱い光に反応するが色の識別ができない「杆体細胞（視物質ロドプシン）」と、強い光に反応し青・緑・赤の3種類で色を識別する「錐体細胞（フォトプシン）」があり、黄斑の中央窩には錐体細胞が密集している。",
+              "answer": true,
+              "explanation": "〇（正しい）です。視神経が束になって眼球から出る「盲斑」には視細胞が存在しないため光を感じません。"
+            },
+            {
+              "question": "ヒトの耳では、鼓膜の振動が耳小骨（つち骨・きぬた骨・あぶみ骨）で増幅されてうずまき管に伝わり、基底膜の振動によって聴細胞が興奮し、また前庭は傾き・直線加速度、半規管は回転の角加速度を受容する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。うずまき管の入口付近（基部）では高い音、奥（頂部）では低い音によって基底膜が大きく振動します。"
+            },
+            {
+              "question": "ヒトの網膜にある「杆体細胞」は強い光に反応して色の識別に働き、黄斑の中央窩に集中して分布している。",
+              "answer": false,
+              "explanation": "×（誤り）です。強い光に反応して色を識別し中央窩に集中しているのは「錐体細胞」です。杆体細胞は弱い光に反応し網膜周辺部に多く分布します。"
+            },
+            {
+              "question": "ヒトの内耳において、からだの回転（角加速度）を受容するのは「前庭（耳石器）」であり、重力の方向や傾きを受容するのは「半規管」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。回転を受容するのは「半規管」、傾きや直線加速度を受容するのは「前庭」です。"
+            }
+          ]
+        },
+        {
+          "id": "bio6_2",
+          "subTag": "第6章｜ニューロンの構造と活動電位・跳躍伝導",
+          "variants": [
+            {
+              "question": "静止時のニューロンでは細胞内が負（約 -70 mV）に帯電（静止電位）しており、閾値以上の刺激を受けると電位依存性ナトリウムチャネルが開いて Na<sup>+</sup> が細胞内に流入し、一時的に細胞内が正に逆転する「活動電位」が発生する（全か無かの法則）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。その後、ナトリウムチャネルが閉じカリウムチャネルが開いて K<sup>+</sup> が細胞外へ流出することで静止電位にもどります。"
+            },
+            {
+              "question": "軸索が絶縁体の髄鞘（ミエリン鞘）で包まれた有髄神経繊維では、髄鞘の切れ目である「ランビエ絞輪」だけで活動電位が発生して飛び飛びに伝わる「跳躍伝導」が起こるため、無髄神経繊維よりも伝導速度が著しく速い。",
+              "answer": true,
+              "explanation": "〇（正しい）です。刺激の強さが増すと、1回の活動電位の大きさは変わらず（全か無かの法則）、単位時間当たりの活動電位の「発生頻度」が増加します。"
+            },
+            {
+              "question": "ニューロンに与える刺激を閾値以上にどんどん強くしていくと、発生する1回ごとの活動電位の大きさ（電位の高さ）も比例して大きくなっていく。",
+              "answer": false,
+              "explanation": "×（誤り）です。活動電位は「全か無かの法則」に従うため、閾値以上であれば刺激を強くしても活動電位の大きさは一定であり、活動電位の「発生頻度」が増加します。"
+            },
+            {
+              "question": "有髄神経繊維では、絶縁体である髄鞘（ミエリン鞘）の内部をイオンが通過することでランビエ絞輪を飛び越えるため、無髄神経繊維よりも伝導速度が遅くなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。跳躍伝導はランビエ絞輪のみで活動電位が次々と誘発されるため、無髄神経繊維よりも伝導速度がずっと「速く」なります。"
+            }
+          ]
+        },
+        {
+          "id": "bio6_3",
+          "subTag": "第6章｜シナプス伝達と神経伝達物質",
+          "variants": [
+            {
+              "question": "軸索末端に興奮が伝わると電位依存性カルシウムチャネルが開いて Ca<sup>2+</sup> が流入し、シナプス小胞が細胞膜と融合して神経伝達物質（アセチルコリンやグルタミン酸など）がシナプス間隙に放出され、後ニューロンの受容体に結合する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。シナプス小胞は軸索末端にのみあり受容体はシナプス後膜にのみあるため、興奮の伝達は「軸索末端 → 次のニューロン」の一方向にのみ起こります。"
+            },
+            {
+              "question": "興奮性シナプスでは Na<sup>+</sup> チャネルなどが開いて脱分極（興奮性シナプス後電位）が生じて興奮しやすくなり、抑制性シナプスでは Cl<sup>-</sup> チャネルや K<sup>+</sup> チャネルが開いて過分極（抑制性シナプス後電位）が生じて興奮しにくくなる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。抑制性神経伝達物質としてはGABA（γ-アミノ酪酸）やグリシンが代表的です。"
+            },
+            {
+              "question": "ニューロン内の興奮の「伝導」は一方向にしか進まないが、シナプスを介したニューロン間の「伝達」はシナプス小胞が両側にあるため双方向に伝わる。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。1本のニューロン内の「伝導」は刺激点から両方向へ進み、シナプスでの「伝達」は軸索末端から次のニューロンへの「一方向」にのみ伝わります。"
+            },
+            {
+              "question": "抑制性シナプスで神経伝達物質が受容体に結合すると、ナトリウムチャネルが大きく開いて細胞内に Na<sup>+</sup> が大量に流入し、活動電位が発生しやすくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。抑制性シナプスでは Cl<sup>-</sup> の流入や K<sup>+</sup> の流出によって膜電位がさらに負になる「過分極」が起こり、活動電位が発生しにくくなります。"
+            }
+          ]
+        },
+        {
+          "id": "bio6_4",
+          "subTag": "第6章｜ヒトの脳と脊髄・反射の経路",
+          "variants": [
+            {
+              "question": "大脳皮質は新皮質が発達し感覚野・運動野・連合野に分かれ、脊髄は中心部が灰白質（神経細胞体が集合）、周辺部が白質（神経繊維が集合）となっており、大脳と逆の配置をとる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。脊髄では背根（後根）に感覚神経の神経繊維が入り、腹根（前根）から運動神経の神経繊維が出ます（ベル・マジャンディの法則）。"
+            },
+            {
+              "question": "刺激に対して大脳の意識を介さずに無意識に起こる定型的な反応を「反射」といい、膝蓋腱反射は感覚ニューロンと運動ニューロンの2個のニューロンだけからなる単シナプス反射である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。熱いものにふれて手を引っ込める屈曲反射は、脊髄内の介在ニューロンを経由します。"
+            },
+            {
+              "question": "脊髄の断面を観察すると、外側（周辺部）に神経細胞体が集まる「灰白質」があり、内側（中心部）に神経繊維が集まる「白質」が存在する。",
+              "answer": false,
+              "explanation": "×（誤り）です。それは大脳の配置です。脊髄では内側（中心部）が「灰白質」、外側（周辺部）が「白質」です。"
+            },
+            {
+              "question": "脊髄において、皮膚などの受容器からの感覚ニューロンの神経繊維は「腹根（前根）」から入り、骨格筋へ向かう運動ニューロンの神経繊維は「背根（後根）」から出る。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。感覚ニューロンは「背根（後根）」から入り、運動ニューロンは「腹根（前根）」から出ます。"
+            }
+          ]
+        },
+        {
+          "id": "bio6_5",
+          "subTag": "第6章｜効果器と骨格筋の収縮（滑り説）",
+          "variants": [
+            {
+              "question": "骨格筋の筋原繊維には太いミオシンフィラメントと細いアクチンフィラメントが規則正しく並んでおり、A帯（暗帯）はミオシンフィラメントの長さに対応し、I帯（明帯）はアクチンフィラメントのみからなる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。Z膜からZ膜までをサルコメア（筋節）といい、筋収縮の基本単位となります。"
+            },
+            {
+              "question": "筋収縮時には筋小胞体から Ca<sup>2+</sup> が放出されてトロポニンに結合し、ミオシン頭部がATPを分解するエネルギーでアクチンフィラメントを引きこむため、A帯の長さは変わらず I帯とH帯が短くなる（滑り説）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。フィラメント自体の長さは変化せず、両者が重なり合う部分が深くなることでサルコメアが短縮します。"
+            },
+            {
+              "question": "骨格筋が収縮するときは、ミオシンフィラメントとアクチンフィラメント自体がそれぞれ短縮するため、I帯の長さは変化せず A帯の長さが著しく短くなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。どちらのフィラメント自体も長さは変化しないため、「A帯の長さは変わらず」、重なりが深くなることで「I帯とH帯が短く」なります。"
+            },
+            {
+              "question": "骨格筋の運動ニューロン末端から筋繊維へ興奮を伝える神経伝達物質は「アドレナリン」であり、これにより筋小胞体へ Ca<sup>2+</sup> が能動輸送されて筋収縮が始まる。",
+              "answer": false,
+              "explanation": "×（誤り）です。神経筋接合部の神経伝達物質は「アセチルコリン」であり、興奮が伝わると筋小胞体から細胞質へ「Ca<sup>2+</sup> が放出」されて筋収縮が始まります。"
+            }
+          ]
+        },
+        {
+          "id": "bio6_6",
+          "subTag": "第6章｜動物の行動（生得的行動と学習・ミツバチのダンス）",
+          "variants": [
+            {
+              "question": "刺激の方向に向かって移動したり遠ざかったりする行動を「走性」といい、特定の刺激（鍵刺激）によって生まれつき引き起こされる行動を「生得的行動（本能行動）」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。イトヨの雄が赤い腹部に反応して攻撃する行動などが典型的な鍵刺激による生得的行動です。"
+            },
+            {
+              "question": "ミツバチの働きバチは、巣箱の垂直な巣板上で「8の字ダンス」を行い、太陽の方向を真上（鉛直上向き）として太陽と餌場のなす角度をダンスの直進角度で、餌場までの距離をダンスの回転頻度（尾を振る時間）で仲間に伝える。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、フェロモンは同種の他個体に特定の行動や生理変化を引き起こす化学物質で、カイコガの性フェロモン（ボンビコール）やアリの道しるべフェロモンなどがあります。"
+            },
+            {
+              "question": "ミツバチの8の字ダンスにおいて、太陽の方向とまったく同じ方向に餌場があるときは、垂直な巣板上で真下（鉛直下向き）に向かって直進するダンスを行う。",
+              "answer": false,
+              "explanation": "×（誤り）です。垂直な巣板上では「真上（鉛直上向き）」が太陽の方向を表すため、太陽と同じ方向に餌場があるときは真上に向かって直進します。"
+            },
+            {
+              "question": "アリの仲間が餌場から巣へ戻る際に分泌して道筋を仲間に知らせる「道しるべフェロモン」は、別種の昆虫や捕食者を遠ざけるために分泌される物質である。",
+              "answer": false,
+              "explanation": "×（誤り）です。フェロモンは「同種の他個体」に対して特定の行動や生理変化を引き起こす情報伝達物質です。"
+            }
+          ]
+        }
+      ],
+      "cat4": [
+        // ===== 第7章：植物の環境応答（6テーマ） =====
+        {
+          "id": "bio7_1",
+          "subTag": "第7章｜植物ホルモンの種類とはたらき",
+          "variants": [
+            {
+              "question": "植物ホルモンのうち、「オーキシン」は細胞の伸長促進・頂芽優勢・発根促進などにはたらき、「サイトカイニン」は細胞分裂の促進や側芽の成長促進（頂芽優勢の解除）・葉の老化抑制にはたらく。",
+              "answer": true,
+              "explanation": "〇（正しい）です。オーキシンとサイトカイニンの濃度比によって、組織培養のカルスからの発根（オーキシン高）やシュート形成（サイトカイニン高）が制御されます。"
+            },
+            {
+              "question": "「ジベレリン」は茎の伸長・種子の発芽促進・単為結実（種なしブドウの形成）にはたらき、「アブシシン酸（ABA）」は気孔の閉鎖・種子の休眠維持にはたらき、気体の「エチレン」は果実の成熟促進や落葉・離層形成にはたらく。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ジベレリンは種子発芽時に胚乳でのアミラーゼ合成を誘導し、アブシシン酸はこれと拮抗して休眠を維持します。"
+            },
+            {
+              "question": "植物ホルモンの「アブシシン酸」は、乾燥ストレス時に気孔を大きく開いて蒸散を活発にするとともに、種子の休眠を打破して発芽を強く促進する。",
+              "answer": false,
+              "explanation": "×（誤り）です。アブシシン酸は乾燥時に気孔を「閉じて」水分の損失を防ぎ、種子の休眠を維持して発芽を「抑制」します。"
+            },
+            {
+              "question": "茎の頂芽で合成された「オーキシン」が下方へ移動することで側芽の成長が促進される現象を「頂芽優勢」といい、頂芽を切り取ると側芽の成長が完全に停止する。",
+              "answer": false,
+              "explanation": "×（誤り）です。頂芽優勢は頂芽からのオーキシンによって側芽の成長が「抑制」される現象であり、頂芽を切り取ると側芽が成長を始めます。"
+            }
+          ]
+        },
+        {
+          "id": "bio7_2",
+          "subTag": "第7章｜屈性（光屈性・重力屈性）とオーキシンの移動",
+          "variants": [
+            {
+              "question": "イネ科植物の幼葉鞘に一方向から光を当てると、光受容体フォトトロピンが青色光を受容し、先端でつくられたオーキシンが「光の当たらない側（日陰側）」へ偏って移動・下降するため、日陰側がよく伸長して光源の方向へ屈曲する（正の光屈性）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。オーキシンは極性輸送により常に頂端側から基部側（下方）へ運ばれます。"
+            },
+            {
+              "question": "オーキシンの最適濃度は器官によって異なり「根 ＜ 芽 ＜ 茎」の順に高いため、芽生えを横倒しにすると下側にオーキシンが多く集まり、茎は下側が伸長して上向きに曲がり（負の重力屈性）、根は下側の伸長が抑制されて下向きに曲がる（正の重力屈性）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。根はオーキシンに対する感受性が高く、茎で伸長を促進する濃度でも根では伸長が抑制されます。"
+            },
+            {
+              "question": "幼葉鞘に一方向から光を当てると、オーキシンが「光の当たる側（日向側）」に集まって細胞伸長を抑制するため、日向側が縮んで光の方向へ屈曲する。",
+              "answer": false,
+              "explanation": "×（誤り）です。オーキシンは「光の当たらない側（日陰側）」へ移動し、日陰側の細胞伸長を「促進」することで光の方向へ屈曲します。"
+            },
+            {
+              "question": "オーキシンによる伸長促進の最適濃度は茎よりも根の方が高いため、芽生えを横倒しにすると高濃度のオーキシンが集まる下側で根の伸長が促進され、根は上向きに屈曲する。",
+              "answer": false,
+              "explanation": "×（誤り）です。最適濃度は「根 ＜ 芽 ＜ 茎」の順であり、根は高濃度のオーキシンで伸長が「抑制」されるため下向き（正の重力屈性）に屈曲します。"
+            }
+          ]
+        },
+        {
+          "id": "bio7_3",
+          "subTag": "第7章｜花芽形成と光周性・フィトクロム・フロリゲン",
+          "variants": [
+            {
+              "question": "連続した暗期の長さが一定時間（限界暗期）より長くなると花芽形成する植物を「短日植物（アサガオ・キクなど）」、短くなると花芽形成する植物を「長日植物（アブラナ・コムギなど）」といい、連続暗期の途中に短時間の光照射（光中断）を行うと短日植物の花芽形成は阻害され、長日植物は促進される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。花芽形成を左右しているのは明期の長さではなく「連続した暗期の長さ」です。"
+            },
+            {
+              "question": "葉の光受容体タンパク質「フィトクロム」は、赤色光（約660 nm）を吸収すると Pfr型に、遠赤色光（約730 nm）を吸収すると Pr型に可逆的に変化し、光中断では最後に照射した光が赤色光なら短日植物の花芽形成が阻害され、遠赤色光なら花芽形成が起こる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。日長を感知した葉で合成された花成ホルモン「フロリゲン（FTタンパク質）」が師管を通って茎頂へ運ばれ、花芽形成を誘導します。"
+            },
+            {
+              "question": "短日植物（アサガオなど）に限界暗期より長い暗期を与えても、暗期の途中に短時間の光を当てる「光中断」を行うと、花芽形成がさらに強く促進される。",
+              "answer": false,
+              "explanation": "×（誤り）です。光中断によって連続暗期が分断されるため、短日植物の花芽形成は「阻害」されます（長日植物は促進されます）。"
+            },
+            {
+              "question": "日長の変化を感知して合成される花成ホルモン「フロリゲン」は、茎頂の成長点で合成されたのち道管を通って葉へ運ばれ、葉を花芽に変化させる。",
+              "answer": false,
+              "explanation": "×（誤り）です。日長を感知するのは「葉」であり、葉で合成されたフロリゲンが「師管」を通って「茎頂（芽）」へ運ばれ花芽形成を誘導します。"
+            }
+          ]
+        },
+        {
+          "id": "bio7_4",
+          "subTag": "第7章｜気孔の開閉と環境ストレス応答",
+          "variants": [
+            {
+              "question": "光（特に青色光）が当たると孔辺細胞の細胞膜にあるプロトンポンプが活性化して H<sup>+</sup> が細胞外へ排出され、膜電位の変化により K<sup>+</sup> チャネルが開いて孔辺細胞内に K<sup>+</sup> が流入するため、浸透圧が上昇して吸水し気孔が開く。",
+              "answer": true,
+              "explanation": "〇（正しい）です。孔辺細胞は気孔側の細胞壁が厚く反対側が薄いため、吸水して膨圧が高まると外側に反り返って気孔が開きます。"
+            },
+            {
+              "question": "低温にさらされた植物では、細胞膜の流動性を保つために膜のリン脂質中の不飽和脂肪酸の割合が増加し、さらに細胞内に糖やアミノ酸（プロリンなど）を蓄積して細胞液の凝固点（氷点）を下げることで凍結を防ぐ。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、高温ストレスに対しては熱ショックタンパク質（HSP）が合成され、他のタンパク質の変性防止や立体構造修復にはたらきます。"
+            },
+            {
+              "question": "気孔が開くときは、孔辺細胞から細胞外へカリウムイオン（K<sup>+</sup>）が大量に排出されることで孔辺細胞の浸透圧が低下し、水が流出することで気孔が開く。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。孔辺細胞内に「K<sup>+</sup> が流入」して浸透圧が高まり、「吸水」して膨圧が上昇することで気孔が開きます。"
+            },
+            {
+              "question": "植物が低温にさらされると、細胞液の浸透圧を下げて氷点を高くするために、細胞内のデンプン合成を盛んにして溶質濃度を低下させる。",
+              "answer": false,
+              "explanation": "×（誤り）です。低温時はデンプンを糖に分解するなどして溶質濃度を高め、細胞液の凝固点（氷点）を「下げる（凝固点降下）」ことで凍結を防ぎます。"
+            }
+          ]
+        },
+        // ===== 第8章：生物群集と生態系（8テーマ） =====
+        {
+          "id": "bio8_1",
+          "subTag": "第8章｜個体群の成長曲線・環境収容力と生存曲線",
+          "variants": [
+            {
+              "question": "限られた環境で個体数が増加すると、生息空間や食物の不足（密度効果）により増加率が低下し、その環境が維持できる最大の個体数「環境収容力（K）」に近づくS字状の「ロジスティック曲線」を描く。",
+              "answer": true,
+              "explanation": "〇（正しい）です。個体群密度が高くなると出生率の低下や死亡率の上昇が起こり、個体数が環境収容力付近で安定します。"
+            },
+            {
+              "question": "横軸に相対年齢、縦軸に生存数（対数目盛）をとった「生存曲線」では、ヒトやゾウなど産卵・出産数が少なく手厚く保護する種は初期死亡率が低い「晩死型（Ⅰ型）」、カキやイワシなど多産で保護しない種は初期死亡率が極めて高い「早死型（Ⅲ型）」を示す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。鳥類や爬虫類など、年齢にかかわらずほぼ一定の死亡率を示す種は「平均型（Ⅱ型）」となります。"
+            },
+            {
+              "question": "現実の自然環境における生物の個体群成長は、環境収容力による制限を受けないため、時間とともに個体数が無限に増え続けるJ字型の指数関数曲線を描く。",
+              "answer": false,
+              "explanation": "×（誤り）です。資源や空間が有限であるため、現実の個体群成長は環境収容力（K）に近づいて頭打ちになるS字型の「ロジスティック曲線」を描きます。"
+            },
+            {
+              "question": "カキや魚類のように一度に極めて多数の卵を産み親による保護を行わない生物の生存曲線は、初期死亡率が低く老齢期に急激に死亡する「晩死型（Ⅰ型）」を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。多産で初期死亡率が高い生物は「早死型（Ⅲ型）」を示します。晩死型（Ⅰ型）はヒトや大型哺乳類などの特徴です。"
+            }
+          ]
+        },
+        {
+          "id": "bio8_2",
+          "subTag": "第8章｜個体群内の相互作用（縄張り・順位制・社会性昆虫）",
+          "variants": [
+            {
+              "question": "アユや鳥類に見られる「縄張り」は個体間の無益な闘争を避けて資源や繁殖場所を確保する役割があり、ニワトリの「つつきの順位」のような「順位制」は集団内の秩序を保ち無用な争いを減らす働きがある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、サルの群れでは順位制に加えて役割分担やリーダー制が見られます。"
+            },
+            {
+              "question": "ミツバチやアリなどの真社会性昆虫では、繁殖を担う女王と雄、繁殖を行わず巣の防衛や育児・採餌を分担する不妊の働きバチ（ワーカー）からなる「カースト（階級）」が見られる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ミツバチでは女王と働きバチが受精卵（2n）、雄バチが未受精卵（n）から発生します。"
+            },
+            {
+              "question": "アユなどの魚類が縄張りをつくる行動は、特定の個体がすべての餌場を独占して同種個体を絶滅させるために発達した仕組みである。",
+              "answer": false,
+              "explanation": "×（誤り）です。縄張りは、繁殖や採餌に必要な最小限の空間を保ちつつ、無益な闘争を避けて個体群全体の生息密度を調節する役割があります。"
+            },
+            {
+              "question": "ニワトリの群れに見られる「順位制」では、一度順位が決まったあとも毎日激しく闘争をくり返すため、群れ全体のエネルギー消費が著しく増大する。",
+              "answer": false,
+              "explanation": "×（誤り）です。一度順位が決まると下位個体が上位個体に譲るようになるため、無益な闘争が減り群れ全体の安定につながります。"
+            }
+          ]
+        },
+        {
+          "id": "bio8_3",
+          "subTag": "第8章｜生物群集と種間関係（種間競争・ニッチ・共生）",
+          "variants": [
+            {
+              "question": "生態的地位（ニッチ）が重複する2種が同じ場所に生息すると「種間競争」が起こり、一方が他方を排除する「競争排除（ガウゼの法則）」が生じるが、食物や活動場所をずらす「すみ分け（ニッチの分割）」によって共存することもある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。イワナとヤマメの川の上流・下流でのすみ分けや、ゾウリムシの近縁種どうしの競争実験が代表例です。"
+            },
+            {
+              "question": "被食者と捕食者の個体数変動は、被食者が増えると捕食者も少し遅れて増え、捕食者が増えすぎると被食者が減ってやがて捕食者も減るという、周期的な振動（ロットカ・ヴォルテラモデル）を示すことがある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、種間関係には双方に利益がある「相利共生（マメ科植物と根粒菌など）」や一方のみ利益を得る「片利共生」もあります。"
+            },
+            {
+              "question": "生態的地位（ニッチ）がまったく同じ2種類の生物が限られた資源の同じ環境で生活すると、競争排除は起こらず必ず両種が同じ割合で永続的に共存する。",
+              "answer": false,
+              "explanation": "×（誤り）です。同じニッチをもつ2種は種間競争により一方（競争力の弱い種）が排除される「競争排除（ガウゼの法則）」が起こります。"
+            },
+            {
+              "question": "マメ科植物の根に共生する「根粒菌」は、マメ科植物から光合成産物を受け取る一方で植物には何の利益も与えない「片利共生」の代表例である。",
+              "answer": false,
+              "explanation": "×（誤り）です。根粒菌は空気中の窒素（N<sub>2</sub>）を固定してアンモニウムイオンを植物に供給しているため、双方に利益がある「相利共生」です。"
+            }
+          ]
+        },
+        {
+          "id": "bio8_4",
+          "subTag": "第8章｜生態系における物質生産とエネルギー効率",
+          "variants": [
+            {
+              "question": "生産者（植物）が一定期間に光合成で生産した有機物の総量を「総生産量」といい、総生産量から植物自身の呼吸量を差し引いたものが「純生産量」であり、純生産量から被食量と枯死量を差し引いたものが「成長量」となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。式で表すと「純生産量 ＝ 総生産量 − 呼吸量」「成長量 ＝ 純生産量 −（被食量 ＋ 枯死量）」です。"
+            },
+            {
+              "question": "各栄養段階において、摂取したエネルギーから不消化排出量を引いたものを「同化量」といい、同化量から呼吸量を引いた「生産量」を一つ下の栄養段階の生産量で割った割合（%）を「エネルギー効率」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。エネルギーは各栄養段階の呼吸によって熱として生態系外へ逃げるため循環せず、一方向に流れて減少していきます。"
+            },
+            {
+              "question": "生態系の物質生産において、生産者が一定期間に光合成で合成した有機物の総量（総生産量）から被食量と枯死量を引いたものが「純生産量」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。総生産量から「呼吸量」を引いたものが「純生産量」であり、純生産量から被食量と枯死量を引いたものが「成長量」です。"
+            },
+            {
+              "question": "炭素や窒素などの物質は生態系内で循環しているが、太陽から取りこまれたエネルギーも食物連鎖を通じて頂点捕食者から生産者へ何度も循環して再利用される。",
+              "answer": false,
+              "explanation": "×（誤り）です。物質は循環しますが、エネルギーは各栄養段階で呼吸により熱として失われるため循環せず、一方向に流れて減少します。"
+            }
+          ]
+        },
+        {
+          "id": "bio8_5",
+          "subTag": "第8章｜窒素循環と炭素循環（窒素固定・硝化・脱窒）",
+          "variants": [
+            {
+              "question": "窒素循環では、根粒菌やアゾトバクター・シアノバクテリアが空気中の N<sub>2</sub> を NH<sub>4</sub><sup>+</sup> に変える「窒素固定」、亜硝酸菌・硝酸菌が NH<sub>4</sub><sup>+</sup> を NO<sub>3</sub><sup>-</sup> へ酸化する「硝化」、脱窒細菌が NO<sub>3</sub><sup>-</sup> を N<sub>2</sub> にもどす「脱窒」が行われる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。植物は根から硝酸イオン（NO<sub>3</sub><sup>-</sup>）やアンモニウムイオン（NH<sub>4</sub><sup>+</sup>）を吸収して有機窒素化合物（アミノ酸など）を合成します（窒素同化）。"
+            },
+            {
+              "question": "炭素循環では、大気中の CO<sub>2</sub> が生産者の光合成によって有機物に取りこまれ、食物連鎖を経て移動し、生産者・消費者・分解者の呼吸によって再び CO<sub>2</sub> として大気中に放出される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。化石燃料の大量消費や森林伐採は、この炭素循環のバランスを崩し大気中の CO<sub>2</sub> 濃度を急上昇させています。"
+            },
+            {
+              "question": "土壌中の「脱窒細菌」は、大気中の窒素ガス（N<sub>2</sub>）を取りこんでアンモニウムイオン（NH<sub>4</sub><sup>+</sup>）に変換する「窒素固定」の主役である。",
+              "answer": false,
+              "explanation": "×（誤り）です。窒素固定を行うのは根粒菌やアゾトバクターなどです。脱窒細菌は逆に、硝酸イオン（NO<sub>3</sub><sup>-</sup>）を還元して「N<sub>2</sub> として大気中へもどす（脱窒）」働きをします。"
+            },
+            {
+              "question": "土壌中のアンモニウムイオン（NH<sub>4</sub><sup>+</sup>）は、まず「硝酸菌」によって亜硝酸イオン（NO<sub>2</sub><sup>-</sup>）に酸化され、次に「亜硝酸菌」によって硝酸イオン（NO<sub>3</sub><sup>-</sup>）に酸化される。",
+              "answer": false,
+              "explanation": "×（誤り）です。細菌の順番が逆です。まず「亜硝酸菌」が NH<sub>4</sub><sup>+</sup> を NO<sub>2</sub><sup>-</sup> に酸化し、次に「硝酸菌」が NO<sub>2</sub><sup>-</sup> を NO<sub>3</sub><sup>-</sup> に酸化します。"
+            }
+          ]
+        },
+        {
+          "id": "bio8_6",
+          "subTag": "第8章｜生物多様性の3つのレベルと保全・生態系サービス",
+          "variants": [
+            {
+              "question": "生物多様性は「遺伝子の多様性」「種の多様性」「生態系の多様性」の3つのレベルからなり、人類が生態系から得る食料・水・気候調節・文化などの恵みを「生態系サービス」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。生息地の分断や乱獲、外来生物の侵入、地球温暖化などが生物多様性減少の主な要因です。"
+            },
+            {
+              "question": "生物濃縮では、DDTやPCB・水銀などの難分解性で脂溶性の高い物質が食物連鎖を通じて上位の栄養段階の生物ほど高濃度に蓄積し、頂点捕食者に深刻な被害を及ぼす。",
+              "answer": true,
+              "explanation": "〇（正しい）です。生態系の保全にはコア地域と緩衝地帯の保護、緑の回廊（コリドー）による生息地の連結、ワシントン条約やラムサール条約などの国際的取り組みが重要です。"
+            },
+            {
+              "question": "生物多様性を構成する3つの多様性とは、「遺伝子の多様性」「種の多様性」「個体数の多様性」の3つを指す。",
+              "answer": false,
+              "explanation": "×（誤り）です。3つ目は個体数の多様性ではなく「生態系の多様性」です（遺伝子・種・生態系の3つの多様性）。"
+            },
+            {
+              "question": "生物濃縮を起こしやすい化学物質は、体内で速やかに分解されて水とともに尿として排出されやすい「水溶性」の物質である。",
+              "answer": false,
+              "explanation": "×（誤り）です。水溶性で分解されやすい物質は排出されるため濃縮されません。生物濃縮を起こすのは「排出されにくく（脂溶性など）、分解されにくい（難分解性）」物質です。"
+            }
+          ]
+        }
+      ]
+    };
+
+    const CATEGORY_META = {
+      cat1: {
+        name: '生物の進化・細胞と分子',
+        range: '第1章〜第2章',
+        barColor: 'bg-emerald-500',
+        badgeClass: 'bg-emerald-100 text-emerald-700'
+      },
+      cat2: {
+        name: '代謝・遺伝情報の発現',
+        range: '第3章〜第4章',
+        barColor: 'bg-sky-500',
+        badgeClass: 'bg-sky-100 text-sky-700'
+      },
+      cat3: {
+        name: '生殖と発生・動物の反応',
+        range: '第5章〜第6章',
+        barColor: 'bg-rose-500',
+        badgeClass: 'bg-rose-100 text-rose-700'
+      },
+      cat4: {
+        name: '植物の環境応答・生態系',
+        range: '第7章〜第8章',
+        barColor: 'bg-orange-500',
+        badgeClass: 'bg-orange-100 text-orange-700'
+      }
+    };
+
+    const UNIT_TITLES = {
+      1: '生物の進化（起源・遺伝と進化・分類と系統・人類）',
+      2: '細胞と分子（生体物質・細胞小器官・生体膜・酵素）',
+      3: '代謝（ATP・呼吸と発酵・光合成・C4/CAM・細菌）',
+      4: '遺伝情報の発現（複製・転写と翻訳・発現調節・操作）',
+      5: '生殖と発生（受精・初期発生・誘導と体軸・植物発生）',
+      6: '動物の反応と行動（受容器・神経と筋収縮・行動）',
+      7: '植物の環境応答（植物ホルモン・屈性・花芽・気孔）',
+      8: '生物群集と生態系（個体群・群集・物質生産と保全）'
+    };
+
+    const STORAGE_KEY = 'bioquiz_rikei_8ch_v1';
+    let progressData = {};
+    let questionLimit = 10;
+    let currentCategory = 'cat1';
+    let currentTitle = '';
+    let sessionQuestions = [];
+    let currentIndex = 0;
+    let sessionResults = [];
+    let isAnimating = false;
+    let isFeedbackOpen = false;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        progressData = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        progressData = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+      } catch (e) {}
+    }
+
+    function getAllThemes() {
+      const list = [];
+      Object.keys(QUESTION_BANK).forEach(cat => {
+        (QUESTION_BANK[cat] || []).forEach(theme => {
+          list.push({ ...theme, category: cat });
+        });
+      });
+      return list;
+    }
+
+    function getThemeStatus(id) {
+      const rec = progressData[id];
+      if (!rec || !rec.attempts) return 'unanswered';
+      return rec.lastCorrect ? 'mastered' : 'review';
+    }
+
+    function extractUnitNum(subTag) {
+      const m = subTag.match(/第(\d+)章/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showScreen(screenId) {
+      ['home-screen', 'quiz-screen', 'result-screen', 'analytics-screen'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    function goHome() {
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      updateHomeStats();
+      showScreen('home-screen');
+    }
+
+    function setQuestionLimit(limit) {
+      questionLimit = limit;
+      document.querySelectorAll('.limit-btn').forEach(btn => {
+        const active = String(btn.dataset.limit) === String(limit);
+        btn.className = active
+          ? 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm'
+          : 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70';
+      });
+      const label = limit === 'all' ? '全問' : `${limit}問`;
+      const mixTitle = document.getElementById('mix-btn-title');
+      if (mixTitle) {
+        mixTitle.textContent = `全範囲 ランダムミックス（${label}）`;
+      }
+    }
+
+    function updateHomeStats() {
+      const allThemes = getAllThemes();
+      const total = allThemes.length || 48;
+      let mastered = 0;
+      let review = 0;
+
+      allThemes.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+      });
+
+      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('home-mastered-count').textContent = mastered;
+      document.getElementById('home-total-count').textContent = total;
+      document.getElementById('home-mastered-rate').textContent = `${rate}%`;
+      document.getElementById('home-bar-mastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('home-bar-review').style.width = `${(review / total) * 100}%`;
+
+      const reviewBadge = document.getElementById('home-review-badge');
+      if (review > 0) {
+        reviewBadge.classList.remove('hidden');
+        document.getElementById('home-review-count').textContent = review;
+      } else {
+        reviewBadge.classList.add('hidden');
+      }
+
+      Object.keys(CATEGORY_META).forEach(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        const el = document.getElementById(`home-cat-rate-${cat}`);
+        if (el) el.textContent = `定着度 ${pct}%`;
+      });
+    }
+
+    function buildQuestionFromTheme(theme) {
+      const variants = theme.variants || [];
+      const v = variants[Math.floor(Math.random() * variants.length)];
+      return {
+        themeId: theme.id,
+        category: theme.category,
+        subTag: theme.subTag,
+        question: v.question,
+        answer: v.answer,
+        explanation: v.explanation
+      };
+    }
+
+    function startQuiz(category, customThemes = null, customTitle = null) {
+      currentCategory = category;
+      let pool = [];
+
+      if (customThemes) {
+        pool = customThemes;
+        currentTitle = customTitle || '演習モード';
+      } else if (category === 'mix') {
+        pool = getAllThemes();
+        currentTitle = '全範囲 ランダムミックス';
+      } else {
+        pool = (QUESTION_BANK[category] || []).map(t => ({ ...t, category }));
+        currentTitle = CATEGORY_META[category]?.name || '演習モード';
+      }
+
+      const shuffled = shuffle(pool);
+      const selected = (!customThemes && questionLimit !== 'all')
+        ? shuffled.slice(0, Number(questionLimit))
+        : shuffled;
+
+      sessionQuestions = selected.map(buildQuestionFromTheme);
+      currentIndex = 0;
+      sessionResults = [];
+      isFeedbackOpen = false;
+
+      document.getElementById('quiz-category-title').textContent = currentTitle;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+
+      showScreen('quiz-screen');
+      renderCurrentCard();
+    }
+
+    function retrySameCategory() {
+      startQuiz(currentCategory);
+    }
+
+    function retryWrongQuestions() {
+      const wrongIds = [...new Set(sessionResults.filter(r => !r.isCorrect).map(r => r.themeId))];
+      const themes = getAllThemes().filter(t => wrongIds.includes(t.id));
+      if (themes.length > 0) {
+        startQuiz(currentCategory, themes, '間違えた問題の復習');
+      }
+    }
+
+    function startWeaknessDrill() {
+      const weakThemes = getAllThemes().filter(t => getThemeStatus(t.id) !== 'mastered');
+      const selected = shuffle(weakThemes).slice(0, 15);
+      if (selected.length > 0) {
+        startQuiz('mix', selected, '苦手・未学習 集中特訓');
+      }
+    }
+
+    function startUnitDrill(unitNum) {
+      const themes = getAllThemes().filter(t => extractUnitNum(t.subTag) === unitNum);
+      if (themes.length > 0) {
+        startQuiz('mix', themes, `第${unitNum}章 集中演習`);
+      }
+    }
+
+    function renderCurrentCard() {
+      const stack = document.getElementById('card-stack');
+      stack.innerHTML = '';
+      isAnimating = false;
+
+      const total = sessionQuestions.length;
+      const q = sessionQuestions[currentIndex];
+      document.getElementById('quiz-progress-text').textContent = `${currentIndex + 1} / ${total}問`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      if (currentIndex + 1 < total) {
+        const nextPreview = document.createElement('div');
+        nextPreview.className = 'absolute inset-0 bg-white rounded-3xl border border-slate-200/80 scale-[0.95] translate-y-2 opacity-60 pointer-events-none';
+        stack.appendChild(nextPreview);
+      }
+
+      const card = document.createElement('div');
+      card.id = 'active-card';
+      card.className = 'swipe-card relative w-full h-full bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between cursor-grab active:cursor-grabbing z-10 overflow-hidden';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-extrabold border border-emerald-100 truncate">
+            ${q.subTag}
+          </span>
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">Q.${currentIndex + 1}</span>
+        </div>
+
+        <div id="stamp-true" class="stamp absolute top-14 left-5 border-4 border-emerald-500 text-emerald-500 font-black text-3xl px-4 py-1 rounded-2xl -rotate-12 z-20">
+          〇 正しい
+        </div>
+        <div id="stamp-false" class="stamp absolute top-14 right-5 border-4 border-rose-500 text-rose-500 font-black text-3xl px-4 py-1 rounded-2xl rotate-12 z-20">
+          × 誤り
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto my-2 py-2 flex items-center">
+          <p class="text-[15px] sm:text-lg font-bold text-slate-800 leading-relaxed tracking-wide w-full">
+            ${q.question}
+          </p>
+        </div>
+
+        <div class="text-center text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-100 shrink-0">
+          ← 左へスワイプで「×」 ｜ 右へスワイプで「〇」 →
+        </div>
+      `;
+
+      bindSwipeHandlers(card);
+      stack.appendChild(card);
+    }
+
+    function bindSwipeHandlers(card) {
+      let startX = 0, startY = 0, deltaX = 0, dragging = false, swipeAxis = null;
+      const stampTrue = card.querySelector('#stamp-true');
+      const stampFalse = card.querySelector('#stamp-false');
+
+      card.addEventListener('pointerdown', e => {
+        if (isAnimating || isFeedbackOpen) return;
+        dragging = true;
+        swipeAxis = null;
+        startX = e.clientX;
+        startY = e.clientY;
+        deltaX = 0;
+        card.classList.remove('animating');
+      });
+
+      card.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (!swipeAxis) {
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          if (Math.abs(dx) >= Math.abs(dy)) {
+            swipeAxis = 'x';
+            try { card.setPointerCapture(e.pointerId); } catch (_) {}
+          } else {
+            swipeAxis = 'y';
+            dragging = false;
+            return;
+          }
+        }
+
+        if (swipeAxis === 'x') {
+          deltaX = dx;
+          const moveY = dy * 0.25;
+          card.style.transform = `translate(${deltaX}px, ${moveY}px) rotate(${deltaX * 0.05}deg)`;
+
+          const opacity = Math.min(Math.abs(deltaX) / 90, 1);
+          if (deltaX > 0) {
+            stampTrue.style.opacity = opacity;
+            stampFalse.style.opacity = 0;
+          } else {
+            stampFalse.style.opacity = opacity;
+            stampTrue.style.opacity = 0;
+          }
+        }
+      });
+
+      const finishDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (swipeAxis === 'x') {
+          if (deltaX > 85) {
+            triggerAnswer(true);
+          } else if (deltaX < -85) {
+            triggerAnswer(false);
+          } else {
+            card.classList.add('animating');
+            card.style.transform = 'translate(0px, 0px) rotate(0deg)';
+            stampTrue.style.opacity = 0;
+            stampFalse.style.opacity = 0;
+          }
+        }
+        deltaX = 0;
+        swipeAxis = null;
+      };
+
+      card.addEventListener('pointerup', finishDrag);
+      card.addEventListener('pointercancel', finishDrag);
+    }
+
+    function triggerAnswer(userChoice) {
+      if (isAnimating || isFeedbackOpen) return;
+      isAnimating = true;
+
+      const card = document.getElementById('active-card');
+      const q = sessionQuestions[currentIndex];
+      const isCorrect = (userChoice === q.answer);
+
+      const prev = progressData[q.themeId] || { attempts: 0, correct: 0, lastCorrect: false };
+      progressData[q.themeId] = {
+        attempts: prev.attempts + 1,
+        correct: prev.correct + (isCorrect ? 1 : 0),
+        lastCorrect: isCorrect
+      };
+      saveProgress();
+
+      sessionResults.push({ ...q, userChoice, isCorrect });
+
+      if (card) {
+        card.classList.add('animating');
+        const flyX = userChoice ? 420 : -420;
+        card.style.transform = `translate(${flyX}px, 30px) rotate(${userChoice ? 18 : -18}deg)`;
+        card.style.opacity = '0';
+      }
+
+      setTimeout(() => openFeedbackModal(q, isCorrect), 180);
+    }
+
+    function openFeedbackModal(q, isCorrect) {
+      isFeedbackOpen = true;
+      const badge = document.getElementById('feedback-badge');
+      badge.className = isCorrect
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black bg-emerald-100 text-emerald-700'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black bg-rose-100 text-rose-700';
+      badge.textContent = isCorrect ? '🎉 正解！' : '💦 不正解…';
+
+      document.getElementById('feedback-correct-answer').textContent =
+        `正解：${q.answer ? '〇（正しい）' : '×（誤り）'}`;
+      document.getElementById('feedback-question').innerHTML = q.question;
+      document.getElementById('feedback-explanation').innerHTML = q.explanation;
+
+      const isLast = currentIndex >= sessionQuestions.length - 1;
+      document.getElementById('btn-next-text').textContent = isLast ? '学習結果を見る' : '次の問題へ';
+      document.getElementById('feedback-overlay').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      currentIndex++;
+      if (currentIndex < sessionQuestions.length) {
+        renderCurrentCard();
+      } else {
+        renderResultScreen();
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('quiz-screen').classList.contains('hidden')) return;
+      if (!isFeedbackOpen) {
+        if (e.key === 'ArrowLeft') triggerAnswer(false);
+        if (e.key === 'ArrowRight') triggerAnswer(true);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    function renderResultScreen() {
+      const total = sessionResults.length;
+      const correctCount = sessionResults.filter(r => r.isCorrect).length;
+      const rate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById('result-category-badge').textContent = currentTitle;
+      document.getElementById('result-score').textContent = correctCount;
+      document.getElementById('result-total').textContent = total;
+      document.getElementById('result-rate').textContent = `${rate}%`;
+
+      let msg = '間違えたテーマを復習して知識を定着させましょう！';
+      if (rate === 100) msg = 'パーフェクト！高校生物の重要知識が完璧に定着しています！';
+      else if (rate >= 80) msg = '素晴らしい正答率です！この調子で全48テーマ習得を目指しましょう。';
+      else if (rate >= 60) msg = 'あと一歩！間違えた問題の解説を確認しておきましょう。';
+      document.getElementById('result-message').textContent = msg;
+
+      const breakdownEl = document.getElementById('session-category-breakdown');
+      breakdownEl.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const items = sessionResults.filter(r => r.category === cat);
+        if (items.length === 0) return '';
+        const ok = items.filter(r => r.isCorrect).length;
+        const pct = Math.round((ok / items.length) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
+              <span>${CATEGORY_META[cat].name}</span>
+              <span>${ok} / ${items.length}問 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${CATEGORY_META[cat].barColor} h-full rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const miniEl = document.getElementById('result-cumulative-mini');
+      miniEl.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const p = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        return `
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <div class="text-[10px] font-bold text-slate-500 truncate">${CATEGORY_META[cat].name}</div>
+            <div class="text-xs font-black text-slate-800 mt-0.5">${p}% <span class="text-[10px] font-normal text-slate-400">(${m}/${themes.length})</span></div>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('result-list');
+      listEl.innerHTML = sessionResults.map(r => `
+        <details class="bg-white rounded-2xl p-3.5 border ${r.isCorrect ? 'border-slate-200/80' : 'border-rose-200 bg-rose-50/20'} shadow-sm">
+          <summary class="list-none cursor-pointer flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-black mt-0.5 ${r.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${r.isCorrect ? '〇' : '×'}
+            </span>
+            <div class="flex-1 text-xs font-bold text-slate-800 leading-relaxed">
+              <div class="text-[10px] text-slate-400 mb-0.5">${r.subTag}｜正解: ${r.answer ? '〇' : '×'}</div>
+              <div>${r.question}</div>
+            </div>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-600 leading-relaxed pl-8">
+            ${r.explanation}
+          </div>
+        </details>
+      `).join('');
+
+      const wrongCount = total - correctCount;
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (wrongCount > 0) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('wrong-count').textContent = wrongCount;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      showScreen('result-screen');
+    }
+
+    function openAnalytics() {
+      const allThemes = getAllThemes();
+      const total = allThemes.length || 48;
+      let mastered = 0, review = 0, unanswered = 0;
+
+      allThemes.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+        else unanswered++;
+      });
+
+      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('analytics-overall-rate').textContent = `${rate}%`;
+      document.getElementById('analytics-bar-mastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('analytics-bar-review').style.width = `${(review / total) * 100}%`;
+      document.getElementById('analytics-cnt-mastered').textContent = `${mastered}テーマ`;
+      document.getElementById('analytics-cnt-review').textContent = `${review}テーマ`;
+      document.getElementById('analytics-cnt-unanswered').textContent = `${unanswered}テーマ`;
+
+      const adviceEl = document.getElementById('analytics-advice');
+      if (mastered === total) {
+        adviceEl.textContent = '全48テーマを完全習得しました！ランダムミックスで知識の維持を続けましょう。';
+      } else if (review > 0) {
+        adviceEl.textContent = `現在「要復習」が${review}テーマあります。下の集中挑戦ボタンで弱点を潰すと一気に定着度が伸びます！`;
+      } else if (mastered > 0) {
+        adviceEl.textContent = `順調に習得が進んでいます！残り${unanswered}テーマの未学習単元にも挑戦してみましょう。`;
+      } else {
+        adviceEl.textContent = 'まずは4分野の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！';
+      }
+
+      const catContainer = document.getElementById('analytics-categories-container');
+      catContainer.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const tLen = themes.length || 1;
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const r = themes.filter(t => getThemeStatus(t.id) === 'review').length;
+        const pct = Math.round((m / tLen) * 100);
+        return `
+          <div>
+            <div class="flex justify-between items-center text-xs font-extrabold text-slate-700 mb-1">
+              <span>${CATEGORY_META[cat].name}（${CATEGORY_META[cat].range}）</span>
+              <span class="text-emerald-700">${pct}% (${m}/${themes.length})</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width:${(m / tLen) * 100}%"></div>
+              <div class="bg-rose-400 h-full" style="width:${(r / tLen) * 100}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const unitsEl = document.getElementById('analytics-units-list');
+      unitsEl.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(u => {
+        const uThemes = allThemes.filter(t => extractUnitNum(t.subTag) === u);
+        const m = uThemes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = uThemes.length > 0 ? Math.round((m / uThemes.length) * 100) : 0;
+        return `
+          <button type="button" onclick="startUnitDrill(${u})" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200/70 transition-colors flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-800 truncate">第${u}章：${UNIT_TITLES[u]}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">習得 ${m} / ${uThemes.length}テーマ</div>
+            </div>
+            <span class="text-xs font-black shrink-0 ${pct === 100 ? 'text-emerald-600' : 'text-slate-600'}">${pct}% →</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-practice-weak').disabled = (review + unanswered === 0);
+      showScreen('analytics-screen');
+    }
+
+    function confirmResetProgress() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function executeResetProgress() {
+      progressData = {};
+      saveProgress();
+      closeConfirmModal();
+      openAnalytics();
+      updateHomeStats();
+    }
+
+    // 初期化実行
+    loadProgress();
+    updateHomeStats();
+  </script>
+</body>
+</html>
