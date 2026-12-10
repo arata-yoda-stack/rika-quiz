@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>高校化学 〇×スワイプ【化学基礎版】</title>
+
+  <!-- iOS / Android モバイルWebアプリ & PWA（ホーム画面追加）対応 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="化学〇×基礎">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="format-detection" content="telephone=no">
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+  <link id="pwa-manifest" rel="manifest" href="">
+
+  <!-- Tailwind CSS -->
+  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: #f8fafc;
+    }
+
+    /* スマホの実表示領域（100dvh）とノッチ・ホームバー（Safe Area）に最適化 */
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding-top: var(--sat);
+      padding-bottom: var(--sab);
+      padding-left: var(--sal);
+      padding-right: var(--sar);
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: min(820px, 92dvh);
+        min-height: 680px;
+        max-height: 92dvh;
+        padding-top: 0;
+        padding-bottom: 0;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    }
+
+    /* タップ遅延・ハイライト防止 */
+    button, summary {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* スクロール領域のiOS慣性スクロール最適化 */
+    .scroll-touch {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    /* カードのドラッグ・スワイプ用スタイル */
+    #card-stack, .swipe-card {
+      touch-action: none;
+    }
+
+    .swipe-card {
+      will-change: transform, opacity;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    .swipe-card.animating {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* スタンプのスタイル */
+    .stamp {
+      opacity: 0;
+      transition: opacity 0.08s linear;
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* 化学式の下付き・上付き文字調整 */
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.22em;
+    }
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.45em;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200 overflow-hidden">
+
+  <!-- アプリ全体のコンテナ（スマホ100dvh〜デスクトップで最適なサイズに調整） -->
+  <div id="app" class="app-shell w-full max-w-md bg-white sm:rounded-[2rem] shadow-2xl border-0 sm:border sm:border-slate-200/80 flex flex-col overflow-hidden relative">
+
+    <!-- ==================== 1. ホーム画面（4分野選択） ==================== -->
+    <div id="home-screen" class="scroll-touch flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto">
+      <!-- ストレージ制限時の案内バナー（iOSプレビュー等での閲覧時のみ表示） -->
+      <div id="storage-warning" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium leading-snug">
+        ※ 現在の閲覧環境では学習履歴の自動保存が制限されています。iPhoneは<strong>Safari</strong>、Androidは<strong>Chrome</strong>で開くと履歴が保存されます。
+      </div>
+
+      <!-- ヘッダー -->
+      <div class="text-center mt-0.5 mb-2.5 sm:mb-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 sm:py-1 rounded-full bg-teal-50 text-teal-700 text-[10px] sm:text-[11px] font-bold tracking-wider mb-1 border border-teal-100">
+          <span>HIGH SCHOOL CHEMISTRY BASIC · CHAPTERS 1 - 7</span>
+        </div>
+        <h1 class="text-xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center justify-center gap-2">
+          <span>高校化学 〇×スワイプ</span>
+        </h1>
+        <p class="text-[11px] sm:text-xs font-bold text-teal-600 mt-0.5">
+          化学基礎版（第1章〜第7章｜4分野・全36テーマ）
+        </p>
+        <p class="text-[11px] text-slate-500 mt-0.5">
+          右へスワイプで「〇」、左へスワイプで「×」
+        </p>
+      </div>
+
+      <!-- 総合定着度サマリーバナー -->
+      <button type="button" onclick="openAnalytics()" class="w-full mb-2.5 sm:mb-3 p-3 rounded-2xl bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50 border border-teal-100/90 hover:border-teal-300 active:scale-[0.99] transition-all text-left group shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">📊</span>
+            <span class="text-xs font-extrabold text-teal-950">累計の学習定着度（第1章〜第7章）</span>
+          </div>
+          <span class="text-[11px] font-bold text-teal-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+            詳細分析を見る
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </span>
+        </div>
+        <!-- 全体プログレスバー -->
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden flex border border-teal-100/80 mb-1.5">
+          <div id="home-bar-mastered" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+          <div id="home-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+          <span>習得済み: <strong id="home-mastered-count" class="text-emerald-600">0</strong> / <span id="home-total-count">36</span>テーマ (<span id="home-mastered-rate">0%</span>)</span>
+          <span id="home-review-badge" class="text-rose-500 hidden">要復習: <strong id="home-review-count">0</strong>テーマ</span>
+        </div>
+      </button>
+
+      <!-- 1回の出題数セレクター -->
+      <div class="mb-2.5 sm:mb-3 flex items-center justify-between bg-slate-100/90 px-3 py-2 rounded-xl border border-slate-200/70">
+        <span class="text-[11px] font-extrabold text-slate-600 flex items-center gap-1">
+          <span>🎯</span>
+          <span>1回の出題数</span>
+        </span>
+        <div id="question-limit-selector" class="flex items-center gap-1">
+          <button type="button" data-limit="10" onclick="setQuestionLimit(10)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm">10問</button>
+          <button type="button" data-limit="15" onclick="setQuestionLimit(15)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">15問</button>
+          <button type="button" data-limit="20" onclick="setQuestionLimit(20)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">20問</button>
+          <button type="button" data-limit="all" onclick="setQuestionLimit('all')" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">全問</button>
+        </div>
+      </div>
+
+      <!-- 分野選択カード一覧（4分野＋ミックス） -->
+      <div class="space-y-2 flex-1 flex flex-col justify-center">
+        <!-- 1. 物質の構成と粒子 -->
+        <button type="button" onclick="startQuiz('matter')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-500 text-white shadow-md shadow-teal-500/20 hover:shadow-teal-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第1章〜第2章（10テーマ・40種）
+                </span>
+                <span id="home-cat-rate-matter" class="text-[11px] font-extrabold text-teal-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">1. 物質の構成と粒子（分離・元素・原子・周期表）</h2>
+              <p class="text-[10px] sm:text-[11px] text-teal-50 mt-0.5 leading-snug">純物質/混合物・分離操作・同素体・炎色反応・電子配置・イオン・周期律</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 2. 粒子の結合と物質量 -->
+        <button type="button" onclick="startQuiz('bond_mol')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/20 hover:shadow-orange-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第3章〜第4章（11テーマ・44種）
+                </span>
+                <span id="home-cat-rate-bond_mol" class="text-[11px] font-extrabold text-amber-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">2. 粒子の結合と物質量（結晶・mol・濃度・反応式）</h2>
+              <p class="text-[10px] sm:text-[11px] text-amber-50 mt-0.5 leading-snug">イオン/共有/金属結合・極性・結晶の分類・mol計算・濃度・基礎法則</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 3. 酸と塩基の反応 -->
+        <button type="button" onclick="startQuiz('acid_base')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white shadow-md shadow-rose-500/20 hover:shadow-rose-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第5章（6テーマ・24種）
+                </span>
+                <span id="home-cat-rate-acid_base" class="text-[11px] font-extrabold text-rose-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">3. 酸と塩基の反応（pH・塩・中和滴定）</h2>
+              <p class="text-[10px] sm:text-[11px] text-rose-50 mt-0.5 leading-snug">定義・価数と強弱・pH計算・塩の分類と液性・弱酸遊離・指示薬と滴定曲線</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 4. 酸化還元と電池・電気分解 -->
+        <button type="button" onclick="startQuiz('redox_battery')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-500 text-white shadow-md shadow-violet-500/20 hover:shadow-violet-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第6章〜第7章（9テーマ・36種）
+                </span>
+                <span id="home-cat-rate-redox_battery" class="text-[11px] font-extrabold text-violet-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">4. 酸化還元と電池・電気分解（イオン化傾向・製錬）</h2>
+              <p class="text-[10px] sm:text-[11px] text-violet-50 mt-0.5 leading-snug">酸化数・酸化剤/還元剤・イオン化傾向・ブリキとトタン・実用電池・電気分解</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- オプション：全範囲ランダムミックス -->
+        <button type="button" onclick="startQuiz('mix')" class="group w-full text-left p-2.5 rounded-2xl bg-slate-800 text-white shadow-md hover:bg-slate-700 active:scale-[0.99] transition-all duration-200 mt-0.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-base shrink-0">
+                ⚡
+              </div>
+              <div>
+                <h3 id="mix-btn-title" class="text-xs sm:text-sm font-bold">全範囲 ランダムミックス（10問）</h3>
+                <p class="text-[10px] sm:text-[11px] text-slate-300">第1章〜第7章（全36テーマ・144パターン）から出題</p>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </button>
+      </div>
+
+      <!-- 操作ガイド & スマホ利用ガイドフッター -->
+      <div class="mt-2.5 sm:mt-3 pt-2 border-t border-slate-100 space-y-1.5">
+        <div class="flex items-center justify-around text-xs text-slate-500">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 font-bold flex items-center justify-center text-[10px]">←</span>
+            <span>左スワイプで <strong>×</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center text-[10px]">→</span>
+            <span>右スワイプで <strong>〇</strong></span>
+          </div>
+        </div>
+        <button type="button" onclick="openMobileGuide()" class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors">
+          <span>📱</span>
+          <span>スマホ（iPhone / Android）での使い方・ホーム画面追加</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. クイズ画面（スワイプUI） ==================== -->
+    <div id="quiz-screen" class="hidden flex-1 flex flex-col bg-slate-50 relative overflow-hidden">
+      <!-- トップナビゲーション & 進捗バー -->
+      <div class="px-4 sm:px-5 pt-3 sm:pt-4 pb-2.5 sm:pb-3 bg-white border-b border-slate-100 z-20 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <span>分野選択</span>
+          </button>
+          <span id="quiz-category-title" class="text-xs font-extrabold text-slate-700 tracking-wide truncate max-w-[48%]">物質の構成と粒子</span>
+          <span id="quiz-progress-text" class="text-xs font-extrabold text-slate-600 tabular-nums">1 / 10問</span>
+        </div>
+        <!-- 進捗プログレスバー -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- カードスタック領域 -->
+      <div class="flex-1 relative flex items-center justify-center px-4 py-3 sm:p-5 overflow-hidden min-h-0">
+        <!-- 背景の装飾ガイド（左右のヒント） -->
+        <div class="absolute inset-x-3 flex justify-between pointer-events-none opacity-25">
+          <div class="flex flex-col items-center text-rose-500">
+            <span class="text-2xl font-black">×</span>
+            <span class="text-[10px] font-bold">FALSE</span>
+          </div>
+          <div class="flex flex-col items-center text-emerald-500">
+            <span class="text-2xl font-black">〇</span>
+            <span class="text-[10px] font-bold">TRUE</span>
+          </div>
+        </div>
+
+        <!-- カードが動的にマウントされるコンテナ -->
+        <div id="card-stack" class="relative w-full h-full max-h-[380px] sm:max-h-[430px] flex items-center justify-center">
+          <!-- JSでカードを生成 -->
+        </div>
+      </div>
+
+      <!-- 下部アクションボタン（× / 〇） -->
+      <div class="px-6 pb-4 sm:pb-7 pt-1.5 flex items-center justify-center gap-9 sm:gap-8 z-20 shrink-0">
+        <!-- × (FALSE) ボタン -->
+        <button type="button" id="btn-false" onclick="triggerAnswer(false)" aria-label="誤り（×）" class="group w-15 h-15 sm:w-16 sm:h-16 min-w-[60px] min-h-[60px] rounded-full bg-white border-2 border-rose-200 text-rose-500 shadow-lg shadow-rose-500/10 hover:bg-rose-500 hover:text-white hover:border-rose-500 active:bg-rose-500 active:text-white active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">誤り</span>
+        </button>
+
+        <!-- キーボードヒント（PC向け） -->
+        <div class="hidden sm:flex flex-col items-center text-[10px] text-slate-400 font-medium">
+          <span>ドラッグ or キー操作</span>
+          <span class="mt-0.5 px-2 py-0.5 bg-slate-200/70 rounded text-slate-500 font-mono">← / →</span>
+        </div>
+
+        <!-- 〇 (TRUE) ボタン -->
+        <button type="button" id="btn-true" onclick="triggerAnswer(true)" aria-label="正しい（〇）" class="group w-15 h-15 sm:w-16 sm:h-16 min-w-[60px] min-h-[60px] rounded-full bg-white border-2 border-emerald-200 text-emerald-500 shadow-lg shadow-emerald-500/10 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 active:bg-emerald-500 active:text-white active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">正しい</span>
+        </button>
+      </div>
+
+      <!-- ==================== 解答フィードバック・解説オーバーレイ ==================== -->
+      <div id="feedback-overlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-30 flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div id="feedback-modal" class="scroll-touch w-full max-h-[86dvh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-100 animate-pop-in">
+          <!-- 正誤バッジ -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div id="feedback-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-black">
+              <!-- JSで挿入 -->
+            </div>
+            <div id="feedback-correct-answer" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+              <!-- JSで挿入 -->
+            </div>
+          </div>
+
+          <!-- 問題文の振り返り（小さく表示） -->
+          <div id="feedback-question" class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3 leading-relaxed">
+          </div>
+
+          <!-- 解説本文 -->
+          <div class="mb-4 sm:mb-5">
+            <div class="text-[11px] font-extrabold text-teal-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>ポイント解説</span>
+            </div>
+            <p id="feedback-explanation" class="text-sm text-slate-700 font-medium leading-relaxed">
+            </p>
+          </div>
+
+          <!-- 次の問題へボタン -->
+          <button type="button" id="btn-next" onclick="nextQuestion()" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+            <span id="btn-next-text">次の問題へ</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. リザルト画面 ==================== -->
+    <div id="result-screen" class="hidden flex-1 flex flex-col bg-slate-50 overflow-hidden">
+      <!-- スコアヘッダー -->
+      <div id="result-header" class="p-4 sm:p-5 bg-gradient-to-br from-slate-800 to-slate-900 text-white text-center shrink-0">
+        <span id="result-category-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/15 text-xs font-bold mb-1">
+          物質の構成と粒子
+        </span>
+        <h2 class="text-base sm:text-lg font-extrabold">学習結果リザルト</h2>
+
+        <div class="mt-2.5 flex items-center justify-center gap-6">
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正解数</div>
+            <div class="text-2xl sm:text-3xl font-black mt-0.5">
+              <span id="result-score">0</span><span class="text-sm font-bold text-slate-400"> / <span id="result-total">10</span></span>
+            </div>
+          </div>
+          <div class="w-px h-9 bg-white/15"></div>
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正答率</div>
+            <div id="result-rate" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">0%</div>
+          </div>
+        </div>
+        <p id="result-message" class="text-xs text-slate-200 mt-2 font-medium"></p>
+      </div>
+
+      <!-- スクロール領域：定着度サマリー & 振り返りリスト -->
+      <div class="scroll-touch flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 今回の分野別内訳 + 定着度分析ボタン -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>📈</span>
+              <span>分野別の定着度・正答率</span>
+            </span>
+            <button type="button" onclick="openAnalytics()" class="text-xs font-extrabold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+              <span>全章(1〜7章)を見る</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- 今回のセッションでの分野別正答率バー -->
+          <div id="session-category-breakdown" class="space-y-2 mb-3">
+            <!-- JSで動的挿入 -->
+          </div>
+
+          <!-- 累計の4分野定着度ミニ比較（2x2グリッド） -->
+          <div class="pt-2.5 border-t border-slate-100">
+            <div class="text-[10px] font-bold text-slate-400 mb-1.5">累計の分野別 習得率（第1章〜第7章）</div>
+            <div class="grid grid-cols-2 gap-2 text-center" id="result-cumulative-mini">
+              <!-- JSで動的挿入 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 解答履歴リスト -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-500 px-1 flex items-center justify-between">
+            <span>今回の解答履歴と解説</span>
+            <span>タップで解説開閉</span>
+          </div>
+          <div id="result-list" class="space-y-2.5">
+            <!-- JSでリスト生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- アクションボタン群 -->
+      <div class="p-3.5 sm:p-4 bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-retry-wrong" onclick="retryWrongQuestions()" class="hidden w-full py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>間違えた問題だけ復習する（<span id="wrong-count">0</span>問）</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="retrySameCategory()" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-colors">
+            別パターンで再挑戦
+          </button>
+          <button type="button" onclick="goHome()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors">
+            分野選択に戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 学習定着度・分析ダッシュボード画面 ==================== -->
+    <div id="analytics-screen" class="hidden flex-1 flex flex-col bg-slate-50 overflow-hidden">
+      <!-- トップナビゲーション -->
+      <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
+        <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>ホーム</span>
+        </button>
+        <h2 class="text-sm font-black text-slate-800">学習定着度・分析レポート</h2>
+        <button type="button" onclick="confirmResetProgress()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 py-1 px-2 -mr-2 rounded-lg hover:bg-rose-50 transition-colors">
+          履歴リセット
+        </button>
+      </div>
+
+      <!-- スクロールコンテンツ -->
+      <div class="scroll-touch flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 1. 総合定着度サマリー & 学習アドバイス -->
+        <div class="bg-gradient-to-br from-teal-600 via-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-teal-100">化学基礎 全範囲（第1章〜第7章）</span>
+            <span id="analytics-overall-rate" class="text-xl font-black text-amber-300">0%</span>
+          </div>
+
+          <!-- 3色スタックバー（習得済み / 要復習 / 未学習） -->
+          <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden flex mb-2.5">
+            <div id="analytics-bar-mastered" class="bg-emerald-300 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="analytics-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-2 backdrop-blur-sm mb-3">
+            <div>
+              <div class="text-[10px] text-emerald-200 font-bold">● 習得済み</div>
+              <div id="analytics-cnt-mastered" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div class="border-x border-white/15">
+              <div class="text-[10px] text-rose-200 font-bold">● 要復習</div>
+              <div id="analytics-cnt-review" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-teal-100 font-bold">● 未学習</div>
+              <div id="analytics-cnt-unanswered" class="text-sm font-black">36テーマ</div>
+            </div>
+          </div>
+
+          <!-- 自動分析コメント -->
+          <div class="bg-white/15 rounded-xl p-3 text-xs leading-relaxed text-teal-50 flex items-start gap-2">
+            <span class="text-base shrink-0">💡</span>
+            <p id="analytics-advice">まずは4分野の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！</p>
+          </div>
+        </div>
+
+        <!-- 2. 4分野別の詳細比較 -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <h3 class="text-xs font-extrabold text-slate-800 mb-3 flex items-center justify-between">
+            <span>分野別の定着度・累計正答率</span>
+            <span class="text-[10px] font-bold text-slate-400">緑:習得 / 赤:要復習 / 灰:未学習</span>
+          </h3>
+          <div id="analytics-categories-container" class="space-y-4">
+            <!-- JSで4分野のバーと指標を描画 -->
+          </div>
+        </div>
+
+        <!-- 3. 章別（第1章〜第7章）定着度マップ -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold text-slate-800">章別（第1章〜第7章）定着度一覧</h3>
+            <span class="text-[10px] font-bold text-slate-400">タップでその章を練習</span>
+          </div>
+          <div id="analytics-units-list" class="space-y-2">
+            <!-- JSで第1章〜第7章の状況を一覧描画 -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 下部アクション（弱点克服モード） -->
+      <div class="p-3.5 sm:p-4 bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-practice-weak" onclick="startWeaknessDrill()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+          <span>🔥 苦手・要復習＋未学習の問題に集中挑戦（最大15問）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- カスタム確認ダイアログ -->
+    <div id="confirm-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl border border-slate-100 animate-pop-in text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl font-black">
+          !
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-1.5">学習履歴をリセットしますか？</h3>
+        <p class="text-xs text-slate-500 leading-relaxed mb-5">
+          化学基礎版のこれまでの正答数・習得済みステータス・章別データがすべて初期状態に戻ります。
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeConfirmModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+            キャンセル
+          </button>
+          <button type="button" onclick="executeResetProgress()" class="py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs transition-colors">
+            リセットする
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- スマホ（iPhone / Android）利用ガイドモーダル -->
+    <div id="mobile-guide-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+      <div class="scroll-touch bg-white rounded-3xl p-5 w-full max-w-sm max-h-[85dvh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5">
+            <span>📱</span>
+            <span>スマホでアプリのように使う方法</span>
+          </h3>
+          <button type="button" onclick="closeMobileGuide()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-sm">✕</button>
+        </div>
+        <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-slate-800 mb-1">🍎 iPhone / iPad（Safari）の場合</div>
+            <ol class="list-decimal list-inside space-y-1 text-[11px]">
+              <li>このページを <strong>Safari</strong> で開きます。</li>
+              <li>画面下（または右上）の<strong>共有ボタン（□に↑）</strong>をタップします。</li>
+              <li>「<strong>ホーム画面に追加</strong>」を選択すると、アプリアイコンが作成され全画面で起動できます。</li>
+            </ol>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-slate-800 mb-1">🤖 Android（Chrome）の場合</div>
+            <ol class="list-decimal list-inside space-y-1 text-[11px]">
+              <li>このページを <strong>Google Chrome</strong> で開きます。</li>
+              <li>右上のメニュー（<strong>︙</strong>）をタップします。</li>
+              <li>「<strong>ホーム画面に追加</strong>」または「<strong>アプリをインストール</strong>」をタップすると、アプリとして利用できます。</li>
+            </ol>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            ※ 学習の進捗データはお使いのスマホのブラウザ内に自動保存されます。LINEやSNSのアプリ内ブラウザではなく、標準の Safari / Chrome で開くことをおすすめします。
+          </p>
+        </div>
+        <button type="button" onclick="closeMobileGuide()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white font-bold text-xs">
+          閉じる
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== JavaScript（問題データ & スワイプ制御 & 定着度分析 & PWA） ==================== -->
+  <script>
+    /**
+     * iOS / Android ホーム画面追加（PWA）用アイコン・マニフェスト動的生成
+     */
+    function setupMobilePWA() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const grad = ctx.createLinearGradient(0, 0, 512, 512);
+          grad.addColorStop(0, '#0d9488');
+          grad.addColorStop(1, '#10b981');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 512, 512);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.beginPath();
+          ctx.arc(256, 256, 200, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 135px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('〇×', 256, 215);
+
+          ctx.font = '800 60px sans-serif';
+          ctx.fillStyle = '#ccfbf1';
+          ctx.fillText('化学基礎', 256, 355);
+
+          const iconUrl = canvas.toDataURL('image/png');
+          const appleIcon = document.getElementById('apple-touch-icon');
+          if (appleIcon) appleIcon.href = iconUrl;
+
+          const manifest = {
+            name: '高校化学 〇×スワイプ【化学基礎版】',
+            short_name: '化学〇×基礎',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#0d9488',
+            icons: [
+              { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestEl = document.getElementById('pwa-manifest');
+          if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * 高校化学 〇×問題データベース【化学基礎版 v1.0（4カテゴリ構成）】
+     * 全36テーマ × 同一暗記事項4バリエーション（〇2種・×2種）＝ 144パターン
+     */
+    const QUESTION_BANK = {
+      "matter": [
+        {
+          "id": "c1_1",
+          "subTag": "第1章｜純物質と混合物・単体と化合物",
+          "variants": [
+            {
+              "question": "純物質は1種類の単体または化合物だけからなる物質であり、物質固有の融点・沸点・密度などを示すが、混合物は成分の割合によって融点や沸点が異なる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。水や水素などの純物質は一定の融点・沸点をもちますが、海水や空気などの混合物は混じり合う割合によって性質が変化します。"
+            },
+            {
+              "question": "水素・酸素・窒素のように1種類の元素だけからなる純物質を「単体」、水・塩化ナトリウムのように2種類以上の元素からなる純物質を「化合物」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。物質はまず「純物質」と「混合物」に分かれ、純物質がさらに「単体」と「化合物」に分類されます。"
+            },
+            {
+              "question": "空気（窒素・酸素など）や海水（水・塩化ナトリウムなど）は、決まった化学式で表すことができる代表的な「化合物」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。空気や海水は2種類以上の純物質が混じり合った「混合物」であり、1つの化学式では表せません。"
+            },
+            {
+              "question": "水 H<sub>2</sub>O や塩化ナトリウム NaCl は、複数の元素を含んでいるため「混合物」に分類される。",
+              "answer": false,
+              "explanation": "×（誤り）です。水や塩化ナトリウムは2種類以上の元素が一定の割合で結びついた1種類の物質であるため、純物質のうちの「化合物」に分類されます。"
+            }
+          ]
+        },
+        {
+          "id": "c1_2",
+          "subTag": "第1章｜物質の分離と精製",
+          "variants": [
+            {
+              "question": "蒸留の装置を組み立てるとき、温度計の球部は枝付きフラスコの枝の付け根に合わせ、リービッヒ冷却器の冷却水は下から上へ流す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。枝の付け根で蒸気の温度を正確に測り、冷却水は下から上へ流すことで冷却器内を水で満たし効率よく冷やします。また、受器（三角フラスコ）は密栓しません。"
+            },
+            {
+              "question": "少量の水によく溶ける不純物が混じった硝酸カリウムを熱水に溶かしてから冷却し、純粋な結晶として取り出す操作を「再結晶」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。温度による溶解度の差を利用して結晶を析出させる操作が再結晶です。一方、石油からガソリンや灯油を分ける操作は「分留（分別蒸留）」といいます。"
+            },
+            {
+              "question": "ヨウ素やドライアイス（二酸化炭素）のように、固体が液体を経ずに直接気体になる現象を利用して物質を分離する操作を「抽出」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。固体が直接気体になる現象（昇華）を利用する分離操作は「昇華法」です。「抽出」は目的の物質をよく溶かす溶媒を用いて溶かし出す操作です。"
+            },
+            {
+              "question": "ろ過を行うときは、ろ紙を漏斗に密着させず乾いたまま使い、漏斗の足の先端はビーカーの中央に浮かせてろ液を落とす。",
+              "answer": false,
+              "explanation": "×（誤り）です。ろ紙は水で湿らせて漏斗に密着させ、液体はガラス棒を伝わらせて注ぎ、漏斗の足の先端はビーカーの内側につけてろ液が飛び散らないようにします。"
+            }
+          ]
+        },
+        {
+          "id": "c1_3",
+          "subTag": "第1章｜元素と同素体",
+          "variants": [
+            {
+              "question": "同じ元素からなる単体どうしで、結晶構造や分子構造の違いにより性質が異なる物質どうしを「同素体」といい、硫黄 S・炭素 C・酸素 O・リン P などに存在する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。同素体をもつ代表的な4元素（SCOP：硫黄・炭素・酸素・リン）とそれぞれの単体の組み合わせは頻出です。"
+            },
+            {
+              "question": "硫黄の同素体には斜方硫黄・単斜硫黄・ゴム状硫黄があり、リンの同素体には黄リンと赤リンがある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。炭素の同素体にはダイヤモンド・黒鉛・フラーレンがあり、酸素の同素体には酸素 O<sub>2</sub> とオゾン O<sub>3</sub> があります。"
+            },
+            {
+              "question": "一酸化炭素 CO と二酸化炭素 CO<sub>2</sub> は、どちらも炭素と酸素からできているため互いに「同素体」の関係にある。",
+              "answer": false,
+              "explanation": "×（誤り）です。同素体は「同じ元素からなる『単体』どうし」を指します。CO と CO<sub>2</sub> はどちらも化合物なので同素体ではありません。"
+            },
+            {
+              "question": "ダイヤモンドと黒鉛は同じ炭素元素からなる同素体であるため、結晶構造も電気伝導性もまったく同じである。",
+              "answer": false,
+              "explanation": "×（誤り）です。同素体どうしは構成元素は同じですが、結晶構造や分子構造が異なるため、性質（硬さや電気伝導性など）が大きく異なります。"
+            }
+          ]
+        },
+        {
+          "id": "c1_4",
+          "subTag": "第1章｜成分元素の検出と炎色反応",
+          "variants": [
+            {
+              "question": "炎色反応では、リチウム Li は赤色、ナトリウム Na は黄色、カリウム K は赤紫色、銅 Cu は青緑色を示す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。あわせてカルシウム Ca（橙赤色）、ストロンチウム Sr（紅色）、バリウム Ba（黄緑色）の計7元素の炎色反応を覚えましょう。"
+            },
+            {
+              "question": "食塩水に硝酸銀水溶液を加えると塩化銀 AgCl の白色沈殿が生じることから塩素 Cl の存在がわかり、白色の無水硫酸銅(II)が液体に触れて青色になれば水の生成（水素 H の存在）がわかる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、大理石と希塩酸の反応で発生した気体を石灰水に通すと白くにごることから、炭素 C（CO<sub>2</sub>）が含まれていることがわかります。"
+            },
+            {
+              "question": "炎色反応において、カルシウム Ca は黄緑色、バリウム Ba は橙赤色、ストロンチウム Sr は青緑色の炎を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。カルシウム Ca は「橙赤色」、バリウム Ba は「黄緑色」、ストロンチウム Sr は「紅色」（青緑色は銅 Cu）です。"
+            },
+            {
+              "question": "試料から生じた液体を白色の硫酸銅(II)につけたとき、青色の硫酸銅(II)五水和物に変化すれば、もとの試料に塩素 Cl が含まれていたことがわかる。",
+              "answer": false,
+              "explanation": "×（誤り）です。白色の硫酸銅(II)が青色に変わるのは水 H<sub>2</sub>O と反応したためであり、もとの試料に「水素 H」が含まれていたことがわかります。"
+            }
+          ]
+        },
+        {
+          "id": "c1_5",
+          "subTag": "第1章｜物質の三態と熱運動",
+          "variants": [
+            {
+              "question": "物質を構成する粒子は固体・液体・気体のどの状態でも常に熱運動をしており、温度が高くなるほど熱運動は激しくなる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。固体では粒子が一定の位置で振動し、液体では相互の位置を変え、気体では分子間力がほとんどはたらかず空間を自由に飛びまわります。"
+            },
+            {
+              "question": "純物質の固体を加熱していくと、融解している間および沸騰している間は、加えた熱がすべて状態変化に使われるため温度は一定に保たれる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。水（1気圧）の場合、融点の 0℃（固体→液体）と沸点の 100℃（液体→気体）で加熱曲線が水平になります。"
+            },
+            {
+              "question": "気体が液体にならずに直接固体になる変化を「凝縮」、液体が気体になる変化を「凝固」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。気体→固体は「凝華」（固体→気体は「昇華」）、液体→気体は「蒸発」、液体→固体は「凝固」、気体→液体は「凝縮」といいます。"
+            },
+            {
+              "question": "固体・液体・気体の三態のうち、粒子の熱運動が完全に停止している状態が固体である。",
+              "answer": false,
+              "explanation": "×（誤り）です。固体であっても粒子は相互の位置を変えない範囲で絶えず振動（熱運動）しています。"
+            }
+          ]
+        },
+        {
+          "id": "c2_1",
+          "subTag": "第2章｜原子の構造・質量数・同位体",
+          "variants": [
+            {
+              "question": "原子の中心にある原子核は正の電荷をもつ陽子と電荷をもたない中性子からなり、電気的に中性な原子では「原子番号＝陽子の数＝電子の数」が成り立つ。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、電子の質量は陽子や中性子の約 1/1840 と極めて小さいため、「質量数＝陽子の数＋中性子の数」で表されます。"
+            },
+            {
+              "question": "同じ元素で中性子の数が異なる原子どうしを「同位体」といい、質量は異なるが化学的性質（反応性）はほとんど同じである。",
+              "answer": true,
+              "explanation": "〇（正しい）です。陽子の数（＝電子の数・電子配置）が同じであるため、同位体どうしの化学的性質はほとんど同じです。"
+            },
+            {
+              "question": "原子の直径は約 10<sup>-15</sup>〜10<sup>-14</sup> m 程度であり、その中心にある原子核の直径は約 10<sup>-10</sup> m 程度である。",
+              "answer": false,
+              "explanation": "×（誤り）です。大きさが逆です。原子全体の直径が約 10<sup>-10</sup> m、原子核の直径はその約1万分の1〜10万分の1の約 10<sup>-15</sup>〜10<sup>-14</sup> m です。"
+            },
+            {
+              "question": "原子番号 6、質量数 13 の炭素原子 <sup>13</sup><sub>6</sub>C の原子核には、陽子が 6 個、中性子が 13 個含まれている。",
+              "answer": false,
+              "explanation": "×（誤り）です。質量数 13 は「陽子の数＋中性子の数」なので、中性子の数は 13 − 6 ＝ 7 個です。"
+            }
+          ]
+        },
+        {
+          "id": "c2_2",
+          "subTag": "第2章｜電子殻・電子配置・価電子",
+          "variants": [
+            {
+              "question": "内側から n 番目の電子殻に収容できる電子の最大数は 2n<sup>2</sup> 個であり、K殻は 2 個、L殻は 8 個、M殻は 18 個である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電子は原則として内側のK殻から順に入り、最外殻の電子が原子の化学的性質を決めます。"
+            },
+            {
+              "question": "18族の貴ガス（希ガス）元素は電子配置が安定で他の原子と結びついたりイオンになったりしにくいため、価電子の数は 0 個とする。",
+              "answer": true,
+              "explanation": "〇（正しい）です。He（K殻2個）や Ne（L殻8個）、Ar（M殻8個）はいずれも最外殻電子は2個または8個ですが、「価電子の数」は 0 個と数えます。"
+            },
+            {
+              "question": "原子番号 19 のカリウム K は、K殻に 2 個、L殻に 8 個の電子が入ったあと、残りの 9 個の電子がすべてM殻に入る。",
+              "answer": false,
+              "explanation": "×（誤り）です。M殻の最大収容数は 18 個ですが、8 個入った段階で次のN殻に電子が入り始めるため、K の電子配置は「K殻 2、L殻 8、M殻 8、N殻 1」となります。"
+            },
+            {
+              "question": "ネオン <sub>10</sub>Ne とアルゴン <sub>18</sub>Ar は、いずれも最も外側の電子殻に 8 個の電子をもつため、価電子の数は 8 個である。",
+              "answer": false,
+              "explanation": "×（誤り）です。最外殻電子数は 8 個ですが、18族の貴ガス元素は極めて安定で反応性に乏しいため、「価電子の数は 0 個」とします。"
+            }
+          ]
+        },
+        {
+          "id": "c2_3",
+          "subTag": "第2章｜イオンの生成・イオン化エネルギー・電子親和力",
+          "variants": [
+            {
+              "question": "原子の最も外側の電子殻から1個の電子を取り去って1価の陽イオンにするのに必要なエネルギーを「イオン化エネルギー」といい、これが小さいほど陽イオンになりやすい。",
+              "answer": true,
+              "explanation": "〇（正しい）です。1族のアルカリ金属はイオン化エネルギーが最も小さく、1価の陽イオンになりやすい元素です。"
+            },
+            {
+              "question": "原子が最も外側の電子殻に1個の電子を受け取って1価の陰イオンになるときに放出されるエネルギーを「電子親和力」といい、これが大きいほど陰イオンになりやすい。",
+              "answer": true,
+              "explanation": "〇（正しい）です。17族のハロゲン元素は電子親和力が大きく、1価の陰イオンになりやすい元素です。"
+            },
+            {
+              "question": "イオン化エネルギーが大きい原子ほど電子を放出しやすく、陽イオンになりやすい性質（陽性）が強い。",
+              "answer": false,
+              "explanation": "×（誤り）です。イオン化エネルギーは電子を取り去るのに「必要なエネルギー」なので、これが「小さい」原子ほど陽イオンになりやすくなります。"
+            },
+            {
+              "question": "単原子の陰イオンの名称は、F<sup>-</sup> を「フッ素イオン」、Cl<sup>-</sup> を「塩素イオン」のように元素名にそのまま「イオン」をつけて呼ぶ。",
+              "answer": false,
+              "explanation": "×（誤り）です。単原子の陰イオンは語尾を「〜化物イオン」とするため、F<sup>-</sup> は「フッ化物イオン」、Cl<sup>-</sup> は「塩化物イオン」と呼びます。"
+            }
+          ]
+        },
+        {
+          "id": "c2_4",
+          "subTag": "第2章｜原子とイオンの大きさ",
+          "variants": [
+            {
+              "question": "同じ周期の典型元素では、原子番号が大きいほど原子核の正電荷が大きくなり電子を引きつける力が強まるため、原子の大きさは小さくなる（18族を除く）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、同じ族の元素では、原子番号が大きいほど外側の電子殻を使うため原子の大きさは大きくなります。"
+            },
+            {
+              "question": "Ne と同じ電子配置（電子数 10 個）をもつイオンどうしでは、陽子の数が多いほど電子が強く引きつけられるため、大きさは O<sup>2-</sup> ＞ F<sup>-</sup> ＞ Na<sup>+</sup> ＞ Mg<sup>2+</sup> ＞ Al<sup>3+</sup> の順になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電子数が同じなら「原子番号（陽子数）が大きいほどイオン半径は小さくなる」と覚えましょう。"
+            },
+            {
+              "question": "中性の原子が電子を失って陽イオンになると元の原子よりも大きくなり、電子を受け取って陰イオンになると元の原子よりも小さくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。陽イオンになると最外殻の電子を失うため元の原子より「小さく」なり、陰イオンになると電子間の反発が増すため元の原子より「大きく」なります。"
+            },
+            {
+              "question": "同じ電子配置をもつ Na<sup>+</sup>、Mg<sup>2+</sup>、Al<sup>3+</sup> のイオンの大きさを比べると、価数が大きい Al<sup>3+</sup> が最も大きい。",
+              "answer": false,
+              "explanation": "×（誤り）です。電子数が同じ（10個）イオンでは、陽子数が最も多い Al<sup>3+</sup>（陽子13個）が最も強く電子を引きつけるため「最も小さく」なります。"
+            }
+          ]
+        },
+        {
+          "id": "c2_5",
+          "subTag": "第2章｜周期表と元素の分類・同族元素",
+          "variants": [
+            {
+              "question": "1、2族と13〜18族の元素を「典型元素」、3〜12族の元素を「遷移元素」といい、遷移元素はすべて金属元素である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。典型元素は同族（縦の列）で性質がよく似ており、遷移元素は価電子数がほとんど1〜2個で横の元素どうしで性質が似ることが多いです。"
+            },
+            {
+              "question": "水素を除く1族元素（アルカリ金属）の単体は、やわらかく密度が小さく融点が低い金属で、1価の陽イオンになりやすい。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、17族のハロゲン元素は1価の陰イオンになりやすく、他の物質から電子を奪う力（酸化力）が強い元素です。"
+            },
+            {
+              "question": "水素 H は周期表の1族に属しているため、リチウム Li やナトリウム Na と同じく「アルカリ金属元素」に分類される。",
+              "answer": false,
+              "explanation": "×（誤り）です。アルカリ金属元素は「水素 H を除く1族元素」を指します。水素は非金属元素です。"
+            },
+            {
+              "question": "遷移元素には金属元素と非金属元素の両方が含まれており、単体の融点はアルカリ金属よりも低いものが多い。",
+              "answer": false,
+              "explanation": "×（誤り）です。遷移元素（3〜12族）は「すべて金属元素」であり、単体の融点や密度はアルカリ金属よりも高いものが多いです。"
+            }
+          ]
+        }
+      ],
+      "bond_mol": [
+        {
+          "id": "c3_1",
+          "subTag": "第3章｜イオン結合とイオン結晶・組成式",
+          "variants": [
+            {
+              "question": "陽イオンと陰イオンが静電気力（クーロン力）で引き合ってできる結合をイオン結合といい、イオン結晶は固体のままでは電気を通さないが、水に溶かしたり融解したりすると電気を通す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。固体ではイオンが固定されて動けませんが、水溶液や融解液になるとイオンが自由に移動できるようになるため電気伝導性を示します。"
+            },
+            {
+              "question": "イオンからなる物質は独立した分子をつくらないため、成分イオンの割合を最も簡単な整数比で表した「組成式」（例：CaCl<sub>2</sub>、Al(OH)<sub>3</sub>）で表記する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。組成式は「陽イオンの（価数）×（個数）＝陰イオンの（価数）×（個数）」となるようにし、多原子イオンが複数あるときは ( ) をつけて右下に数を書きます。"
+            },
+            {
+              "question": "塩化ナトリウム NaCl の結晶は、Na<sup>+</sup> 1個と Cl<sup>-</sup> 1個が結びついた独立した「分子」が集まってできている。",
+              "answer": false,
+              "explanation": "×（誤り）です。イオン結晶は多数の陽イオンと陰イオンが交互に規則正しく配列してできており、独立した「分子」は存在しません。そのため分子式ではなく「組成式」で表します。"
+            },
+            {
+              "question": "塩化ナトリウムや水酸化ナトリウムなどのイオン結晶は、結晶中に自由電子をもつため、固体の状態でもよく電気を通す。",
+              "answer": false,
+              "explanation": "×（誤り）です。イオン結晶は自由電子をもたず、固体状態ではイオンも移動できないため電気を通しません（水溶液や融解状態にすると電離して電気を通します）。"
+            }
+          ]
+        },
+        {
+          "id": "c3_2",
+          "subTag": "第3章｜共有結合・構造式・配位結合・錯イオン",
+          "variants": [
+            {
+              "question": "原子どうしが互いに不対電子を出し合って共有する結合を共有結合といい、1組の共有電子対を1本の線（価標）で表した式を「構造式」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。構造式で1つの原子から出ている価標の本数を原子価といい、C は4価、N は3価、O は2価、H と Cl は1価です。"
+            },
+            {
+              "question": "一方の原子がもつ非共有電子対を2原子間で一方的に共有してできる結合を「配位結合」といい、NH<sub>3</sub> と H<sup>+</sup> からできるアンモニウムイオン NH<sub>4</sub><sup>+</sup> などにみられる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。できた後の4本の N−H 結合はすべて等価で区別できません。また金属イオンに配位子が配位結合してできるイオンを「錯イオン」といいます。"
+            },
+            {
+              "question": "配位子の数を表す数詞において、2は「ジ」、3は「トリ」、4は「ヘキサ」、6は「テトラ」と読む。",
+              "answer": false,
+              "explanation": "×（誤り）です。4 と 6 が逆です。1：モノ、2：ジ、3：トリ、4：「テトラ」、5：ペンタ、6：「ヘキサ」と読みます。"
+            },
+            {
+              "question": "アンモニウムイオン NH<sub>4</sub><sup>+</sup> の中にある4本の N−H 結合のうち、配位結合でできた1本だけは他の3本の共有結合より弱く、長さも異なる。",
+              "answer": false,
+              "explanation": "×（誤り）です。一度配位結合が形成されると、通常の共有結合とまったく区別がつかなくなり、4本の結合はすべて同等になります。"
+            }
+          ]
+        },
+        {
+          "id": "c3_3",
+          "subTag": "第3章｜電気陰性度と分子の極性・形状",
+          "variants": [
+            {
+              "question": "原子が共有電子対を引きつける強さを表す数値を電気陰性度といい、貴ガスを除き周期表の右上の元素（F が最大）ほど大きく、左下の元素ほど小さい。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電気陰性度の異なる2原子が共有結合すると、電荷のかたより（結合の極性）が生じます。"
+            },
+            {
+              "question": "二酸化炭素 CO<sub>2</sub>（直線形）やメタン CH<sub>4</sub>（正四面体形）は、結合に極性はあるが分子全体の形が対称的であるため「無極性分子」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、水 H<sub>2</sub>O（折れ線形）やアンモニア NH<sub>3</sub>（三角錐形）、塩化水素 HCl（直線形）は電荷のかたよりが打ち消し合わないため「極性分子」です。"
+            },
+            {
+              "question": "水 H<sub>2</sub>O は3個の原子からなる直線形の分子であり、結合の極性が打ち消し合うため無極性分子である。",
+              "answer": false,
+              "explanation": "×（誤り）です。水 H<sub>2</sub>O は酸素原子の非共有電子対の反発により「折れ線形」の構造をとるため、電荷のかたよりが残る「極性分子」です。"
+            },
+            {
+              "question": "メタン CH<sub>4</sub> や二酸化炭素 CO<sub>2</sub> は極性分子であるため、極性溶媒である水によく溶ける。",
+              "answer": false,
+              "explanation": "×（誤り）です。CH<sub>4</sub> と CO<sub>2</sub> は分子の対称性により「無極性分子」となるため、極性分子である水には溶けにくい性質をもちます（NH<sub>3</sub> や HCl は極性分子なので水に非常によく溶けます）。"
+            }
+          ]
+        },
+        {
+          "id": "c3_4",
+          "subTag": "第3章｜分子結晶・共有結合の結晶・高分子化合物",
+          "variants": [
+            {
+              "question": "二酸化炭素（ドライアイス）CO<sub>2</sub> やヨウ素 I<sub>2</sub> は分子が分子間力で結びついた「分子結晶」であり、ダイヤモンド C や二酸化ケイ素 SiO<sub>2</sub> は多数の原子が共有結合でつながった「共有結合の結晶」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。分子結晶は分子式で表し融点が低く昇華するものもありますが、共有結合の結晶は組成式で表し融点が極めて高い特徴があります。"
+            },
+            {
+              "question": "ポリエチレンはエチレン（単量体）の二重結合が開いて次々とつながる「付加重合」で合成され、ポリエチレンテレフタラート（PET）は水などの小さな分子がとれてつながる「縮合重合」で合成される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。多数の小さな分子（単量体・モノマー）が共有結合でつながってできた巨大な分子を重合体（ポリマー・高分子化合物）といいます。"
+            },
+            {
+              "question": "ダイヤモンド C や二酸化ケイ素 SiO<sub>2</sub> は分子結晶に分類されるため、分子式で表すことができ、融点が低くやわらかい。",
+              "answer": false,
+              "explanation": "×（誤り）です。ダイヤモンドと二酸化ケイ素は「共有結合の結晶」であり、極めて硬く融点が高い結晶で、分子式ではなく「組成式」で表します。"
+            },
+            {
+              "question": "多数の単量体が水のような簡単な分子を放出しながら次々と共有結合して高分子化合物になる反応を「付加重合」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。水などの小さな分子がとれて重合する反応は「縮合重合」です。二重結合の1本が開いて次々と結合する反応が「付加重合」です。"
+            }
+          ]
+        },
+        {
+          "id": "c3_5",
+          "subTag": "第3章｜金属結合・自由電子と合金",
+          "variants": [
+            {
+              "question": "金属結晶では、すべての金属原子に共有されて動きまわる「自由電子」によって原子どうしが結びついており、これにより金属は熱や電気をよく伝え、展性・延性に富む。",
+              "answer": true,
+              "explanation": "〇（正しい）です。自由電子が存在するため、金属を叩いて変形させても陽イオンどうしの反発による割れが起こりにくく、箔や線に加工できます。"
+            },
+            {
+              "question": "合金の例として、青銅（ブロンズ）は Cu と Sn、黄銅（真ちゅう）は Cu と Zn、ステンレス鋼は Fe-Cr-Ni-C、ジュラルミンは Al-Cu-Mg-Mn を成分とする。",
+              "answer": true,
+              "explanation": "〇（正しい）です。このほかニクロム（Ni-Cr）、形状記憶合金（Ni-Ti）、はんだ（Sn-Ag-Cuほか）などがあり、純金属にない優れた特性を得られます。"
+            },
+            {
+              "question": "銅と亜鉛 Zn の合金を「青銅（ブロンズ）」といい、銅とスズ Sn の合金を「黄銅（真ちゅう）」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。組み合わせが逆です。Cu と Sn の合金が「青銅（ブロンズ）」、Cu と Zn の合金が「黄銅（真ちゅう）」です。"
+            },
+            {
+              "question": "金属結合は金属の陽イオンと非金属の陰イオンが静電気力で引き合う結合であるため、金属結晶は硬くてもろく、叩くと割れやすい。",
+              "answer": false,
+              "explanation": "×（誤り）です。それはイオン結晶の特徴です。金属結合は「自由電子」による結合なので、金属結晶は「展性・延性に富み」、叩くと薄く広がったり線状に伸びたりします。"
+            }
+          ]
+        },
+        {
+          "id": "c3_6",
+          "subTag": "第3章｜4種類の結晶の性質の比較",
+          "variants": [
+            {
+              "question": "共有結合の結晶は一般に非常に硬く電気を通さないが、炭素の同素体である「黒鉛」は例外的にやわらかく、電気伝導性をもつ。",
+              "answer": true,
+              "explanation": "〇（正しい）です。黒鉛は層状構造で層間が弱い分子間力で結ばれており、層に沿って移動できる電子をもつため、鉛筆の芯や電極に利用されます。"
+            },
+            {
+              "question": "4種類の結晶のうち、化学式として「分子式」を用いるのは分子結晶だけであり、金属結晶・イオン結晶・共有結合の結晶はいずれも「組成式」で表す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。決まった数の原子からなる「分子」を単位とする分子結晶のみ分子式を用い、それ以外は組成式を用います。"
+            },
+            {
+              "question": "イオン結晶は硬くてもろい性質をもち、固体の状態でも水溶液の状態でも高い電気伝導性を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。イオン結晶は「固体の状態では電気を通さず」、水に溶かしたり融解させたりしたときに電気を通します。"
+            },
+            {
+              "question": "共有結合の結晶はすべて電気をまったく通さない絶縁体であり、黒鉛もダイヤモンドと同様に極めて硬く電気を通さない。",
+              "answer": false,
+              "explanation": "×（誤り）です。共有結合の結晶である「黒鉛」と「ケイ素（半導体）」は例外で、特に黒鉛はやわらかく電気をよく通します。"
+            }
+          ]
+        },
+        {
+          "id": "c4_1",
+          "subTag": "第4章｜原子量・分子量・式量",
+          "variants": [
+            {
+              "question": "質量数 12 の炭素原子 <sup>12</sup><sub>6</sub>C の質量を 12 と定め、それを基準に他の原子の質量を相対的に表した値を原子の相対質量といい、同位体の存在比を考慮した平均値が「原子量」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。相対質量・原子量・分子量・式量はいずれも基準に対する比であるため、単位をつけずに表します。"
+            },
+            {
+              "question": "イオンの化学式や組成式に含まれる元素の原子量の総和を「式量」といい、電子の質量は極めて小さいため無視でき、SO<sub>4</sub><sup>2-</sup> の式量は S(32)＋O(16)×4＝96 となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。分子式で表す物質（H<sub>2</sub>O＝18 など）は「分子量」、組成式やイオン式で表す物質（NaCl＝58.5、SO<sub>4</sub><sup>2-</sup>＝96 など）は「式量」と呼びます。"
+            },
+            {
+              "question": "現在の原子量は、水素原子 <sup>1</sup><sub>1</sub>H の質量を正確に 1 とした相対質量を基準に定められている。",
+              "answer": false,
+              "explanation": "×（誤り）です。現在の原子量の基準は「<sup>12</sup><sub>6</sub>C 原子1個の質量＝12」です。"
+            },
+            {
+              "question": "硫酸イオン SO<sub>4</sub><sup>2-</sup> の式量を求めるときは、電子2個分の質量を加える必要があるため、原子量の総和 96 よりも大きい値になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。電子の質量は陽子・中性子の約 1/1840 と極めて小さいため無視でき、単原子イオンや多原子イオンの式量は原子量の総和と等しくなります。"
+            }
+          ]
+        },
+        {
+          "id": "c4_2",
+          "subTag": "第4章｜物質量（mol）と気体のモル体積・密度",
+          "variants": [
+            {
+              "question": "6.02×10<sup>23</sup> 個の粒子の集団を 1 mol とし、標準状態（0℃、1.013×10<sup>5</sup> Pa）における気体の体積は気体の種類によらず 1 mol あたり 22.4 L である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。窒素 N<sub>2</sub> でも酸素 O<sub>2</sub> でも混合気体でも、標準状態で 1 mol の気体の体積はすべて 22.4 L です。"
+            },
+            {
+              "question": "標準状態における気体の密度〔g/L〕は、その気体のモル質量〔g/mol〕をモル体積 22.4 L/mol で割ることで求められる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。例えば窒素 N<sub>2</sub>（モル質量 28.0 g/mol）の標準状態での密度は 28.0 ÷ 22.4 ＝ 1.25 g/L となります。"
+            },
+            {
+              "question": "標準状態において、酸素 O<sub>2</sub> 1 mol の体積は 22.4 L であるが、分子量がより大きい二酸化炭素 CO<sub>2</sub> 1 mol の体積は 22.4 L よりも大きくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。気体のモル体積は「気体の種類や分子量によらず」標準状態で 22.4 L/mol です。"
+            },
+            {
+              "question": "酸素分子 O<sub>2</sub> 1 mol の中には、酸素原子 O が 6.02×10<sup>23</sup> 個含まれている。",
+              "answer": false,
+              "explanation": "×（誤り）です。O<sub>2</sub> 分子が 6.02×10<sup>23</sup> 個（1 mol）あるため、その中に含まれる酸素原子 O は2倍の 2 × 6.02×10<sup>23</sup> 個（2 mol）です。"
+            }
+          ]
+        },
+        {
+          "id": "c4_3",
+          "subTag": "第4章｜溶液の溶解度と濃度",
+          "variants": [
+            {
+              "question": "質量パーセント濃度〔%〕は「（溶質の質量〔g〕÷ 溶液の質量〔g〕）× 100」で求められ、モル濃度〔mol/L〕は「溶質の物質量〔mol〕÷ 溶液の体積〔L〕」で求められる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。分母がいずれも「溶媒」ではなく「溶液全体（溶媒＋溶質）」である点に注意しましょう。"
+            },
+            {
+              "question": "一定濃度の水溶液を正確に調製するときは、あらかじめ溶質を少量の水に溶かしてからメスフラスコに移し、洗液も加えてから標線まで水を入れてよく振り混ぜる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。溶解時に発熱や体積変化が起こるため、少量の水で溶かして室温に戻してからメスフラスコの標線まで水を加えます。"
+            },
+            {
+              "question": "1.0 mol/L の塩化ナトリウム水溶液を 100 mL つくるときは、メスフラスコに 100 mL の水を先に入れてから、塩化ナトリウム 0.10 mol を溶かす。",
+              "answer": false,
+              "explanation": "×（誤り）です。100 mL の水に溶質を加えると溶液全体の体積が 100 mL を超えてしまいます。少量の水で溶質を溶かしてからメスフラスコに移し、全体の体積が標線（100 mL）になるまで水を加えます。"
+            },
+            {
+              "question": "溶媒 100 g に溶質が最大 s〔g〕溶けた飽和溶液の質量パーセント濃度は、「(s / 100) × 100〔%〕」で計算できる。",
+              "answer": false,
+              "explanation": "×（誤り）です。飽和溶液全体の質量は「溶媒 100 g ＋ 溶質 s g ＝ (100 ＋ s) g」になるため、濃度は「{s / (100 + s)} × 100〔%〕」となります。"
+            }
+          ]
+        },
+        {
+          "id": "c4_4",
+          "subTag": "第4章｜化学反応式と量的関係",
+          "variants": [
+            {
+              "question": "化学反応式の係数の比は、反応や生成に関わる「粒子の数の比＝物質量〔mol〕の比＝気体の体積の比（同温・同圧）」に等しいが、質量の比とは一致しない。",
+              "answer": true,
+              "explanation": "〇（正しい）です。質量計算をする場合は、まず物質量〔mol〕に換算して係数の比を使い、最後にそれぞれのモル質量をかけて質量を求めます。"
+            },
+            {
+              "question": "イオン反応式では、反応に関係しないイオンを省略して表記し、両辺で各元素の原子の数だけでなく「電荷の総和」も等しくする。",
+              "answer": true,
+              "explanation": "〇（正しい）です。例えば 2Ag<sup>+</sup> + Cu → 2Ag + Cu<sup>2+</sup> では、両辺とも原子数が一致し、電荷の総和も +2 で等しくなっています。"
+            },
+            {
+              "question": "反応物の量に過不足がある化学反応では、過剰に存在する方の物質の物質量をもとにして生成物の量を計算する。",
+              "answer": false,
+              "explanation": "×（誤り）です。過剰な物質は反応後に一部が余るため、すべて反応して使い切られる「不足する方の物質」の物質量をもとに生成物の量を計算します。"
+            },
+            {
+              "question": "化学反応式 N<sub>2</sub> + 3H<sub>2</sub> → 2NH<sub>3</sub> より、窒素 1 g と水素 3 g が過不足なく反応してアンモニア 2 g が生成する。",
+              "answer": false,
+              "explanation": "×（誤り）です。係数の比 1：3：2 は「物質量〔mol〕の比」であり、質量の比ではありません（N<sub>2</sub> 28 g と H<sub>2</sub> 6 g から NH<sub>3</sub> 34 g が生じます）。"
+            }
+          ]
+        },
+        {
+          "id": "c4_5",
+          "subTag": "第4章｜化学の基礎法則",
+          "variants": [
+            {
+              "question": "2元素 A・B からなる化合物が複数あるとき、一定量の A と結合している B の質量が簡単な整数比になる法則を「倍数比例の法則」といい、ドルトンが発見した。",
+              "answer": true,
+              "explanation": "〇（正しい）です。例えば NO と NO<sub>2</sub> では、N 1.4 g と結合する O は 1.6 g と 3.2 g で 1：2 の整数比になります。"
+            },
+            {
+              "question": "ラボアジエの「質量保存の法則」、プルーストの「定比例の法則」、ゲーリュサックの「気体反応の法則」、アボガドロの「アボガドロの法則」は化学の基礎法則である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。法則の内容と発見者（ラボアジエ・プルースト・ドルトン・ゲーリュサック・アボガドロ）の組み合わせを確実に覚えましょう。"
+            },
+            {
+              "question": "物質の成分元素の質量の比（質量組成）は製法によらず常に一定であるという法則を「倍数比例の法則」といい、ラボアジエが発見した。",
+              "answer": false,
+              "explanation": "×（誤り）です。1つの化合物の成分元素の質量比が常に一定である法則はプルーストが発見した「定比例の法則」です（例：水 H<sub>2</sub>O の H と O の質量比は常に 1：8）。"
+            },
+            {
+              "question": "同温・同圧のもとで同じ体積の気体には、気体の種類によらず同じ数の「原子」が含まれているというのがアボガドロの法則である。",
+              "answer": false,
+              "explanation": "×（誤り）です。同じ体積の気体に同じ数だけ含まれているのは原子ではなく「分子」です（単原子分子と二原子分子では原子数は異なります）。"
+            }
+          ]
+        }
+      ],
+      "acid_base": [
+        {
+          "id": "c5_1",
+          "subTag": "第5章｜酸・塩基の定義",
+          "variants": [
+            {
+              "question": "アレニウスの定義では、水に溶かして H<sup>+</sup> を生じる物質が酸、OH<sup>-</sup> を生じる物質が塩基であり、水溶液中の H<sup>+</sup> は水分子と結びついてオキソニウムイオン H<sub>3</sub>O<sup>+</sup> として存在する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。アレニウスの定義は水溶液中の電離をもとにした定義です。"
+            },
+            {
+              "question": "ブレンステッド・ローリーの定義では、相手に水素イオン H<sup>+</sup> を与える物質を酸、相手から H<sup>+</sup> を受け取る物質を塩基と定義するため、水溶液以外でも適用できる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。例えば NH<sub>3</sub> + HCl → NH<sub>4</sub><sup>+</sup> + Cl<sup>-</sup> では、H<sup>+</sup> を与える HCl が酸、H<sup>+</sup> を受け取る NH<sub>3</sub> が塩基です。"
+            },
+            {
+              "question": "ブレンステッド・ローリーの定義において、相手から水素イオン H<sup>+</sup> を受け取る物質を「酸」、相手に H<sup>+</sup> を与える物質を「塩基」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。H<sup>+</sup> を「与える」物質が酸、H<sup>+</sup> を「受け取る」物質が塩基です。"
+            },
+            {
+              "question": "水分子 H<sub>2</sub>O は、ブレンステッド・ローリーの定義において常に酸としてのみはたらき、塩基としてはたらくことはない。",
+              "answer": false,
+              "explanation": "×（誤り）です。水 H<sub>2</sub>O は、HCl に対しては H<sup>+</sup> を受け取る「塩基」としてはたらき、NH<sub>3</sub> に対しては H<sup>+</sup> を与える「酸」としてはたらきます。"
+            }
+          ]
+        },
+        {
+          "id": "c5_2",
+          "subTag": "第5章｜酸・塩基の価数と強弱・酸化物",
+          "variants": [
+            {
+              "question": "酢酸 CH<sub>3</sub>COOH は1分子中に4個の H 原子をもつが、電離して H<sup>+</sup> になるのはカルボキシ基の1個だけなので「1価の弱酸」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。酸・塩基の「価数」と「強弱（電離度 α の大小）」は無関係である点に注意しましょう。"
+            },
+            {
+              "question": "非金属元素の酸化物（CO<sub>2</sub>、SO<sub>2</sub> など）には水と反応して酸を生じる「酸性酸化物」が多く、金属元素の酸化物（Na<sub>2</sub>O、CaO など）には水と反応して塩基を生じる「塩基性酸化物」が多い。",
+              "answer": true,
+              "explanation": "〇（正しい）です。CO<sub>2</sub> + H<sub>2</sub>O ⇄ H<sub>2</sub>CO<sub>3</sub>（炭酸）、CaO + H<sub>2</sub>O → Ca(OH)<sub>2</sub>（水酸化カルシウム）のようになります。"
+            },
+            {
+              "question": "リン酸 H<sub>3</sub>PO<sub>4</sub> は3価の酸であるため強酸に分類され、塩酸 HCl や硝酸 HNO<sub>3</sub> は1価の酸であるため弱酸に分類される。",
+              "answer": false,
+              "explanation": "×（誤り）です。酸の強弱は価数とは無関係です。HCl・HNO<sub>3</sub>・H<sub>2</sub>SO<sub>4</sub> は「強酸」、H<sub>3</sub>PO<sub>4</sub>・CH<sub>3</sub>COOH・H<sub>2</sub>C<sub>2</sub>O<sub>4</sub> は「弱酸」です。"
+            },
+            {
+              "question": "アンモニア NH<sub>3</sub> は1分子中に3個の H 原子をもつため、3価の塩基に分類される。",
+              "answer": false,
+              "explanation": "×（誤り）です。アンモニア NH<sub>3</sub> は水から H<sup>+</sup> を1個受け取って OH<sup>-</sup> を1個生じる（NH<sub>3</sub> + H<sub>2</sub>O ⇄ NH<sub>4</sub><sup>+</sup> + OH<sup>-</sup>）ため、「1価の弱塩基」です。"
+            }
+          ]
+        },
+        {
+          "id": "c5_3",
+          "subTag": "第5章｜水の電離と水素イオン濃度・pH",
+          "variants": [
+            {
+              "question": "25℃の純水では水がわずかに電離しており、[H<sup>+</sup>]＝[OH<sup>-</sup>]＝1.0×10<sup>-7</sup> mol/L であるため、pH は 7（中性）である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。水溶液では [H<sup>+</sup>]＝1.0×10<sup>-n</sup> mol/L のとき pH＝n と表され、25℃では pH＜7 が酸性、pH＞7 が塩基性です。"
+            },
+            {
+              "question": "モル濃度 c〔mol/L〕、電離度 α の a 価の酸の水溶液の水素イオン濃度は [H<sup>+</sup>]＝acα〔mol/L〕で求められ、0.10 mol/L の塩酸（電離度 1）の pH は 1 である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。[H<sup>+</sup>]＝1 × 0.10 × 1 ＝ 1.0×10<sup>-1</sup> mol/L より、pH＝1 となります。"
+            },
+            {
+              "question": "pH の値が大きい水溶液ほど水素イオン濃度 [H<sup>+</sup>] が大きく、強い酸性を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。pH が「小さい」ほど [H<sup>+</sup>] が大きく強い酸性を示し、pH が大きいほど [H<sup>+</sup>] は小さく（[OH<sup>-</sup>] が大きく）塩基性を示します。"
+            },
+            {
+              "question": "0.10 mol/L の塩酸を純水で 1000 万倍（10<sup>7</sup> 倍）にうすめると、[H<sup>+</sup>]＝1.0×10<sup>-8</sup> mol/L となるため、この水溶液の pH は 8（塩基性）になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。酸をいくら水でうすめても塩基性（pH＞7）になることはなく、水の電離による H<sup>+</sup> が無視できなくなるため pH は 7 に限りなく近づきます。"
+            }
+          ]
+        },
+        {
+          "id": "c5_4",
+          "subTag": "第5章｜中和反応と塩・弱酸/弱塩基の遊離",
+          "variants": [
+            {
+              "question": "塩の分類において、NaHCO<sub>3</sub> のように酸の H が残っている塩を「酸性塩」、MgCl(OH) のように塩基の OH が残っている塩を「塩基性塩」というが、これらの名称は水溶液の液性とは無関係である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。例えば NaHCO<sub>3</sub> は組成上は「酸性塩」ですが、弱酸と強塩基からできる塩なので水溶液は「塩基性」を示します。"
+            },
+            {
+              "question": "弱酸の塩に強酸を加えると弱酸が遊離し（例：CH<sub>3</sub>COONa + HCl → NaCl + CH<sub>3</sub>COOH）、弱塩基の塩に強塩基を加えると弱塩基が遊離する（例：NH<sub>4</sub>Cl + NaOH → NaCl + NH<sub>3</sub> + H<sub>2</sub>O）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。より強い酸・塩基が塩をつくり、弱い酸・塩基が追い出される「弱酸・弱塩基の遊離反応」は重要な反応です。"
+            },
+            {
+              "question": "正塩である塩化アンモニウム NH<sub>4</sub>Cl や酢酸ナトリウム CH<sub>3</sub>COONa は、いずれもHもOHも含まない正塩なので、水溶液は中性を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。NH<sub>4</sub>Cl は「強酸と弱塩基」の塩なので水溶液は「酸性」、CH<sub>3</sub>COONa は「弱酸と強塩基」の塩なので水溶液は「塩基性」を示します。中性になるのは強酸と強塩基の正塩（NaCl など）です。"
+            },
+            {
+              "question": "炭酸水素ナトリウム NaHCO<sub>3</sub> は「酸性塩」に分類されるため、その水溶液も酸性を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。NaHCO<sub>3</sub> は弱酸（H<sub>2</sub>CO<sub>3</sub>）と強塩基（NaOH）からできた塩なので、水溶液は「塩基性」を示します（強酸と強塩基の酸性塩 NaHSO<sub>4</sub> の水溶液は酸性です）。"
+            }
+          ]
+        },
+        {
+          "id": "c5_5",
+          "subTag": "第5章｜中和の量的関係と中和滴定の器具",
+          "variants": [
+            {
+              "question": "中和の量的関係では「酸から生じる H<sup>+</sup> の物質量＝塩基から生じる OH<sup>-</sup> の物質量」が成り立ち、a 価の酸 c〔mol/L〕・V〔L〕と b 価の塩基 c′〔mol/L〕・V′〔L〕が過不足なく反応するとき acV ＝ bc′V′ となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。この量的関係は、酸や塩基の強弱（電離度の大小）に関わらず常に成り立ちます。"
+            },
+            {
+              "question": "中和滴定の器具のうち、ホールピペットとビュレットは純水でぬれていると溶液の濃度が変わるため、使用する溶液で内部を2〜3回すすぐ「共洗い」を行ってから使う。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、メスフラスコやコニカルビーカーは溶質の物質量が変わらないため、純水でぬれたまま使用してかまいません。"
+            },
+            {
+              "question": "中和の量的関係 acV ＝ bc′V′ は、強酸と強塩基の組み合わせのときだけ成り立ち、弱酸や弱塩基を含む中和反応では成り立たない。",
+              "answer": false,
+              "explanation": "×（誤り）です。中和反応では弱酸・弱塩基であっても電離平衡が移動してすべて反応するため、強弱に関わらず acV ＝ bc′V′ が成り立ちます。"
+            },
+            {
+              "question": "中和滴定では、コニカルビーカーやメスフラスコも使用する水溶液で「共洗い」をしてから使わなければならない。",
+              "answer": false,
+              "explanation": "×（誤り）です。コニカルビーカーを共洗いすると中に溶質の物質量が余分に残ってしまうため、絶対にしてはいけません。共洗いするのは「ホールピペット」と「ビュレット」です。"
+            }
+          ]
+        },
+        {
+          "id": "c5_6",
+          "subTag": "第5章｜pH指示薬と滴定曲線・二段階中和",
+          "variants": [
+            {
+              "question": "弱酸を強塩基で滴定すると中和点の pH は塩基性側に寄るため「フェノールフタレイン（変色域 pH 8.0〜9.8）」を用い、強酸を弱塩基で滴定すると中和点は酸性側に寄るため「メチルオレンジ（変色域 pH 3.1〜4.4）」などを用いる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。中和点付近の pH ジャンプの範囲に変色域が入る指示薬を選びます。"
+            },
+            {
+              "question": "炭酸ナトリウム Na<sub>2</sub>CO<sub>3</sub> 水溶液を塩酸で滴定すると、第1中和点（Na<sub>2</sub>CO<sub>3</sub> + HCl → NaCl + NaHCO<sub>3</sub>）はフェノールフタレインで、第2中和点（NaHCO<sub>3</sub> + HCl → NaCl + CO<sub>2</sub> + H<sub>2</sub>O）はメチルオレンジで検出できる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。二段階中和では第1中和点までと第2中和点までに要する塩酸の滴下量が等しく（a と 2a）なります。"
+            },
+            {
+              "question": "フェノールフタレインの変色域は pH 3.1〜4.4（酸性側）であり、メチルオレンジの変色域は pH 8.0〜9.8（塩基性側）である。",
+              "answer": false,
+              "explanation": "×（誤り）です。変色域が逆です。メチルオレンジが「pH 3.1〜4.4（赤→黄）」、メチルレッドが「pH 4.2〜6.2（赤→黄）」、BTBが「pH 6.0〜7.6（黄→青）」、フェノールフタレインが「pH 8.0〜9.8（無色→赤）」です。"
+            },
+            {
+              "question": "弱酸と弱塩基の中和滴定では中和点付近の pH 変化が極めて急激になるため、ブロモチモールブルー（BTB）を用いれば明確に中和点を決定できる。",
+              "answer": false,
+              "explanation": "×（誤り）です。弱酸と弱塩基の滴定は中和点付近の pH ジャンプが非常に小さく不明瞭になるため、指示薬で正確に中和点を決めることはできません。"
+            }
+          ]
+        }
+      ],
+      "redox_battery": [
+        {
+          "id": "c6_1",
+          "subTag": "第6章｜酸化と還元の定義・酸化数の規則",
+          "variants": [
+            {
+              "question": "酸化とは「酸素 O を受け取る・水素 H を失う・電子 e<sup>-</sup> を失う・酸化数が増加する」変化であり、還元はその逆の変化である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。酸化と還元は常に同時に起こり、電子の授受や酸化数の増減で定義すると酸素や水素が関わらない反応も統一的に扱えます。"
+            },
+            {
+              "question": "化合物中の H 原子の酸化数は原則 +1、O 原子は原則 -2 であるが、過酸化水素 H<sub>2</sub>O<sub>2</sub> 中の O の酸化数は -1、水素化ナトリウム NaH 中の H の酸化数は -1 である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。単体中の原子の酸化数は 0、単原子イオンはイオンの電荷、化合物の酸化数の総和は 0、多原子イオンの酸化数の総和はイオンの電荷に等しくなります。"
+            },
+            {
+              "question": "ある原子の電子 e<sup>-</sup> を失う変化を「還元」といい、その原子の酸化数は減少する。",
+              "answer": false,
+              "explanation": "×（誤り）です。電子 e<sup>-</sup>（負の電荷）を失うと酸化数が「増加」し、この変化を「酸化」といいます。"
+            },
+            {
+              "question": "単体中の原子の酸化数はすべて +1 であり、硫酸イオン SO<sub>4</sub><sup>2-</sup> 中の硫黄原子 S の酸化数は +4 である。",
+              "answer": false,
+              "explanation": "×（誤り）です。単体中の原子の酸化数は「0」です。また SO<sub>4</sub><sup>2-</sup> では S ＋ (-2)×4 ＝ -2 より、S の酸化数は「+6」です。"
+            }
+          ]
+        },
+        {
+          "id": "c6_2",
+          "subTag": "第6章｜酸化剤と還元剤のはたらき",
+          "variants": [
+            {
+              "question": "酸化剤は相手の物質から電子を奪って酸化する物質であり、自身は還元されて酸化数が減少する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。半反応式では、酸化剤は左辺に電子 e<sup>-</sup> を書き、還元剤は右辺に電子 e<sup>-</sup> を書きます。過不足ない反応では「酸化剤が受け取る e<sup>-</sup> の mol ＝ 還元剤が失う e<sup>-</sup> の mol」が成り立ちます。"
+            },
+            {
+              "question": "硫酸酸性の過マンガン酸カリウム水溶液（赤紫色）は強い酸化剤としてはたらいて無色（淡桃色）の Mn<sup>2+</sup> になり、硫酸酸性のニクロム酸カリウム水溶液（赤橙色）は酸化剤としてはたらいて緑色の Cr<sup>3+</sup> になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、過酸化水素 H<sub>2</sub>O<sub>2</sub> や二酸化硫黄 SO<sub>2</sub> は、反応する相手によって酸化剤としても還元剤としてもはたらきます。"
+            },
+            {
+              "question": "過酸化水素 H<sub>2</sub>O<sub>2</sub> や二酸化硫黄 SO<sub>2</sub> は常に酸化剤としてのみはたらき、還元剤としてはたらくことはない。",
+              "answer": false,
+              "explanation": "×（誤り）です。H<sub>2</sub>O<sub>2</sub> と SO<sub>2</sub> はどちらも相手の強さに応じて「酸化剤としても還元剤としても」はたらく代表的な物質です。"
+            },
+            {
+              "question": "酸化剤は相手の物質に電子を与える物質であり、反応によって酸化剤自身の酸化数は増加する。",
+              "answer": false,
+              "explanation": "×（誤り）です。酸化剤は相手から電子を「奪う」物質であり、自身は還元されるため酸化数は「減少」します。"
+            }
+          ]
+        },
+        {
+          "id": "c6_3",
+          "subTag": "第6章｜金属のイオン化傾向と不動態",
+          "variants": [
+            {
+              "question": "単体の金属原子が水溶液中で陽イオンになろうとする性質をイオン化傾向といい、イオン化傾向が大きい金属ほど電子を失いやすく、酸化されやすい（還元作用が強い）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。Li, K, Ca, Na は常温の水と反応して H<sub>2</sub> を発生し、Mg は熱水、Al, Zn, Fe は高温の水蒸気と反応して H<sub>2</sub> を発生します。"
+            },
+            {
+              "question": "アルミニウム Al、鉄 Fe、ニッケル Ni は、濃硝酸に入れると表面に緻密な酸化物の被膜（不動態）をつくるため、それ以上反応が進まなくなる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、鉛 Pb は塩酸や希硫酸と反応すると表面に難溶性の PbCl<sub>2</sub> や PbSO<sub>4</sub> の被膜をつくるため溶けにくくなります。"
+            },
+            {
+              "question": "銅 Cu や銀 Ag はイオン化傾向が水素 H<sub>2</sub> より小さいため、希塩酸や希硫酸だけでなく、硝酸や熱濃硫酸ともまったく反応しない。",
+              "answer": false,
+              "explanation": "×（誤り）です。Cu, Hg, Ag は希塩酸や希硫酸とは反応しませんが、酸化力の強い「硝酸や熱濃硫酸」とは反応して溶けます（Pt, Au は王水にのみ溶けます）。"
+            },
+            {
+              "question": "マグネシウム Mg や亜鉛 Zn は、ナトリウム Na と同様に常温の水と激しく反応して水素を発生する。",
+              "answer": false,
+              "explanation": "×（誤り）です。常温の水と反応するのは Li, K, Ca, Na です。Mg は「熱水」、Al, Zn, Fe は「高温の水蒸気」と反応して水素を発生します。"
+            }
+          ]
+        },
+        {
+          "id": "c6_4",
+          "subTag": "第6章｜金属のさびとめっき（ブリキとトタン）",
+          "variants": [
+            {
+              "question": "鉄 Fe の表面にスズ Sn をめっきしたものを「ブリキ」、亜鉛 Zn をめっきしたものを「トタン」といい、イオン化傾向は Zn ＞ Fe ＞ Sn の順である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。イオン化傾向の大小関係「Zn ＞ Fe ＞ Sn」が、傷がついたときのさびやすさの違いを決めます。"
+            },
+            {
+              "question": "トタン（Fe に Zn めっき）は表面に傷がついても、鉄よりイオン化傾向の大きい亜鉛が先に溶け出して鉄の腐食を防ぐため、傷がついた後はブリキよりも鉄がさびにくい。",
+              "answer": true,
+              "explanation": "〇（正しい）です。逆にブリキ（Fe に Sn めっき）は、傷がつくとスズよりイオン化傾向の大きい鉄が優先的に溶け出して急速にさびます。"
+            },
+            {
+              "question": "鉄 Fe の表面に亜鉛 Zn をめっきしたものを「ブリキ」、スズ Sn をめっきしたものを「トタン」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。名称が逆です。鉄にスズ Sn をめっきしたものが「ブリキ」、鉄に亜鉛 Zn をめっきしたものが「トタン」です。"
+            },
+            {
+              "question": "ブリキ（Fe に Sn めっき）は表面に傷がつくと、鉄よりもイオン化傾向の大きいスズが先に溶け出すため、中の鉄はさびにくい。",
+              "answer": false,
+              "explanation": "×（誤り）です。イオン化傾向は Fe ＞ Sn なので、ブリキに傷がつくと「鉄 Fe の方が先に溶け出して」さびが急速に進行します。"
+            }
+          ]
+        },
+        {
+          "id": "c7_1",
+          "subTag": "第7章｜電池のしくみと実用電池",
+          "variants": [
+            {
+              "question": "電池では、イオン化傾向の大きい金属が電子を放出して酸化される「負極」となり、導線を通って正極へ電子が流れ込み、電流は正極から負極へと流れる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電子の流れる向き（負極→正極）と電流の向き（正極→負極）は逆になる点をおさえましょう。"
+            },
+            {
+              "question": "マンガン乾電池やリチウム電池は充電できない「一次電池」であり、鉛蓄電池（起電力約 2.0 V）やリチウムイオン電池（起電力約 4.0 V）は充電して繰り返し使える「二次電池（蓄電池）」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。また、水素と酸素の化学エネルギーを直接電気エネルギーに変える電池を「燃料電池（起電力約 1.2 V）」といいます。"
+            },
+            {
+              "question": "電池において、導線から電子が流れ込む電極を「負極」、導線に向かって電子が流れ出る電極を「正極」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。逆です。電子が流れ出る電極が「負極（酸化反応）」、電子が流れ込む電極が「正極（還元反応）」です。"
+            },
+            {
+              "question": "自動車のバッテリーに使われる鉛蓄電池は、一度放電すると充電して再使用できない「一次電池」に分類される。",
+              "answer": false,
+              "explanation": "×（誤り）です。鉛蓄電池は外部電源から逆向きの電流を流して充電できる代表的な「二次電池（蓄電池）」です。"
+            }
+          ]
+        },
+        {
+          "id": "c7_2",
+          "subTag": "第7章｜代表的な電池の反応",
+          "variants": [
+            {
+              "question": "ダニエル電池（(-)Zn | ZnSO<sub>4</sub>aq | CuSO<sub>4</sub>aq | Cu(+)）では、負極で Zn → Zn<sup>2+</sup> + 2e<sup>-</sup>、正極で Cu<sup>2+</sup> + 2e<sup>-</sup> → Cu の反応が起こり、水素が発生しないため分極が起こりにくい。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ボルタ電池では正極に H<sub>2</sub> の気泡が付着して起電力が急低下（分極）しますが、ダニエル電池は Cu が析出するため安定した起電力を保てます。"
+            },
+            {
+              "question": "鉛蓄電池（(-)Pb | H<sub>2</sub>SO<sub>4</sub>aq | PbO<sub>2</sub>(+)）が放電すると、負極・正極の両極板に白色の硫酸鉛(II) PbSO<sub>4</sub> が生じて両極の質量が増加し、電解液の希硫酸の濃度は減少する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。全体の放電反応は Pb + PbO<sub>2</sub> + 2H<sub>2</sub>SO<sub>4</sub> → 2PbSO<sub>4</sub> + 2H<sub>2</sub>O となり、H<sub>2</sub>SO<sub>4</sub> が消費されて H<sub>2</sub>O が生じるため希硫酸の密度・濃度が下がります。"
+            },
+            {
+              "question": "鉛蓄電池が放電すると、負極の鉛 Pb は溶けて質量が減少し、正極の酸化鉛(IV) PbO<sub>2</sub> だけが質量が増加する。",
+              "answer": false,
+              "explanation": "×（誤り）です。負極（Pb → PbSO<sub>4</sub>）も正極（PbO<sub>2</sub> → PbSO<sub>4</sub>）も、ともに不溶性の硫酸鉛(II) PbSO<sub>4</sub> が付着するため「両極とも質量が増加」します。"
+            },
+            {
+              "question": "リン酸形燃料電池では、正極に水素 H<sub>2</sub> を送り込んで還元し、負極に酸素 O<sub>2</sub> を送り込んで酸化することで水を生成する。",
+              "answer": false,
+              "explanation": "×（誤り）です。負極に「水素 H<sub>2</sub>（H<sub>2</sub> → 2H<sup>+</sup> + 2e<sup>-</sup>：酸化）」、正極に「酸素 O<sub>2</sub>（O<sub>2</sub> + 4H<sup>+</sup> + 4e<sup>-</sup> → 2H<sub>2</sub>O：還元）」を供給します。"
+            }
+          ]
+        },
+        {
+          "id": "c7_3",
+          "subTag": "第7章｜電気分解のしくみと電極の反応",
+          "variants": [
+            {
+              "question": "電気分解では、電源の正極につないだ電極が電子を奪う「陽極（酸化反応）」、電源の負極につないだ電極が電子を与える「陰極（還元反応）」となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電池の「正極・負極」と電気分解の「陽極・陰極」の名称および酸化・還元の対応を混同しないようにしましょう。"
+            },
+            {
+              "question": "陽極に白金 Pt や炭素 C 以外の金属（Cu や Ag など）を用いると、水溶液中の陰イオンの種類によらず電極自身の金属が溶け出す（例：Cu → Cu<sup>2+</sup> + 2e<sup>-</sup>）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。陽極が Pt・C の場合は、まずハロゲン化物イオン（Cl<sup>-</sup>, I<sup>-</sup>）が反応し、なければ OH<sup>-</sup> または水分子 H<sub>2</sub>O が酸化されて O<sub>2</sub> が発生します。"
+            },
+            {
+              "question": "塩化ナトリウム NaCl 水溶液を炭素電極で電気分解すると、陰極では Na<sup>+</sup> が還元されて単体の金属ナトリウム Na が析出する。",
+              "answer": false,
+              "explanation": "×（誤り）です。Na<sup>+</sup> はイオン化傾向が大きいため水溶液中では還元されず、かわりに溶媒の水分子が還元されて水素 H<sub>2</sub> が発生します（2H<sub>2</sub>O + 2e<sup>-</sup> → H<sub>2</sub> + 2OH<sup>-</sup>）。"
+            },
+            {
+              "question": "硫酸銅(II) CuSO<sub>4</sub> 水溶液を白金 Pt 電極で電気分解すると、陽極では硫酸イオン SO<sub>4</sub><sup>2-</sup> が反応し、陰極では水素 H<sub>2</sub> が発生する。",
+              "answer": false,
+              "explanation": "×（誤り）です。陰極ではイオン化傾向の小さい Cu<sup>2+</sup> が還元されて「銅 Cu が析出」し、陽極では SO<sub>4</sub><sup>2-</sup> ではなく「水分子 H<sub>2</sub>O が酸化されて酸素 O<sub>2</sub> が発生」します。"
+            }
+          ]
+        },
+        {
+          "id": "c7_4",
+          "subTag": "第7章｜電気分解の量的関係（ファラデーの法則）",
+          "variants": [
+            {
+              "question": "電気量 Q〔C〕は「電流 i〔A〕× 時間 t〔s〕」で表され、電極で変化する物質の物質量は流れた電気量に比例する（ファラデーの法則）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。時間の単位は分〔min〕ではなく必ず「秒〔s〕」に直して計算します。"
+            },
+            {
+              "question": "電子 1 mol あたりの電気量の絶対値をファラデー定数（9.65×10<sup>4</sup> C/mol）といい、9.65×10<sup>4</sup> C の電気量が流れると陰極に銀 Ag（1価）は 1 mol、銅 Cu（2価）は 0.5 mol 析出する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。Ag<sup>+</sup> + e<sup>-</sup> → Ag では電子 1 mol で 1 mol 析出し、Cu<sup>2+</sup> + 2e<sup>-</sup> → Cu では電子 1 mol で 0.5 mol 析出します。"
+            },
+            {
+              "question": "9.65 A の電流を 100 分間流したときの電気量 Q〔C〕は、9.65 × 100 ＝ 965 C である。",
+              "answer": false,
+              "explanation": "×（誤り）です。時間は「秒〔s〕」に換算する必要があるため、100 分＝ 6000 秒となり、9.65 × 6000 ＝ 5.79×10<sup>4</sup> C となります。"
+            },
+            {
+              "question": "同じ電気量（電子 1 mol 分）を流したとき、陰極に析出する銅 Cu（2価）の物質量は、銀 Ag（1価）の物質量の 2 倍になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。Cu 1 mol を析出させるには電子が 2 mol 必要なため、電子 1 mol あたりに析出する Cu は 0.5 mol となり、Ag（1 mol）の「半分（1/2倍）」になります。"
+            }
+          ]
+        },
+        {
+          "id": "c7_5",
+          "subTag": "第7章｜金属の製錬（鉄・銅・アルミニウム）",
+          "variants": [
+            {
+              "question": "鉄の製錬では、溶鉱炉で鉄鉱石（Fe<sub>2</sub>O<sub>3</sub>）をコークスから生じた CO で還元して炭素を約 4% 含む「銑鉄」を得て、さらに転炉で酸素を吹き込んで炭素を減らし「鋼」をつくる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。製錬は酸化物や硫化物などの鉱物から単体の金属を取り出す「還元反応」です。"
+            },
+            {
+              "question": "銅の電解精錬では「粗銅を陽極、純銅を陰極」にして硫酸酸性の CuSO<sub>4</sub> 水溶液を電気分解し、アルミニウムの製錬では融解した氷晶石 Na<sub>3</sub>AlF<sub>6</sub> に Al<sub>2</sub>O<sub>3</sub> を溶かして「溶融塩電解」する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。銅の電解精錬では純度 99.99% 以上の純銅が得られ、アルミニウムの製錬では水を含まない状態で融解して電気分解（溶融塩電解）します。"
+            },
+            {
+              "question": "銅の電解精錬では、純銅を陽極、粗銅を陰極にして硫酸銅(II)水溶液を電気分解することで、陽極に純度の高い銅を析出させる。",
+              "answer": false,
+              "explanation": "×（誤り）です。極板が逆です。「粗銅を陽極（溶かす側）、純銅を陰極（析出させる側）」にして電気分解を行います。"
+            },
+            {
+              "question": "アルミニウムの製錬では、酸化アルミニウム Al<sub>2</sub>O<sub>3</sub> の水溶液に白金電極を入れて電気分解することで、陰極に単体のアルミニウムを析出させる。",
+              "answer": false,
+              "explanation": "×（誤り）です。Al<sup>3+</sup> は水溶液中で電気分解しても析出しないため、融解した氷晶石に Al<sub>2</sub>O<sub>3</sub> を溶かして水を含まない状態で電気分解する「溶融塩電解」によって製造します。"
+            }
+          ]
+        }
+      ]
+    };
+
+    const CATEGORY_META = {
+      matter: {
+        name: '物質の構成と粒子',
+        range: '第1章〜第2章',
+        barColor: 'bg-teal-500',
+        badgeClass: 'bg-teal-100 text-teal-700'
+      },
+      bond_mol: {
+        name: '粒子の結合と物質量',
+        range: '第3章〜第4章',
+        barColor: 'bg-orange-500',
+        badgeClass: 'bg-orange-100 text-orange-700'
+      },
+      acid_base: {
+        name: '酸と塩基の反応',
+        range: '第5章',
+        barColor: 'bg-rose-500',
+        badgeClass: 'bg-rose-100 text-rose-700'
+      },
+      redox_battery: {
+        name: '酸化還元と電池・電気分解',
+        range: '第6章〜第7章',
+        barColor: 'bg-violet-500',
+        badgeClass: 'bg-violet-100 text-violet-700'
+      }
+    };
+
+    const UNIT_TITLES = {
+      1: '物質の構成（分類・分離・元素・三態）',
+      2: '物質の構成粒子（原子・イオン・周期表）',
+      3: '粒子の結合（イオン結合・共有結合・金属結合）',
+      4: '物質量と化学反応式（mol・濃度・基礎法則）',
+      5: '酸と塩基の反応（pH・塩・中和滴定）',
+      6: '酸化還元反応（酸化数・酸化剤/還元剤・イオン化傾向）',
+      7: '電池と電気分解（実用電池・電気分解・製錬）'
+    };
+
+    const STORAGE_KEY = 'chemquiz_basic_4cat_v1';
+    let progressData = {};
+    let questionLimit = 10;
+    let currentCategory = 'matter';
+    let currentTitle = '';
+    let sessionQuestions = [];
+    let currentIndex = 0;
+    let sessionResults = [];
+    let isAnimating = false;
+    let isFeedbackOpen = false;
+
+    function loadProgress() {
+      try {
+        const testKey = '__storage_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        progressData = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        progressData = {};
+        const warn = document.getElementById('storage-warning');
+        if (warn) warn.classList.remove('hidden');
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+      } catch (e) {}
+    }
+
+    function getAllThemes() {
+      const list = [];
+      Object.keys(QUESTION_BANK).forEach(cat => {
+        (QUESTION_BANK[cat] || []).forEach(theme => {
+          list.push({ ...theme, category: cat });
+        });
+      });
+      return list;
+    }
+
+    function getThemeStatus(id) {
+      const rec = progressData[id];
+      if (!rec || !rec.attempts) return 'unanswered';
+      return rec.lastCorrect ? 'mastered' : 'review';
+    }
+
+    function extractUnitNum(subTag) {
+      const m = subTag.match(/第(\d+)章/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showScreen(screenId) {
+      ['home-screen', 'quiz-screen', 'result-screen', 'analytics-screen'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    function goHome() {
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      updateHomeStats();
+      showScreen('home-screen');
+    }
+
+    function setQuestionLimit(limit) {
+      questionLimit = limit;
+      document.querySelectorAll('.limit-btn').forEach(btn => {
+        const active = String(btn.dataset.limit) === String(limit);
+        btn.className = active
+          ? 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm'
+          : 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70';
+      });
+      const label = limit === 'all' ? '全問' : `${limit}問`;
+      const mixTitle = document.getElementById('mix-btn-title');
+      if (mixTitle) {
+        mixTitle.textContent = `全範囲 ランダムミックス（${label}）`;
+      }
+    }
+
+    function updateHomeStats() {
+      const allThemes = getAllThemes();
+      const total = allThemes.length || 36;
+      let mastered = 0;
+      let review = 0;
+
+      allThemes.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+      });
+
+      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('home-mastered-count').textContent = mastered;
+      document.getElementById('home-total-count').textContent = total;
+      document.getElementById('home-mastered-rate').textContent = `${rate}%`;
+      document.getElementById('home-bar-mastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('home-bar-review').style.width = `${(review / total) * 100}%`;
+
+      const reviewBadge = document.getElementById('home-review-badge');
+      if (review > 0) {
+        reviewBadge.classList.remove('hidden');
+        document.getElementById('home-review-count').textContent = review;
+      } else {
+        reviewBadge.classList.add('hidden');
+      }
+
+      Object.keys(CATEGORY_META).forEach(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        const el = document.getElementById(`home-cat-rate-${cat}`);
+        if (el) el.textContent = `定着度 ${pct}%`;
+      });
+    }
+
+    function buildQuestionFromTheme(theme) {
+      const variants = theme.variants || [];
+      const prev = progressData[theme.id] || {};
+      const recent = Array.isArray(prev.recentVariants) ? prev.recentVariants : [];
+      let candidates = variants.map((_, idx) => idx).filter(idx => !recent.includes(idx));
+      if (candidates.length === 0) candidates = variants.map((_, idx) => idx);
+      const variantIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      const v = variants[variantIdx];
+
+      return {
+        themeId: theme.id,
+        variantIdx,
+        category: theme.category,
+        subTag: theme.subTag,
+        question: v.question,
+        answer: v.answer,
+        explanation: v.explanation
+      };
+    }
+
+    function startQuiz(category, customThemes = null, customTitle = null) {
+      currentCategory = category;
+      let pool = [];
+
+      if (customThemes) {
+        pool = customThemes;
+        currentTitle = customTitle || '演習モード';
+      } else if (category === 'mix') {
+        pool = getAllThemes();
+        currentTitle = '全範囲 ランダムミックス';
+      } else {
+        pool = (QUESTION_BANK[category] || []).map(t => ({ ...t, category }));
+        currentTitle = CATEGORY_META[category]?.name || '演習モード';
+      }
+
+      const shuffled = shuffle(pool);
+      const selected = (!customThemes && questionLimit !== 'all')
+        ? shuffled.slice(0, Number(questionLimit))
+        : shuffled;
+
+      sessionQuestions = selected.map(buildQuestionFromTheme);
+      currentIndex = 0;
+      sessionResults = [];
+      isFeedbackOpen = false;
+
+      document.getElementById('quiz-category-title').textContent = currentTitle;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+
+      showScreen('quiz-screen');
+      renderCurrentCard();
+    }
+
+    function retrySameCategory() {
+      startQuiz(currentCategory);
+    }
+
+    function retryWrongQuestions() {
+      const wrongIds = [...new Set(sessionResults.filter(r => !r.isCorrect).map(r => r.themeId))];
+      const themes = getAllThemes().filter(t => wrongIds.includes(t.id));
+      if (themes.length > 0) {
+        startQuiz(currentCategory, themes, '間違えた問題の復習');
+      }
+    }
+
+    function startWeaknessDrill() {
+      const weakThemes = getAllThemes().filter(t => getThemeStatus(t.id) !== 'mastered');
+      const selected = shuffle(weakThemes).slice(0, 15);
+      if (selected.length > 0) {
+        startQuiz('mix', selected, '苦手・未学習 集中特訓');
+      }
+    }
+
+    function startUnitDrill(unitNum) {
+      const themes = getAllThemes().filter(t => extractUnitNum(t.subTag) === unitNum);
+      if (themes.length > 0) {
+        startQuiz('mix', themes, `第${unitNum}章 集中演習`);
+      }
+    }
+
+    function renderCurrentCard() {
+      const stack = document.getElementById('card-stack');
+      stack.innerHTML = '';
+      isAnimating = false;
+
+      const total = sessionQuestions.length;
+      const q = sessionQuestions[currentIndex];
+      document.getElementById('quiz-progress-text').textContent = `${currentIndex + 1} / ${total}問`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      if (currentIndex + 1 < total) {
+        const nextPreview = document.createElement('div');
+        nextPreview.className = 'absolute inset-0 bg-white rounded-3xl border border-slate-200/80 scale-[0.95] translate-y-2 opacity-60 pointer-events-none';
+        stack.appendChild(nextPreview);
+      }
+
+      const card = document.createElement('div');
+      card.id = 'active-card';
+      card.className = 'swipe-card relative w-full h-full bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between cursor-grab active:cursor-grabbing z-10';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-[11px] font-extrabold border border-teal-100 truncate">
+            ${q.subTag}
+          </span>
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">Q.${currentIndex + 1}</span>
+        </div>
+
+        <div id="stamp-true" class="stamp absolute top-14 left-4 sm:left-5 border-4 border-emerald-500 text-emerald-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl -rotate-12 bg-white/85">
+          〇 正しい
+        </div>
+        <div id="stamp-false" class="stamp absolute top-14 right-4 sm:right-5 border-4 border-rose-500 text-rose-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl rotate-12 bg-white/85">
+          × 誤り
+        </div>
+
+        <div class="my-auto py-3 overflow-y-auto">
+          <p class="text-[15px] sm:text-lg font-bold text-slate-800 leading-relaxed tracking-wide">
+            ${q.question}
+          </p>
+        </div>
+
+        <div class="text-center text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-100 shrink-0">
+          ← 左へスワイプで「×」 ｜ 右へスワイプで「〇」 →
+        </div>
+      `;
+
+      bindSwipeHandlers(card);
+      stack.appendChild(card);
+    }
+
+    function bindSwipeHandlers(card) {
+      let startX = 0, startY = 0, deltaX = 0, dragging = false, activePointerId = null;
+      const stampTrue = card.querySelector('#stamp-true');
+      const stampFalse = card.querySelector('#stamp-false');
+
+      card.addEventListener('pointerdown', e => {
+        if (isAnimating || isFeedbackOpen || dragging) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        dragging = true;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        deltaX = 0;
+        card.classList.remove('animating');
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      card.addEventListener('pointermove', e => {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        deltaX = e.clientX - startX;
+        const deltaY = (e.clientY - startY) * 0.25;
+        card.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${deltaX * 0.055}deg)`;
+
+        const opacity = Math.min(Math.abs(deltaX) / 80, 1);
+        if (deltaX > 0) {
+          stampTrue.style.opacity = opacity;
+          stampFalse.style.opacity = 0;
+        } else {
+          stampFalse.style.opacity = opacity;
+          stampTrue.style.opacity = 0;
+        }
+      });
+
+      const finishDrag = e => {
+        if (!dragging || (e && e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+        dragging = false;
+        activePointerId = null;
+        if (deltaX > 75) {
+          triggerAnswer(true);
+        } else if (deltaX < -75) {
+          triggerAnswer(false);
+        } else {
+          card.classList.add('animating');
+          card.style.transform = 'translate(0px, 0px) rotate(0deg)';
+          stampTrue.style.opacity = 0;
+          stampFalse.style.opacity = 0;
+        }
+        deltaX = 0;
+      };
+
+      card.addEventListener('pointerup', finishDrag);
+      card.addEventListener('pointercancel', finishDrag);
+    }
+
+    function triggerAnswer(userChoice) {
+      if (isAnimating || isFeedbackOpen) return;
+      isAnimating = true;
+
+      const card = document.getElementById('active-card');
+      const q = sessionQuestions[currentIndex];
+      const isCorrect = (userChoice === q.answer);
+
+      if (card) {
+        const stamp = card.querySelector(userChoice ? '#stamp-true' : '#stamp-false');
+        if (stamp) stamp.style.opacity = 1;
+      }
+
+      const prev = progressData[q.themeId] || { attempts: 0, correct: 0, lastCorrect: false };
+      const prevRecent = Array.isArray(prev.recentVariants) ? prev.recentVariants : [];
+      const nextRecent = [...prevRecent, q.variantIdx].slice(-2);
+
+      progressData[q.themeId] = {
+        attempts: prev.attempts + 1,
+        correct: prev.correct + (isCorrect ? 1 : 0),
+        lastCorrect: isCorrect,
+        recentVariants: nextRecent
+      };
+      saveProgress();
+
+      sessionResults.push({ ...q, userChoice, isCorrect });
+
+      if (card) {
+        card.classList.add('animating');
+        const flyX = userChoice ? 420 : -420;
+        card.style.transform = `translate(${flyX}px, 30px) rotate(${userChoice ? 20 : -20}deg)`;
+        card.style.opacity = '0';
+      }
+
+      setTimeout(() => openFeedbackModal(q, isCorrect), 210);
+    }
+
+    function openFeedbackModal(q, isCorrect) {
+      isFeedbackOpen = true;
+      const badge = document.getElementById('feedback-badge');
+      badge.className = isCorrect
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black bg-emerald-100 text-emerald-700'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black bg-rose-100 text-rose-700';
+      badge.textContent = isCorrect ? '🎉 正解！' : '💦 不正解…';
+
+      document.getElementById('feedback-correct-answer').textContent =
+        `正解：${q.answer ? '〇（正しい）' : '×（誤り）'}`;
+      document.getElementById('feedback-question').innerHTML = q.question;
+      document.getElementById('feedback-explanation').innerHTML = q.explanation;
+
+      const isLast = currentIndex >= sessionQuestions.length - 1;
+      document.getElementById('btn-next-text').textContent = isLast ? '学習結果を見る' : '次の問題へ';
+      const modal = document.getElementById('feedback-modal');
+      if (modal) modal.scrollTop = 0;
+      document.getElementById('feedback-overlay').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (!isFeedbackOpen) return;
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      currentIndex++;
+      if (currentIndex < sessionQuestions.length) {
+        renderCurrentCard();
+      } else {
+        renderResultScreen();
+      }
+    }
+
+    // iOS Safari でのカードスワイプ中の画面バウンス・横移動誤爆防止
+    const cardStackEl = document.getElementById('card-stack');
+    if (cardStackEl) {
+      cardStackEl.addEventListener('touchmove', e => {
+        e.preventDefault();
+      }, { passive: false });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('quiz-screen').classList.contains('hidden')) return;
+      if (!isFeedbackOpen) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); triggerAnswer(false); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); triggerAnswer(true); }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    function renderResultScreen() {
+      const total = sessionResults.length;
+      const correctCount = sessionResults.filter(r => r.isCorrect).length;
+      const rate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById('result-category-badge').textContent = currentTitle;
+      document.getElementById('result-score').textContent = correctCount;
+      document.getElementById('result-total').textContent = total;
+      document.getElementById('result-rate').textContent = `${rate}%`;
+
+      let msg = '間違えたテーマを復習して知識を定着させましょう！';
+      if (rate === 100) msg = 'パーフェクト！基礎知識が完璧に定着しています！';
+      else if (rate >= 80) msg = '素晴らしい正答率です！この調子で全テーマ習得を目指しましょう。';
+      else if (rate >= 60) msg = 'あと一歩！間違えた問題の解説を確認しておきましょう。';
+      document.getElementById('result-message').textContent = msg;
+
+      const breakdownEl = document.getElementById('session-category-breakdown');
+      breakdownEl.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const items = sessionResults.filter(r => r.category === cat);
+        if (items.length === 0) return '';
+        const ok = items.filter(r => r.isCorrect).length;
+        const pct = Math.round((ok / items.length) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
+              <span>${CATEGORY_META[cat].name}</span>
+              <span>${ok} / ${items.length}問 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${CATEGORY_META[cat].barColor} h-full rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const miniEl = document.getElementById('result-cumulative-mini');
+      miniEl.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const p = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        return `
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <div class="text-[10px] font-bold text-slate-500 truncate">${CATEGORY_META[cat].name}</div>
+            <div class="text-xs font-black text-slate-800 mt-0.5">${p}% <span class="text-[10px] font-normal text-slate-400">(${m}/${themes.length})</span></div>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('result-list');
+      listEl.innerHTML = sessionResults.map(r => `
+        <details class="bg-white rounded-2xl p-3.5 border ${r.isCorrect ? 'border-slate-200/80' : 'border-rose-200 bg-rose-50/20'} shadow-sm">
+          <summary class="list-none cursor-pointer flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-black mt-0.5 ${r.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${r.isCorrect ? '〇' : '×'}
+            </span>
+            <div class="flex-1 text-xs font-bold text-slate-800 leading-relaxed">
+              <div class="text-[10px] text-slate-400 mb-0.5">${r.subTag}｜正解: ${r.answer ? '〇' : '×'}</div>
+              <div>${r.question}</div>
+            </div>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-600 leading-relaxed pl-8">
+            ${r.explanation}
+          </div>
+        </details>
+      `).join('');
+
+      const wrongCount = total - correctCount;
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (wrongCount > 0) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('wrong-count').textContent = wrongCount;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      showScreen('result-screen');
+    }
+
+    function openAnalytics() {
+      const allThemes = getAllThemes();
+      const total = allThemes.length || 36;
+      let mastered = 0, review = 0, unanswered = 0;
+
+      allThemes.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+        else unanswered++;
+      });
+
+      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('analytics-overall-rate').textContent = `${rate}%`;
+      document.getElementById('analytics-bar-mastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('analytics-bar-review').style.width = `${(review / total) * 100}%`;
+      document.getElementById('analytics-cnt-mastered').textContent = `${mastered}テーマ`;
+      document.getElementById('analytics-cnt-review').textContent = `${review}テーマ`;
+      document.getElementById('analytics-cnt-unanswered').textContent = `${unanswered}テーマ`;
+
+      const adviceEl = document.getElementById('analytics-advice');
+      if (mastered === total) {
+        adviceEl.textContent = '全36テーマを完全習得しました！ランダムミックスで知識の維持を続けましょう。';
+      } else if (review > 0) {
+        adviceEl.textContent = `現在「要復習」が${review}テーマあります。下の集中挑戦ボタンで弱点を潰すと一気に定着度が伸びます！`;
+      } else if (mastered > 0) {
+        adviceEl.textContent = `順調に習得が進んでいます！残り${unanswered}テーマの未学習単元にも挑戦してみましょう。`;
+      } else {
+        adviceEl.textContent = 'まずは4分野の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！';
+      }
+
+      const catContainer = document.getElementById('analytics-categories-container');
+      catContainer.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const tLen = themes.length || 1;
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const r = themes.filter(t => getThemeStatus(t.id) === 'review').length;
+        const pct = Math.round((m / tLen) * 100);
+        return `
+          <div>
+            <div class="flex justify-between items-center text-xs font-extrabold text-slate-700 mb-1">
+              <span>${CATEGORY_META[cat].name}（${CATEGORY_META[cat].range}）</span>
+              <span class="text-teal-700">${pct}% (${m}/${themes.length})</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width:${(m / tLen) * 100}%"></div>
+              <div class="bg-rose-400 h-full" style="width:${(r / tLen) * 100}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const unitsEl = document.getElementById('analytics-units-list');
+      unitsEl.innerHTML = [1, 2, 3, 4, 5, 6, 7].map(u => {
+        const uThemes = allThemes.filter(t => extractUnitNum(t.subTag) === u);
+        const m = uThemes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = uThemes.length > 0 ? Math.round((m / uThemes.length) * 100) : 0;
+        return `
+          <button type="button" onclick="startUnitDrill(${u})" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-teal-50/70 active:scale-[0.99] border border-slate-200/70 transition-all flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-800 truncate">第${u}章：${UNIT_TITLES[u]}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">習得 ${m} / ${uThemes.length}テーマ</div>
+            </div>
+            <span class="text-xs font-black shrink-0 ${pct === 100 ? 'text-emerald-600' : 'text-slate-600'}">${pct}% →</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-practice-weak').disabled = (review + unanswered === 0);
+      showScreen('analytics-screen');
+    }
+
+    function confirmResetProgress() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function executeResetProgress() {
+      progressData = {};
+      saveProgress();
+      closeConfirmModal();
+      openAnalytics();
+      updateHomeStats();
+    }
+
+    function openMobileGuide() {
+      document.getElementById('mobile-guide-modal').classList.remove('hidden');
+    }
+
+    function closeMobileGuide() {
+      document.getElementById('mobile-guide-modal').classList.add('hidden');
+    }
+
+    // 初期化実行
+    setupMobilePWA();
+    loadProgress();
+    updateHomeStats();
+  </script>
+</body>
+</html>

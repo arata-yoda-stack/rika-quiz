@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>高校化学 〇×スワイプ【無機・有機・高分子版】</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: #f8fafc;
+    }
+
+    /* スマホ（iOS/Android）のアドレスバー変動に対応したビューポート高さ固定 */
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: 780px;
+        max-height: calc(100dvh - 2rem);
+      }
+    }
+
+    /* カードのドラッグ・スワイプ用スタイル */
+    .swipe-card {
+      touch-action: pan-y;
+      will-change: transform, opacity;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    .swipe-card.animating {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* スタンプのスタイル */
+    .stamp {
+      opacity: 0;
+      transition: opacity 0.08s linear;
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* 化学式の下付き・上付き文字調整 */
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.22em;
+    }
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.45em;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200">
+
+  <!-- アプリ全体のコンテナ（モバイル〜デスクトップで最適な幅・高さに調整） -->
+  <div id="app" class="app-shell w-full max-w-md sm:my-4 bg-white sm:rounded-[2rem] shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden relative">
+
+    <!-- ==================== 1. ホーム画面（分野選択） ==================== -->
+    <div id="home-screen" class="flex-1 min-h-0 flex flex-col px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] overflow-y-auto">
+      <!-- ヘッダー -->
+      <div class="text-center mt-0.5 mb-3.5">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-bold tracking-wider mb-1.5 border border-teal-100">
+          <span>HIGH SCHOOL CHEMISTRY · INORGANIC / ORGANIC / POLYMER</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center justify-center gap-2">
+          <span>高校化学 〇×スワイプ</span>
+        </h1>
+        <p class="text-xs font-bold text-teal-600 mt-0.5">
+          無機・有機・高分子版（まとめ 12〜22｜共通テスト正誤対応）
+        </p>
+        <p class="text-[11px] text-slate-500 mt-1">
+          右へスワイプで「〇」、左へスワイプで「×」
+        </p>
+      </div>
+
+      <!-- 総合定着度サマリーバナー（学習分析画面への導線） -->
+      <button type="button" onclick="openAnalytics()" class="w-full mb-3.5 p-3 rounded-2xl bg-gradient-to-r from-teal-50 via-emerald-50 to-cyan-50 border border-teal-100/90 hover:border-teal-300 transition-all text-left group shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">📊</span>
+            <span class="text-xs font-extrabold text-teal-950">累計の学習定着度（まとめ 12〜22）</span>
+          </div>
+          <span class="text-[11px] font-bold text-teal-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+            詳細分析を見る
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </span>
+        </div>
+        <!-- 全体プログレスバー -->
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden flex border border-teal-100/80 mb-1.5">
+          <div id="home-bar-mastered" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+          <div id="home-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+          <span>習得済み: <strong id="home-mastered-count" class="text-emerald-600">0</strong> / <span id="home-total-count">57</span>テーマ (<span id="home-mastered-rate">0%</span>)</span>
+          <span id="home-review-badge" class="text-rose-500 hidden">要復習: <strong id="home-review-count">0</strong>テーマ</span>
+        </div>
+      </button>
+
+      <!-- 1回の出題数セレクター -->
+      <div class="mb-3.5 flex items-center justify-between bg-slate-100/90 px-3 py-2 rounded-xl border border-slate-200/70">
+        <span class="text-[11px] font-extrabold text-slate-600 flex items-center gap-1">
+          <span>🎯</span>
+          <span>1回の出題数</span>
+        </span>
+        <div id="question-limit-selector" class="flex items-center gap-1">
+          <button type="button" data-limit="10" onclick="setQuestionLimit(10)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm">10問</button>
+          <button type="button" data-limit="15" onclick="setQuestionLimit(15)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">15問</button>
+          <button type="button" data-limit="20" onclick="setQuestionLimit(20)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">20問</button>
+          <button type="button" data-limit="all" onclick="setQuestionLimit('all')" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">全問</button>
+        </div>
+      </div>
+
+      <!-- 分野選択カード一覧（3分野＋ミックス） -->
+      <div class="space-y-2.5 flex-1 flex flex-col justify-start sm:justify-center">
+        <!-- 1. 無機分野 -->
+        <button type="button" onclick="startQuiz('inorganic')" class="group relative w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-500 text-white shadow-md shadow-teal-500/20 hover:shadow-teal-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  まとめ 12 〜 16（25テーマ・100種）
+                </span>
+                <span id="home-cat-rate-inorganic" class="text-[11px] font-extrabold text-teal-100">定着度 0%</span>
+              </div>
+              <h2 class="text-sm sm:text-base font-extrabold tracking-tight">1. 無機分野（非金属・金属・沈殿と錯イオン）</h2>
+              <p class="text-[11px] text-teal-50 mt-0.5 leading-snug">周期表・ハロゲン・S/N/P/C/Si・典型金属・遷移元素・系統分離</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 2. 有機化合物 -->
+        <button type="button" onclick="startQuiz('organic')" class="group relative w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/20 hover:shadow-orange-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  まとめ 17 〜 20（20テーマ・80種）
+                </span>
+                <span id="home-cat-rate-organic" class="text-[11px] font-extrabold text-amber-100">定着度 0%</span>
+              </div>
+              <h2 class="text-sm sm:text-base font-extrabold tracking-tight">2. 有機化合物（脂肪族・芳香族・分離）</h2>
+              <p class="text-[11px] text-amber-50 mt-0.5 leading-snug">元素分析・炭化水素・異性体・アルコール/油脂・フェノール/アニリン・医薬品</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 3. 高分子化合物（天然・合成高分子） -->
+        <button type="button" onclick="startQuiz('polymer')" class="group relative w-full text-left p-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 text-white shadow-md shadow-violet-500/20 hover:shadow-violet-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  まとめ 21 〜 22（12テーマ・48種）
+                </span>
+                <span id="home-cat-rate-polymer" class="text-[11px] font-extrabold text-violet-100">定着度 0%</span>
+              </div>
+              <h2 class="text-sm sm:text-base font-extrabold tracking-tight">3. 高分子化合物（天然・合成高分子）</h2>
+              <p class="text-[11px] text-violet-50 mt-0.5 leading-snug">糖類・アミノ酸・タンパク質・核酸・合成樹脂/繊維/ゴム・機能性高分子</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- オプション：全範囲ランダムミックス -->
+        <button type="button" onclick="startQuiz('mix')" class="group w-full text-left p-3 rounded-2xl bg-slate-800 text-white shadow-md hover:bg-slate-700 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 mt-0.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-base shrink-0">
+                ⚡
+              </div>
+              <div>
+                <h3 id="mix-btn-title" class="text-xs sm:text-sm font-bold">全範囲 ランダムミックス（10問）</h3>
+                <p class="text-[10px] sm:text-[11px] text-slate-300">まとめ 12〜22（全57テーマ・228パターン）から出題</p>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </button>
+      </div>
+
+      <!-- 操作ガイドフッター -->
+      <div class="mt-4 pt-2.5 border-t border-slate-100 flex items-center justify-around text-xs text-slate-500">
+        <div class="flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 font-bold flex items-center justify-center text-[10px]">←</span>
+          <span>左スワイプで <strong>×</strong></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center text-[10px]">→</span>
+          <span>右スワイプで <strong>〇</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. クイズ画面（スワイプUI） ==================== -->
+    <div id="quiz-screen" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 relative overflow-hidden">
+      <!-- トップナビゲーション & 進捗バー -->
+      <div class="px-4 sm:px-5 pt-[max(0.875rem,env(safe-area-inset-top))] pb-2.5 sm:pb-3 bg-white border-b border-slate-100 z-20 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <span>分野選択</span>
+          </button>
+          <span id="quiz-category-title" class="text-xs font-extrabold text-slate-700 tracking-wide truncate max-w-[45%]">無機分野</span>
+          <span id="quiz-progress-text" class="text-xs font-extrabold text-slate-600 tabular-nums">1 / 10問</span>
+        </div>
+        <!-- 進捗プログレスバー -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-teal-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- カードスタック領域 -->
+      <div class="flex-1 min-h-0 relative flex items-center justify-center px-4 py-3 sm:p-5 overflow-hidden">
+        <!-- 背景の装飾ガイド（左右のヒント） -->
+        <div class="absolute inset-x-4 flex justify-between pointer-events-none opacity-25">
+          <div class="flex flex-col items-center text-rose-500">
+            <span class="text-2xl font-black">×</span>
+            <span class="text-[10px] font-bold">FALSE</span>
+          </div>
+          <div class="flex flex-col items-center text-emerald-500">
+            <span class="text-2xl font-black">〇</span>
+            <span class="text-[10px] font-bold">TRUE</span>
+          </div>
+        </div>
+
+        <!-- カードが動的にマウントされるコンテナ -->
+        <div id="card-stack" class="relative w-full h-full max-h-[430px] flex items-center justify-center">
+          <!-- JSでカードを生成 -->
+        </div>
+      </div>
+
+      <!-- 下部アクションボタン（× / 〇） -->
+      <div class="px-6 pt-1.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7 flex items-center justify-center gap-8 z-20 shrink-0 bg-slate-50">
+        <!-- × (FALSE) ボタン -->
+        <button type="button" id="btn-false" onclick="triggerAnswer(false)" aria-label="誤り（×）" class="group w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-rose-200 text-rose-500 shadow-lg shadow-rose-500/10 hover:bg-rose-500 hover:text-white hover:border-rose-500 hover:scale-105 active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">誤り</span>
+        </button>
+
+        <!-- キーボードヒント（PC向け） -->
+        <div class="hidden sm:flex flex-col items-center text-[10px] text-slate-400 font-medium">
+          <span>ドラッグ or キー操作</span>
+          <span class="mt-0.5 px-2 py-0.5 bg-slate-200/70 rounded text-slate-500 font-mono">← / →</span>
+        </div>
+
+        <!-- 〇 (TRUE) ボタン -->
+        <button type="button" id="btn-true" onclick="triggerAnswer(true)" aria-label="正しい（〇）" class="group w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-emerald-200 text-emerald-500 shadow-lg shadow-emerald-500/10 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 hover:scale-105 active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">正しい</span>
+        </button>
+      </div>
+
+      <!-- ==================== 解答フィードバック・解説オーバーレイ ==================== -->
+      <div id="feedback-overlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-30 flex items-end sm:items-center justify-center p-3 sm:p-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div id="feedback-modal" class="w-full max-h-[85dvh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-100 animate-pop-in">
+          <!-- 正誤バッジ -->
+          <div class="flex items-center justify-between mb-3">
+            <div id="feedback-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-black">
+              <!-- JSで挿入 -->
+            </div>
+            <div id="feedback-correct-answer" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+              <!-- JSで挿入 -->
+            </div>
+          </div>
+
+          <!-- 問題文の振り返り（小さく表示） -->
+          <div id="feedback-question" class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3 leading-relaxed">
+          </div>
+
+          <!-- 解説本文 -->
+          <div class="mb-5">
+            <div class="text-[11px] font-extrabold text-teal-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>ポイント解説</span>
+            </div>
+            <p id="feedback-explanation" class="text-sm text-slate-700 font-medium leading-relaxed">
+            </p>
+          </div>
+
+          <!-- 次の問題へボタン -->
+          <button type="button" id="btn-next" onclick="nextQuestion()" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+            <span id="btn-next-text">次の問題へ</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. リザルト画面 ==================== -->
+    <div id="result-screen" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+      <!-- スコアヘッダー -->
+      <div id="result-header" class="px-5 pb-5 pt-[max(1.25rem,env(safe-area-inset-top))] bg-gradient-to-br from-slate-800 to-slate-900 text-white text-center shrink-0">
+        <span id="result-category-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/15 text-xs font-bold mb-1.5">
+          無機分野
+        </span>
+        <h2 class="text-lg font-extrabold">学習結果リザルト</h2>
+
+        <div class="mt-3 flex items-center justify-center gap-6">
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正解数</div>
+            <div class="text-2xl sm:text-3xl font-black mt-0.5">
+              <span id="result-score">0</span><span class="text-sm font-bold text-slate-400"> / <span id="result-total">10</span></span>
+            </div>
+          </div>
+          <div class="w-px h-9 bg-white/15"></div>
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正答率</div>
+            <div id="result-rate" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">0%</div>
+          </div>
+        </div>
+        <p id="result-message" class="text-xs text-slate-200 mt-2.5 font-medium"></p>
+      </div>
+
+      <!-- スクロール領域：定着度サマリー & 振り返りリスト -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 今回の分野別内訳 + 定着度分析ボタン -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>📈</span>
+              <span>分野別の定着度・正答率</span>
+            </span>
+            <button type="button" onclick="openAnalytics()" class="text-xs font-extrabold text-teal-700 hover:text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+              <span>全単元(12〜22)を見る</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- 今回のセッションでの分野別正答率バー -->
+          <div id="session-category-breakdown" class="space-y-2 mb-3">
+            <!-- JSで動的挿入 -->
+          </div>
+
+          <!-- 累計の3分野定着度ミニ比較 -->
+          <div class="pt-2.5 border-t border-slate-100">
+            <div class="text-[10px] font-bold text-slate-400 mb-1.5">累計の分野別 習得率（まとめ12〜22）</div>
+            <div class="grid grid-cols-3 gap-2 text-center" id="result-cumulative-mini">
+              <!-- JSで動的挿入 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 解答履歴リスト -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-500 px-1 flex items-center justify-between">
+            <span>今回の解答履歴と解説</span>
+            <span>タップで解説開閉</span>
+          </div>
+          <div id="result-list" class="space-y-2.5">
+            <!-- JSでリスト生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- アクションボタン群 -->
+      <div class="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-retry-wrong" onclick="retryWrongQuestions()" class="hidden w-full py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>間違えた問題だけ復習する（<span id="wrong-count">0</span>問）</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="retrySameCategory()" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-colors">
+            別パターンで再挑戦
+          </button>
+          <button type="button" onclick="goHome()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors">
+            分野選択に戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 学習定着度・分析ダッシュボード画面 ==================== -->
+    <div id="analytics-screen" class="hidden flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+      <!-- トップナビゲーション -->
+      <div class="px-5 pb-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
+        <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>ホーム</span>
+        </button>
+        <h2 class="text-sm font-black text-slate-800">学習定着度・分析レポート</h2>
+        <button type="button" onclick="confirmResetProgress()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 py-1 px-2 -mr-2 rounded-lg hover:bg-rose-50 transition-colors">
+          履歴リセット
+        </button>
+      </div>
+
+      <!-- スクロールコンテンツ -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 1. 総合定着度サマリー & 学習アドバイス -->
+        <div class="bg-gradient-to-br from-teal-600 via-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-teal-100">無機・有機・高分子 全範囲（まとめ12〜22）</span>
+            <span id="analytics-overall-rate" class="text-xl font-black text-amber-300">0%</span>
+          </div>
+
+          <!-- 3色スタックバー（習得済み / 要復習 / 未学習） -->
+          <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden flex mb-2.5">
+            <div id="analytics-bar-mastered" class="bg-emerald-300 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="analytics-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-2 backdrop-blur-sm mb-3">
+            <div>
+              <div class="text-[10px] text-emerald-200 font-bold">● 習得済み</div>
+              <div id="analytics-cnt-mastered" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div class="border-x border-white/15">
+              <div class="text-[10px] text-rose-200 font-bold">● 要復習</div>
+              <div id="analytics-cnt-review" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-teal-100 font-bold">● 未学習</div>
+              <div id="analytics-cnt-unanswered" class="text-sm font-black">57テーマ</div>
+            </div>
+          </div>
+
+          <!-- 自動分析コメント -->
+          <div class="bg-white/15 rounded-xl p-3 text-xs leading-relaxed text-teal-50 flex items-start gap-2">
+            <span class="text-base shrink-0">💡</span>
+            <p id="analytics-advice">まずは無機・有機・高分子の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！</p>
+          </div>
+        </div>
+
+        <!-- 2. 3分野別の詳細比較（無機 / 有機 / 高分子） -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <h3 class="text-xs font-extrabold text-slate-800 mb-3 flex items-center justify-between">
+            <span>分野別の定着度・累計正答率</span>
+            <span class="text-[10px] font-bold text-slate-400">緑:習得 / 赤:要復習 / 灰:未学習</span>
+          </h3>
+          <div id="analytics-categories-container" class="space-y-4">
+            <!-- JSで3分野のバーと指標を描画 -->
+          </div>
+        </div>
+
+        <!-- 3. 単元別（まとめ 12〜22）定着度マップ -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold text-slate-800">単元別（まとめ 12〜22）定着度一覧</h3>
+            <span class="text-[10px] font-bold text-slate-400">タップでその単元を練習</span>
+          </div>
+          <div id="analytics-units-list" class="space-y-2">
+            <!-- JSでまとめ12〜22の状況を一覧描画 -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 下部アクション（弱点克服モード） -->
+      <div class="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-practice-weak" onclick="startWeaknessDrill()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+          <span>🔥 苦手・要復習＋未学習の問題に集中挑戦（最大15問）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- カスタム確認ダイアログ（alert/confirm代替） -->
+    <div id="confirm-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl border border-slate-100 animate-pop-in text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl font-black">
+          !
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-1.5">学習履歴をリセットしますか？</h3>
+        <p class="text-xs text-slate-500 leading-relaxed mb-5">
+          無機・有機・高分子版のこれまでの正答数・習得済みステータス・単元別データがすべて初期状態に戻ります。
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeConfirmModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+            キャンセル
+          </button>
+          <button type="button" onclick="executeResetProgress()" class="py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs transition-colors">
+            リセットする
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== JavaScript（問題データ & スワイプ制御 & 定着度分析） ==================== -->
+  <script>
+    /**
+     * 高校化学 〇×問題データベース【無機・有機・高分子版 v2.6】
+     * 全57テーマ × 同一暗記事項4バリエーション（〇2種・×2種）＝ 228パターン
+     * 直近2回被り防止ロジック搭載（共通テスト正誤対応・まとめ12〜22完全準拠）
+     * - inorganic: 無機分野（まとめ 12〜16）25テーマ・100種
+     * - organic:   有機化合物（まとめ 17〜20）20テーマ・80種
+     * - polymer:   高分子化合物（まとめ 21〜22：天然・合成高分子）12テーマ・48種
+     */
+    const QUESTION_BANK = {
+  "inorganic": [
+    {
+      "id": "i12_1",
+      "subTag": "まとめ12｜典型元素と遷移元素の特徴",
+      "variants": [
+        {
+          "question": "典型元素（1, 2, 13〜18族）では同族（縦の列）の元素どうしで性質が似ているのに対し、遷移元素（3〜12族）はすべて金属元素で、同族よりも左右に隣り合う元素どうしで性質が似ている。",
+          "answer": true,
+          "explanation": "〇（正しい）です。典型元素は同族で価電子数が等しいため縦に性質が類似します。一方、遷移元素はすべて金属元素で、最外殻電子数がほぼ等しく内側の電子殻が埋まっていくため左右（同周期の隣接元素）で性質が似ます。"
+        },
+        {
+          "question": "遷移元素の単体は、典型元素の金属元素に比べて密度が小さく、融点が低い傾向がある。",
+          "answer": false,
+          "explanation": "×（誤り）です。遷移元素は典型元素の金属元素（NaやKなど）に比べて、一般に「密度が大きく、融点が高い」のが特徴です（Scを除き密度4 g/cm<sup>3</sup>以上の重金属）。"
+        },
+        {
+          "question": "遷移元素には有色のイオンや化合物をつくるものが多く、複数の酸化数をとるため触媒として利用されることが多い。",
+          "answer": true,
+          "explanation": "〇（正しい）です。鉄や白金、酸化マンガン(IV)などの遷移元素やその化合物は、多様な酸化数をとりやすく触媒として広く利用されます。"
+        },
+        {
+          "question": "遷移元素には非金属元素が多く含まれており、単体はいずれも室温で気体または液体として存在する。",
+          "answer": false,
+          "explanation": "×（誤り）です。遷移元素（3〜12族）は「すべて金属元素」であり、単体は水銀 Hg（液体）を除きすべて室温で固体です。"
+        }
+      ]
+    },
+    {
+      "id": "i12_2",
+      "subTag": "まとめ12｜周期表と元素の族名",
+      "variants": [
+        {
+          "question": "1族元素はすべてアルカリ金属に分類され、水素 H もアルカリ金属に含まれる。",
+          "answer": false,
+          "explanation": "×（誤り）です。アルカリ金属は「水素 H を除く1族元素（Li, Na, K, Rb, Cs, Fr）」を指します。水素は非金属元素であり、アルカリ金属には含まれません。"
+        },
+        {
+          "question": "周期表において、17族元素をハロゲン、18族元素を貴ガス（希ガス）といい、貴ガスの価電子数は 0 である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。17族はハロゲン（F, Cl, Br, I など）、18族は貴ガス（He, Ne, Ar など）で、貴ガスは最外殻が安定な閉殻構造のため価電子数は0です。"
+        },
+        {
+          "question": "遷移元素は3〜11族（または3〜12族）の元素を指し、周期表の12族元素（亜鉛 Zn など）は遷移元素に含めない場合もある。",
+          "answer": true,
+          "explanation": "〇（正しい）です。まとめ12・16にある通り、3〜12族を遷移元素とすることが多いですが、Znなどの12族はd軌道が満たされており典型元素に近い性質も持つため、遷移元素に含めない分類もあります。"
+        },
+        {
+          "question": "2族元素（Be, Mg, Ca, Sr, Ba, Ra）はすべてアルカリ土類金属と呼ばれ、いずれの単体も常温で水と激しく反応して水素を発生する。",
+          "answer": false,
+          "explanation": "×（誤り）です。ベリリウム Be とマグネシウム Mg は常温の水とは反応せず、アルカリ土類金属は「Ca, Sr, Ba, Ra の4元素」のみを指すのが一般的です。"
+        }
+      ]
+    },
+    {
+      "id": "i12_3",
+      "subTag": "まとめ12｜第3周期の典型元素の酸化物とオキソ酸",
+      "variants": [
+        {
+          "question": "塩基性酸化物が水と反応すると水酸化物が生じ、酸性酸化物が水と反応するとオキソ酸（分子中に酸素原子を含む酸）が生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。例えば塩基性酸化物 Na<sub>2</sub>O は水と反応して NaOH を、酸性酸化物 SO<sub>3</sub> は水と反応してオキソ酸の H<sub>2</sub>SO<sub>4</sub> を生じます。"
+        },
+        {
+          "question": "第3周期の典型元素の酸化物では、Na<sub>2</sub>O・MgO は塩基性酸化物、Al<sub>2</sub>O<sub>3</sub> は両性酸化物、P<sub>4</sub>O<sub>10</sub>・SO<sub>3</sub> などは酸性酸化物である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。同じ周期で左から右（原子番号が大きくなる）へ進むにつれて、非金属性が強まり酸化物は「塩基性 → 両性 → 酸性」へと周期的に変化します。"
+        },
+        {
+          "question": "塩化水素 HCl や硫化水素 H<sub>2</sub>S は、分子中に酸素原子を含む代表的なオキソ酸である。",
+          "answer": false,
+          "explanation": "×（誤り）です。オキソ酸とは「分子中に酸素原子を含む酸（H<sub>2</sub>SO<sub>4</sub>、HNO<sub>3</sub>、H<sub>3</sub>PO<sub>4</sub> など）」のことです。HCl や H<sub>2</sub>S は酸素を含まないためオキソ酸ではありません。"
+        },
+        {
+          "question": "第3周期の典型元素の酸化物は、原子番号が大きくなるにつれて「酸性酸化物 → 両性酸化物 → 塩基性酸化物」の順に変化する。",
+          "answer": false,
+          "explanation": "×（誤り）です。順序が逆です。左（金属元素側）から右（非金属元素側）へ進むにつれて、「塩基性酸化物（Na<sub>2</sub>O, MgO）→ 両性酸化物（Al<sub>2</sub>O<sub>3</sub>）→ 酸性酸化物（P<sub>4</sub>O<sub>10</sub>, SO<sub>3</sub>, Cl<sub>2</sub>O<sub>7</sub>）」の順に変化します。"
+        }
+      ]
+    },
+    {
+      "id": "i13_1",
+      "subTag": "まとめ13｜水素と貴ガスの性質・製法・用途",
+      "variants": [
+        {
+          "question": "水素 H<sub>2</sub> はすべての気体の中で最も密度が小さい無色・無臭の可燃性気体であり、実験室では亜鉛などの金属に希硫酸を加えて発生させる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。H<sub>2</sub> は水に溶けにくく水上置換で捕集でき、加熱した酸化銅(II)を還元する（CuO + H<sub>2</sub> → Cu + H<sub>2</sub>O）など還元剤としてもはたらきます。"
+        },
+        {
+          "question": "水素 H<sub>2</sub> は工業的には石油や天然ガスを高温で水蒸気と反応させて製造され、アンモニアやメタノールの合成原料・燃料電池などに利用される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。実験室的製法（金属＋希硫酸、水の電気分解）と工業的製法（炭化水素と水蒸気の反応）の両方を区別して覚えましょう。"
+        },
+        {
+          "question": "貴ガス（希ガス）はすべて二原子分子であり、ヘリウム He はネオンサイン、アルゴン Ar は飛行船の浮揚ガスに利用される。",
+          "answer": false,
+          "explanation": "×（誤り）です。貴ガスはすべて「単原子分子」です。また、飛行船に利用されるのは軽く不燃性の「ヘリウム He」、ネオンサインは「ネオン Ne」、電球の封入ガスは「アルゴン Ar」です。"
+        },
+        {
+          "question": "水素 H<sub>2</sub> は空気より密度が大きい気体であり、水に非常に溶けやすいため上方置換で捕集する。",
+          "answer": false,
+          "explanation": "×（誤り）です。水素 H<sub>2</sub> はすべての気体の中で「最も密度が小さく」、水に溶けにくいため「水上置換」で捕集します。"
+        }
+      ]
+    },
+    {
+      "id": "i13_2",
+      "subTag": "まとめ13｜ハロゲン単体の色・状態・酸化力",
+      "variants": [
+        {
+          "question": "常温・常圧におけるハロゲン単体の状態と色は、F<sub>2</sub> が淡黄色の気体、Cl<sub>2</sub> が黄緑色の気体、Br<sub>2</sub> が赤褐色の液体、I<sub>2</sub> が黒紫色の固体である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。臭素 Br<sub>2</sub> は非金属元素の単体のうち唯一の液体であり、ヨウ素 I<sub>2</sub> は昇華性をもちます。いずれも二原子分子で有毒です。"
+        },
+        {
+          "question": "ハロゲン単体の酸化力は F<sub>2</sub> > Cl<sub>2</sub> > Br<sub>2</sub> > I<sub>2</sub> の順に強く、Cl<sub>2</sub> や Br<sub>2</sub> は水でぬれたヨウ化カリウムデンプン紙を青変させる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Cl<sub>2</sub> や Br<sub>2</sub> が I<sup>-</sup> を酸化して I<sub>2</sub> を遊離させ（2KI + Cl<sub>2</sub> → 2KCl + I<sub>2</sub>）、生じた I<sub>2</sub> がデンプンと反応して青〜青紫色になります。"
+        },
+        {
+          "question": "ヨウ素 I<sub>2</sub> は純水に非常に溶けやすいが、ヨウ化物イオン I<sup>-</sup> を含む水溶液（ヨウ化カリウム水溶液）にはほとんど溶けない。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆になります。I<sub>2</sub> は純水には難溶（0.03 g/100 g水）ですが、I<sup>-</sup> を含む水溶液には I<sub>3</sub><sup>-</sup> をつくってよく溶けます（ヨウ素溶液）。"
+        },
+        {
+          "question": "ハロゲン単体の酸化力は原子番号が大きいほど強く、I<sub>2</sub> ＞ Br<sub>2</sub> ＞ Cl<sub>2</sub> ＞ F<sub>2</sub> の順に強くなる。",
+          "answer": false,
+          "explanation": "×（誤り）です。順序が逆です。陰性（電子を引きつける力）が強いほど酸化力が強いため、「F<sub>2</sub> ＞ Cl<sub>2</sub> ＞ Br<sub>2</sub> ＞ I<sub>2</sub>」の順になります。"
+        }
+      ]
+    },
+    {
+      "id": "i13_3",
+      "subTag": "まとめ13｜ハロゲン化合物・塩素の製法・さらし粉",
+      "variants": [
+        {
+          "question": "フッ化水素 HF の水溶液（フッ化水素酸）は弱酸であるが、ガラスの主成分 SiO<sub>2</sub> を溶かすためポリエチレン容器で保存する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。ハロゲン化水素のうち HF のみが弱酸（HCl, HBr, HI は強酸）で、SiO<sub>2</sub> + 6HF → H<sub>2</sub>SiF<sub>6</sub> + 2H<sub>2</sub>O の反応でガラスを侵食します。製法は蛍石 CaF<sub>2</sub> に濃硫酸を加えて加熱します。"
+        },
+        {
+          "question": "ハロゲン化銀のうち、AgCl（白色）・AgBr（淡黄色）・AgI（黄色）は水に難溶であるが、AgF（黄色）は水に可溶である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。またハロゲン化銀はいずれも光で分解されて銀 Ag を析出する性質（感光性）をもちます。"
+        },
+        {
+          "question": "塩素 Cl<sub>2</sub> を水に溶かすと一部が反応して塩酸 HCl と次亜塩素酸 HClO が生じ、漂白・殺菌作用を示すのは塩酸 HCl である。",
+          "answer": false,
+          "explanation": "×（誤り）です。強い酸化・漂白・殺菌作用を示すのは「次亜塩素酸 HClO（ClO<sup>-</sup>）」です。なお Cl<sub>2</sub> は MnO<sub>2</sub> に濃塩酸を加えて加熱するか、さらし粉に塩酸を加えて発生させます。"
+        },
+        {
+          "question": "ハロゲン化水素（HF, HCl, HBr, HI）の水溶液はいずれも強酸であり、その中でもフッ化水素酸が最も強い酸性を示す。",
+          "answer": false,
+          "explanation": "×（誤り）です。HCl, HBr, HI は強酸ですが、フッ化水素 HF のみ分子間の水素結合や F−H 結合の強さにより電離しにくく「弱酸」です。"
+        }
+      ]
+    },
+    {
+      "id": "i13_4",
+      "subTag": "まとめ13｜酸素とオゾンの性質・製法",
+      "variants": [
+        {
+          "question": "オゾン O<sub>3</sub> は酸素 O<sub>2</sub> の同素体であり、淡青色・特異臭の有毒な気体で、強い酸化力をもつためヨウ化カリウムデンプン紙を青変させる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。O<sub>3</sub> は強い酸化力によって殺菌作用をもち、KI 水溶液中の I<sup>-</sup> を酸化して I<sub>2</sub> を生じるためヨウ化カリウムデンプン紙を青変させます。"
+        },
+        {
+          "question": "オゾン O<sub>3</sub> は、酸素 O<sub>2</sub> の中で放電（無声放電）するか、O<sub>2</sub> に紫外線を当てることで生成する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。一方、酸素 O<sub>2</sub> は実験室では過酸化水素 H<sub>2</sub>O<sub>2</sub> や塩素酸カリウム KClO<sub>3</sub> の分解（触媒 MnO<sub>2</sub>）、工業的には液体空気の分留で得られます。"
+        },
+        {
+          "question": "酸素 O<sub>2</sub> は淡青色・刺激臭の気体であり、オゾン O<sub>3</sub> は無色・無臭の無毒な気体である。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆になります。無色・無臭なのが酸素 O<sub>2</sub>、淡青色・特異臭で有毒なのがオゾン O<sub>3</sub> です。"
+        },
+        {
+          "question": "オゾン O<sub>3</sub> は酸素 O<sub>2</sub> よりも極めて安定した分子であり、酸素よりも酸化力が弱い。",
+          "answer": false,
+          "explanation": "×（誤り）です。オゾン O<sub>3</sub> は不安定で酸素原子 O を放出しやすく（O<sub>3</sub> → O<sub>2</sub> + O）、酸素 O<sub>2</sub> よりもはるかに「強い酸化力」をもちます。"
+        }
+      ]
+    },
+    {
+      "id": "i13_5",
+      "subTag": "まとめ13｜硫黄の同素体と硫化水素・二酸化硫黄",
+      "variants": [
+        {
+          "question": "硫黄の同素体のうち、斜方硫黄と単斜硫黄はいずれも S<sub>8</sub> の環状分子からなる黄色結晶であり、ゴム状硫黄は鎖状構造（S<sub>n</sub>）の無定形である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。常温で最も安定なのは斜方硫黄で、いずれも酸素中で青い炎を出して燃え SO<sub>2</sub> を生じます。"
+        },
+        {
+          "question": "硫化水素 H<sub>2</sub>S と二酸化硫黄 SO<sub>2</sub> を混合すると、より還元性の強い H<sub>2</sub>S が還元剤、SO<sub>2</sub> が酸化剤としてはたらき、単体の硫黄 S が析出する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。SO<sub>2</sub> + 2H<sub>2</sub>S → 3S + 2H<sub>2</sub>O の反応で黄白色の硫黄が析出します。H<sub>2</sub>S は腐卵臭・有毒の弱酸で、FeS + H<sub>2</sub>SO<sub>4</sub> → FeSO<sub>4</sub> + H<sub>2</sub>S↑ で発生させます。"
+        },
+        {
+          "question": "二酸化硫黄 SO<sub>2</sub> は無臭・無毒の気体であり、水に溶けると強塩基性の水溶液になる。",
+          "answer": false,
+          "explanation": "×（誤り）です。SO<sub>2</sub> は「刺激臭・有毒」の気体で、水に溶けると亜硫酸 H<sub>2</sub>SO<sub>3</sub> を生じて「弱酸性」を示します（酸性雨の原因の1つ）。紙の漂白にも利用されます。"
+        },
+        {
+          "question": "硫化水素 H<sub>2</sub>S は空気より軽い無臭の気体であり、水溶液は強い塩基性を示す。",
+          "answer": false,
+          "explanation": "×（誤り）です。硫化水素 H<sub>2</sub>S は「腐卵臭・有毒」で空気より重く、水に溶けてわずかに電離し「弱酸性」を示します。"
+        }
+      ]
+    },
+    {
+      "id": "i13_6",
+      "subTag": "まとめ13｜三酸化硫黄と硫酸・接触法",
+      "variants": [
+        {
+          "question": "濃硫酸は粘性・密度（約 1.83 g/cm<sup>3</sup>）が大きく不揮発性であり、吸湿性（乾燥剤）や脱水作用（C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 6C + 6H<sub>2</sub>O）を示す。",
+          "answer": true,
+          "explanation": "〇（正しい）です。濃硫酸を水に溶かすと多量の熱が発生するため、希釈するときは必ず「水に濃硫酸を少しずつ」加えます。また不揮発性なので NaCl などと加熱して揮発性の酸（HCl 等）を遊離できます。"
+        },
+        {
+          "question": "熱濃硫酸は強い酸化力をもち、イオン化傾向が水素より小さい銅 Cu とも反応して二酸化硫黄 SO<sub>2</sub> を発生する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Cu + 2H<sub>2</sub>SO<sub>4</sub> → CuSO<sub>4</sub> + 2H<sub>2</sub>O + SO<sub>2</sub>↑ の反応が起こります（Ag や Hg とも反応します）。一方、希硫酸は Cu とは反応しません。"
+        },
+        {
+          "question": "硫酸の工業的製法である接触法では、二酸化硫黄 SO<sub>2</sub> を直接水に溶かして濃硫酸を製造する。",
+          "answer": false,
+          "explanation": "×（誤り）です。接触法では SO<sub>2</sub> を触媒（V<sub>2</sub>O<sub>5</sub>）を用いて酸化し三酸化硫黄 SO<sub>3</sub> にした後、濃硫酸に吸収させて発煙硫酸とし、希硫酸で薄めて濃硫酸を得ます（SO<sub>3</sub> + H<sub>2</sub>O → H<sub>2</sub>SO<sub>4</sub>）。"
+        },
+        {
+          "question": "希硫酸は強い酸化力をもつため銅 Cu や銀 Ag を溶かして SO<sub>2</sub> を発生するが、熱濃硫酸はイオン化傾向が水素より小さい金属とは反応しない。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆です。希硫酸は Cu や Ag とは反応せず、加熱した濃硫酸（熱濃硫酸）が強い酸化力を示して Cu や Ag を溶かし SO<sub>2</sub> を発生します。"
+        }
+      ]
+    },
+    {
+      "id": "i14_1",
+      "subTag": "まとめ14｜窒素・アンモニア（ハーバー・ボッシュ法）",
+      "variants": [
+        {
+          "question": "窒素 N<sub>2</sub> は空気の体積の約 78% を占める無色・無臭の気体で、常温では不活性だが、高温では酸素と反応して一酸化窒素 NO を生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。N<sub>2</sub> は強い三重結合をもつため常温で極めて安定です。工業的には液体空気の分留で製造されます。"
+        },
+        {
+          "question": "アンモニア NH<sub>3</sub> の工業的製法をハーバー・ボッシュ法といい、酸化鉄（Fe<sub>3</sub>O<sub>4</sub>）を主成分とする触媒を用いて窒素と水素から合成する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。N<sub>2</sub> + 3H<sub>2</sub> ⇄ 2NH<sub>3</sub> の反応を高圧・約500℃・Fe<sub>3</sub>O<sub>4</sub>触媒で行います。実験室ではアンモニウム塩（NH<sub>4</sub>Cl等）に強塩基（Ca(OH)<sub>2</sub>等）を加えて加熱します。"
+        },
+        {
+          "question": "アンモニア NH<sub>3</sub> は水に溶けにくい無臭の気体であり、塩化水素 HCl と近づけても反応しない。",
+          "answer": false,
+          "explanation": "×（誤り）です。NH<sub>3</sub> は「刺激臭があり水に極めてよく溶ける」弱塩基性の気体で、HCl と反応して塩化アンモニウム NH<sub>4</sub>Cl の「白煙」を生じます（NH<sub>3</sub>・HCl の検出反応）。"
+        },
+        {
+          "question": "アンモニア NH<sub>3</sub> は空気より密度が大きい気体であり、実験室では塩化アンモニウムに希塩酸を加えて下方置換で捕集する。",
+          "answer": false,
+          "explanation": "×（誤り）です。アンモニア NH<sub>3</sub> は空気より軽く（分子量17）、水に極めてよく溶けるため「上方置換」で捕集します。また製法はアンモニウム塩に「強塩基（Ca(OH)<sub>2</sub> 等）」を加えて加熱します。"
+        }
+      ]
+    },
+    {
+      "id": "i14_2",
+      "subTag": "まとめ14｜窒素酸化物と硝酸（オストワルト法）",
+      "variants": [
+        {
+          "question": "一酸化窒素 NO は無色・水に難溶の気体だが、空気中では直ちに酸素と反応して赤褐色・刺激臭の二酸化窒素 NO<sub>2</sub> になる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。2NO + O<sub>2</sub> → 2NO<sub>2</sub> の反応が起こります。また NO<sub>2</sub> は常温で一部が無色の四酸化二窒素 N<sub>2</sub>O<sub>4</sub> と平衡状態（2NO<sub>2</sub> ⇄ N<sub>2</sub>O<sub>4</sub>）にあります。"
+        },
+        {
+          "question": "硝酸 HNO<sub>3</sub> の工業的製法であるオストワルト法では、白金 Pt 触媒を用いてアンモニア NH<sub>3</sub> を酸化して NO とし、さらに NO<sub>2</sub> を経て水に吸収させて HNO<sub>3</sub> をつくる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。①4NH<sub>3</sub> + 5O<sub>2</sub> → 4NO + 6H<sub>2</sub>O（Pt触媒）、②2NO + O<sub>2</sub> → 2NO<sub>2</sub>、③3NO<sub>2</sub> + H<sub>2</sub>O → 2HNO<sub>3</sub> + NO の3段階で製造されます。"
+        },
+        {
+          "question": "銅 Cu に「濃硝酸」を加えると無色の NO が発生し、「希硝酸」を加えると赤褐色の NO<sub>2</sub> が発生する。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆になります。濃硝酸では「赤褐色の NO<sub>2</sub>」、希硝酸では「無色の NO」が発生します。また濃硝酸は光で分解して NO<sub>2</sub> を生じて黄変するため褐色びんに保存し、Al・Fe・Ni は濃硝酸で不動態になります。"
+        },
+        {
+          "question": "一酸化窒素 NO は赤褐色・刺激臭の気体で水に非常によく溶け、二酸化窒素 NO<sub>2</sub> は無色・無臭の気体で水にほとんど溶けない。",
+          "answer": false,
+          "explanation": "×（誤り）です。記述が逆です。一酸化窒素 NO は「無色・水に難溶」、二酸化窒素 NO<sub>2</sub> は「赤褐色・刺激臭・水と反応して溶ける」気体です。"
+        }
+      ]
+    },
+    {
+      "id": "i14_3",
+      "subTag": "まとめ14｜リンの同素体とリン酸・肥料の三要素",
+      "variants": [
+        {
+          "question": "黄リン P<sub>4</sub> は淡黄色固体・猛毒で空気中で自然発火しやすいため水中に保存し、赤リン P は赤褐色粉末・無毒で常温で安定である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また黄リンは二硫化炭素 CS<sub>2</sub> に溶けますが、赤リンは CS<sub>2</sub> に不溶です。どちらも燃焼すると十酸化四リン P<sub>4</sub>O<sub>10</sub> を生じます。"
+        },
+        {
+          "question": "十酸化四リン P<sub>4</sub>O<sub>10</sub> は吸湿性が非常に大きく強力な乾燥剤として用いられ、水に溶かして熱するとリン酸 H<sub>3</sub>PO<sub>4</sub> を生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。P<sub>4</sub>O<sub>10</sub> + 6H<sub>2</sub>O → 4H<sub>3</sub>PO<sub>4</sub> でリン酸（白色結晶・潮解性・中程度の強さの酸）が生じます。なお P<sub>4</sub>O<sub>10</sub> は酸性乾燥剤なので NH<sub>3</sub> の乾燥には使えません。"
+        },
+        {
+          "question": "植物の生育に欠かせない「肥料の三要素」とは、窒素 N、リン P、ナトリウム Na の3元素である。",
+          "answer": false,
+          "explanation": "×（誤り）です。肥料の三要素は「窒素 N、リン P、カリウム K」の3元素です（ナトリウム Na ではありません）。"
+        },
+        {
+          "question": "赤リンは淡黄色ろう状の猛毒固体で自然発火しやすいため水中に保存し、黄リンは赤褐色粉末で毒性がなく安定である。",
+          "answer": false,
+          "explanation": "×（誤り）です。黄リンと赤リンの記述が逆です。自然発火しやすく猛毒で水中保存するのは「黄リン P<sub>4</sub>」、安定でマッチの側薬などに使われるのが「赤リン P」です。"
+        }
+      ]
+    },
+    {
+      "id": "i14_4",
+      "subTag": "まとめ14｜炭素の同素体と一酸化炭素・二酸化炭素",
+      "variants": [
+        {
+          "question": "炭素の同素体である黒鉛とダイヤモンドはいずれも共有結合の結晶だが、黒鉛は電気伝導性があり、ダイヤモンドは電気伝導性がない。",
+          "answer": true,
+          "explanation": "〇（正しい）です。他にも炭素の同素体には球状のフラーレン（C<sub>60</sub>はサッカーボール型）や筒状のカーボンナノチューブがあります。"
+        },
+        {
+          "question": "一酸化炭素 CO は無色・無臭・有毒で還元性をもつ気体であり、実験室ではギ酸 HCOOH に濃硫酸を加えて脱水することで発生させる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。HCOOH → H<sub>2</sub>O + CO↑（濃硫酸による脱水）で発生します。CO は水に難溶なので水上置換で捕集します。"
+        },
+        {
+          "question": "二酸化炭素 CO<sub>2</sub> は石灰石 CaCO<sub>3</sub> に希塩酸を加えるか強熱して発生させ、石灰水に通すと水酸化カルシウム Ca(OH)<sub>2</sub> が沈殿して白濁する。",
+          "answer": false,
+          "explanation": "×（誤り）です。石灰水（Ca(OH)<sub>2</sub> 水溶液）に CO<sub>2</sub> を通すと白濁するのは、水に難溶な「炭酸カルシウム CaCO<sub>3</sub>」の沈殿が生じるためです（Ca(OH)<sub>2</sub> + CO<sub>2</sub> → CaCO<sub>3</sub>↓ + H<sub>2</sub>O）。"
+        },
+        {
+          "question": "一酸化炭素 CO は水に非常によく溶けて強酸性の水溶液となり、石灰水を通すと直ちに白濁する。",
+          "answer": false,
+          "explanation": "×（誤り）です。一酸化炭素 CO は「水に難溶」で、石灰水とは反応しません（石灰水を白濁させるのは二酸化炭素 CO<sub>2</sub> です）。"
+        }
+      ]
+    },
+    {
+      "id": "i14_5",
+      "subTag": "まとめ14｜ケイ素・二酸化ケイ素・シリカゲル",
+      "variants": [
+        {
+          "question": "単体のケイ素 Si は共有結合の結晶で融点が高く半導体として利用され、天然には単体として存在せず二酸化ケイ素 SiO<sub>2</sub> を還元して得られる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。SiO<sub>2</sub>（ケイ砂）を電気炉中でコークス C で還元して単体の Si を製造します。"
+        },
+        {
+          "question": "二酸化ケイ素 SiO<sub>2</sub> を水酸化ナトリウムなどと融解（アルカリ融解）して得たケイ酸ナトリウム Na<sub>2</sub>SiO<sub>3</sub> の水溶液（水ガラス）に塩酸を加えると、白色ゲル状のケイ酸 H<sub>2</sub>SiO<sub>3</sub> が生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Na<sub>2</sub>SiO<sub>3</sub> + 2HCl → H<sub>2</sub>SiO<sub>3</sub> + 2NaCl の反応で生じた白色ゲル状のケイ酸を乾燥させると、吸着剤・乾燥剤として使われる「シリカゲル」になります。"
+        },
+        {
+          "question": "二酸化ケイ素 SiO<sub>2</sub> は分子結晶でやわらかく、塩酸や希硫酸にはよく溶けるが、フッ化水素酸には溶けない。",
+          "answer": false,
+          "explanation": "×（誤り）です。SiO<sub>2</sub> は硬く高融点の「共有結合の結晶」であり、塩酸や硫酸には溶けませんが、「フッ化水素酸 HF」や高温の塩基（アルカリ融解）には溶けます。"
+        },
+        {
+          "question": "ケイ素 Si は天然に単体として多量に産出し、分子結晶をつくるため融点が低く電気をまったく通さない絶縁体である。",
+          "answer": false,
+          "explanation": "×（誤り）です。ケイ素 Si は天然には酸化物（SiO<sub>2</sub>）やケイ酸塩として存在し、単体は「共有結合の結晶」で融点が高く「半導体」として利用されます。"
+        }
+      ]
+    },
+    {
+      "id": "i14_6",
+      "subTag": "まとめ14｜セラミックス（ガラス・セメント・陶磁器）",
+      "variants": [
+        {
+          "question": "ガラスは規則正しい結晶構造をもたないアモルファス（非晶質）であり、最も広く使われるソーダ石灰ガラスは SiO<sub>2</sub>・Na<sub>2</sub>CO<sub>3</sub>・CaCO<sub>3</sub> を融解してつくられる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。他にも SiO<sub>2</sub> のみからつくる石英ガラス（光ファイバー等）や、ホウ酸とケイ酸が共重合した耐熱性の高いホウケイ酸ガラス（理化学器具等）があります。"
+        },
+        {
+          "question": "ポルトランドセメントは、石灰石 CaCO<sub>3</sub> と粘土を高温で焼き、硬化速度を調節するために少量のセッコウ（CaSO<sub>4</sub>・2H<sub>2</sub>O）を加えて粉末にしたものである。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また高純度原料から精密制御してつくるファインセラミックスは、エンジン部品・集積回路基板・人工関節などに利用されます。"
+        },
+        {
+          "question": "陶磁器の焼成温度を比較すると、「土器（約1300〜1460℃）> 陶器（約1120〜1250℃）> 磁器（約790〜880℃）」の順に高温で焼かれる。",
+          "answer": false,
+          "explanation": "×（誤り）です。焼く温度は逆で、「土器（約790〜880℃）< 陶器（約1120〜1250℃）< 磁器（約1300〜1460℃）」の順に高温で焼成されます。"
+        },
+        {
+          "question": "ガラスはイオン結晶からなる規則正しい結晶構造をもち、最も一般的なソーダ石灰ガラスは SiO<sub>2</sub> のみからつくられる。",
+          "answer": false,
+          "explanation": "×（誤り）です。ガラスは一定の融点をもたない「アモルファス（非晶質）」であり、SiO<sub>2</sub> のみからつくられるのは「石英ガラス」です。"
+        }
+      ]
+    },
+    {
+      "id": "i15_1",
+      "subTag": "まとめ15｜アルカリ金属（1族）の性質と化合物",
+      "variants": [
+        {
+          "question": "アルカリ金属の単体は銀白色の軟らかい軽金属で、空気中で速やかに酸化され常温で水と激しく反応するため、石油中に保存する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。2Na + 2H<sub>2</sub>O → 2NaOH + H<sub>2</sub>↑ のように反応し、反応性は原子番号が大きいほど強くなります。単体は溶融塩電解で製造されます。"
+        },
+        {
+          "question": "水酸化ナトリウム NaOH や水酸化カリウム KOH は空気中の水分を吸って溶ける「潮解性」をもち、炭酸ナトリウム十水和物 Na<sub>2</sub>CO<sub>3</sub>・10H<sub>2</sub>O は水和水を失って白色粉末になる「風解性」をもつ。",
+          "answer": true,
+          "explanation": "〇（正しい）です。NaOH・KOH は潮解性かつ CO<sub>2</sub> 吸収性があり、Na<sub>2</sub>CO<sub>3</sub>・10H<sub>2</sub>O や Na<sub>2</sub>SO<sub>4</sub>・10H<sub>2</sub>O は風解性を示します。"
+        },
+        {
+          "question": "炭酸水素ナトリウム NaHCO<sub>3</sub> は炭酸ナトリウム Na<sub>2</sub>CO<sub>3</sub> より水に溶けやすく、加熱しても分解せず安定である。",
+          "answer": false,
+          "explanation": "×（誤り）です。NaHCO<sub>3</sub> は Na<sub>2</sub>CO<sub>3</sub> より「水に溶けにくく」、加熱すると 2NaHCO<sub>3</sub> → Na<sub>2</sub>CO<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub>↑ のように分解します。また水溶液は加水分解により弱塩基性を示します。"
+        },
+        {
+          "question": "アルカリ金属の単体は空気中で安定な酸化被膜をつくるため水とは反応せず、実験室では水中に沈めて保存する。",
+          "answer": false,
+          "explanation": "×（誤り）です。アルカリ金属は常温で水と激しく反応して水素を発生するため、水や空気との接触を避けて「石油中」に保存します。"
+        }
+      ]
+    },
+    {
+      "id": "i15_2",
+      "subTag": "まとめ15｜アルカリ土類金属（2族）と炎色反応",
+      "variants": [
+        {
+          "question": "2族元素のうち、Ca・Sr・Ba は常温で水と反応して水素を発生するが、Mg は常温の水とはほとんど反応せず熱水と反応する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また Mg(OH)<sub>2</sub> は水に難溶（弱塩基性）で、MgSO<sub>4</sub> は水に可溶（CaSO<sub>4</sub> や BaSO<sub>4</sub> は難溶）など、Mg は Ca・Sr・Ba と異なる性質を示します。"
+        },
+        {
+          "question": "水に難溶な炭酸カルシウム CaCO<sub>3</sub> を入れた水中に二酸化炭素 CO<sub>2</sub> を十分に吹き込むと、水に可溶な炭酸水素カルシウム Ca(HCO<sub>3</sub>)<sub>2</sub> となって溶ける。",
+          "answer": true,
+          "explanation": "〇（正しい）です。CaCO<sub>3</sub> + H<sub>2</sub>O + CO<sub>2</sub> ⇄ Ca(HCO<sub>3</sub>)<sub>2</sub>（水溶液中でのみ存在）の可逆反応は、鍾乳洞の形成原理でもあります。"
+        },
+        {
+          "question": "炎色反応はアルカリ金属とすべての2族元素（Be, Mg, Ca, Sr, Ba）にみられ、Mg は青緑色、Ba は深赤色を示す。",
+          "answer": false,
+          "explanation": "×（誤り）です。2族のうち「Be と Mg は炎色反応を示しません」。また青緑色は Cu、深赤（紅）色は Sr、黄緑色が Ba、橙赤色が Ca です。"
+        },
+        {
+          "question": "炭酸カルシウム CaCO<sub>3</sub> は水に極めてよく溶けるが、二酸化炭素 CO<sub>2</sub> を吹き込むと水に難溶な炭酸水素カルシウム Ca(HCO<sub>3</sub>)<sub>2</sub> が沈殿する。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆です。CaCO<sub>3</sub> は水に難溶であり、CO<sub>2</sub> を吹き込むと水に可溶な Ca(HCO<sub>3</sub>)<sub>2</sub> に変化して溶けます。"
+        }
+      ]
+    },
+    {
+      "id": "i15_3",
+      "subTag": "まとめ15｜アンモニアソーダ法（ソルベー法）",
+      "variants": [
+        {
+          "question": "アンモニアソーダ法（ソルベー法）は炭酸ナトリウム Na<sub>2</sub>CO<sub>3</sub> の工業的製法であり、飽和食塩水に NH<sub>3</sub> と CO<sub>2</sub> を吹き込んで水に溶けにくい NaHCO<sub>3</sub> を沈殿させる工程から始まる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。①NaCl + H<sub>2</sub>O + NH<sub>3</sub> + CO<sub>2</sub> → NaHCO<sub>3</sub>↓ + NH<sub>4</sub>Cl の後、②NaHCO<sub>3</sub> を加熱分解して Na<sub>2</sub>CO<sub>3</sub> を得ます。"
+        },
+        {
+          "question": "アンモニアソーダ法の全工程を1つの式にまとめると「2NaCl + CaCO<sub>3</sub> → Na<sub>2</sub>CO<sub>3</sub> + CaCl<sub>2</sub>」となり、NH<sub>3</sub> と CO<sub>2</sub> は回収して再利用される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。副生した NH<sub>4</sub>Cl に石灰石から得た Ca(OH)<sub>2</sub> を反応させて NH<sub>3</sub> を再生し、NaHCO<sub>3</sub> の熱分解で出た CO<sub>2</sub> も循環再利用します（副産物は CaCl<sub>2</sub>）。"
+        },
+        {
+          "question": "アンモニアソーダ法では、飽和食塩水にまず CO<sub>2</sub> を十分に吹き込んでから NH<sub>3</sub> を吹き込む方が、多量の NaHCO<sub>3</sub> を効率よく得られる。",
+          "answer": false,
+          "explanation": "×（誤り）です。先に水に極めてよく溶ける塩基性の「NH<sub>3</sub>」を飽和食塩水に吸収させて塩基性にしておくことで、酸性気体である CO<sub>2</sub> が大量に溶け込み NaHCO<sub>3</sub> が析出します。"
+        },
+        {
+          "question": "アンモニアソーダ法（ソルベー法）は水酸化ナトリウム NaOH を工業的に製造する方法であり、食塩水を電気分解して製造する。",
+          "answer": false,
+          "explanation": "×（誤り）です。アンモニアソーダ法は「炭酸ナトリウム Na<sub>2</sub>CO<sub>3</sub>」の工業的製法です（水酸化ナトリウム NaOH はイオン交換膜法による塩化ナトリウム水溶液の電気分解で製造します）。"
+        }
+      ]
+    },
+    {
+      "id": "i15_4",
+      "subTag": "まとめ15｜アルミニウムの性質・両性化合物・製錬",
+      "variants": [
+        {
+          "question": "アルミニウム Al は両性金属であり、塩酸とも水酸化ナトリウム水溶液とも反応して水素 H<sub>2</sub> を発生するが、濃硝酸には不動態となって溶けない。",
+          "answer": true,
+          "explanation": "〇（正しい）です。強塩基とは 2Al + 2NaOH + 6H<sub>2</sub>O → 2Na[Al(OH)<sub>4</sub>] + 3H<sub>2</sub>↑ のように反応します。また Al<sub>2</sub>O<sub>3</sub>（アルミナ）や Al(OH)<sub>3</sub> も両性化合物です。"
+        },
+        {
+          "question": "アルミニウムの単体は、ボーキサイトから得た酸化アルミニウム Al<sub>2</sub>O<sub>3</sub> を融解した氷晶石 Na<sub>3</sub>AlF<sub>6</sub> に溶かして融点を下げ、溶融塩電解して製造される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Al<sub>2</sub>O<sub>3</sub> の融点は約2050℃と極めて高いため、氷晶石を加えて約1000℃まで融点を下げて電気分解します。"
+        },
+        {
+          "question": "ミョウバン AlK(SO<sub>4</sub>)<sub>2</sub>・12H<sub>2</sub>O は無色の正八面体結晶をつくる錯塩であり、ジュラルミンはアルミニウムに人工的に酸化被膜をつけた製品である。",
+          "answer": false,
+          "explanation": "×（誤り）です。ミョウバンは2種類の塩からなる「複塩」（錯塩ではない）です。また、人工的に酸化被膜をつけた製品は「アルマイト」、ジュラルミンは Al を主成分とする「合金」です。"
+        },
+        {
+          "question": "アルミニウムの単体は、酸化アルミニウム Al<sub>2</sub>O<sub>3</sub> をコークス C とともに溶鉱炉で強熱して還元することで工業的に製造される。",
+          "answer": false,
+          "explanation": "×（誤り）です。Al はイオン化傾向が大きく炭素では還元できないため、Al<sub>2</sub>O<sub>3</sub> を融解した氷晶石に溶かして「溶融塩電解」することで製造します。"
+        }
+      ]
+    },
+    {
+      "id": "i15_5",
+      "subTag": "まとめ15｜スズと鉛の性質・合金・化合物",
+      "variants": [
+        {
+          "question": "14族のスズ Sn と鉛 Pb はいずれも酸化数 +2 と +4 の化合物をつくるが、スズは +4 の方が安定で、鉛は +2 の方が安定である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Sn は +4 が安定なため、塩化スズ(II)二水和物 SnCl<sub>2</sub>・2H<sub>2</sub>O は自身が +4 になろうとする強い「還元剤」としてはたらきます。"
+        },
+        {
+          "question": "鉛 Pb は硝酸や強塩基には溶けるが、塩酸や希硫酸に対しては表面に難溶性の PbCl<sub>2</sub> や PbSO<sub>4</sub> の被膜をつくるため溶けにくい。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Pb(NO<sub>3</sub>)<sub>2</sub> と (CH<sub>3</sub>COO)<sub>2</sub>Pb は例外的に水に可溶ですが、PbCl<sub>2</sub>（白・熱水可溶）、PbSO<sub>4</sub>（白）、PbCrO<sub>4</sub>（黄）、PbS（黒）、Pb(OH)<sub>2</sub>（白・両性）は難溶です。"
+        },
+        {
+          "question": "鋼板にスズ Sn をめっきしたものを「トタン」、亜鉛 Zn をめっきしたものを「ブリキ」といい、銅とスズの合金を「黄銅」という。",
+          "answer": false,
+          "explanation": "×（誤り）です。スズめっきが「ブリキ」、亜鉛めっきが「トタン」です。また銅とスズの合金は「青銅（ブロンズ）」、銅と亜鉛の合金が「黄銅（しんちゅう）」、スズを含む低融点合金が「はんだ」です。"
+        },
+        {
+          "question": "スズ Sn と鉛 Pb はいずれも酸化数 +4 の方が +2 よりも安定であり、塩化スズ(II) SnCl<sub>2</sub> は強い酸化剤としてはたらく。",
+          "answer": false,
+          "explanation": "×（誤り）です。スズ Sn は +4 が安定ですが、鉛 Pb は +2 の方が安定です。また SnCl<sub>2</sub> は自身が +4 になろうとするため強い「還元剤」としてはたらきます。"
+        }
+      ]
+    },
+    {
+      "id": "i16_1",
+      "subTag": "まとめ16｜鉄の製錬と鉄イオンの検出反応",
+      "variants": [
+        {
+          "question": "鉄の製錬では、鉄鉱石（Fe<sub>2</sub>O<sub>3</sub> 等）を溶鉱炉でコークスから生じた CO で還元して炭素を多く含む「銑鉄」を得て、さらに酸素を吹き込んで炭素を減らし「鋼」をつくる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Fe<sub>2</sub>O<sub>3</sub> + 3CO → 2Fe + 3CO<sub>2</sub> の還元反応が起こります。なお酸化鉄は FeO（黒）、Fe<sub>2</sub>O<sub>3</sub>（赤褐・赤鉄鉱）、Fe<sub>3</sub>O<sub>4</sub>（黒・磁鉄鉱）の色も重要です。"
+        },
+        {
+          "question": "Fe<sup>3+</sup>（黄褐色）を含む水溶液に、チオシアン酸カリウム KSCN 水溶液を加えると血赤色溶液となり、ヘキサシアニド鉄(II)酸カリウム K<sub>4</sub>[Fe(CN)<sub>6</sub>] を加えると濃青色沈殿（ベルリン青）を生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Fe<sup>2+</sup>（淡緑色）は KSCN とは変化せず、K<sub>3</sub>[Fe(CN)<sub>6</sub>] で濃青色沈殿（ターンブル青）、NaOH や NH<sub>3</sub> 水で緑白色沈殿 Fe(OH)<sub>2</sub> を生じます。"
+        },
+        {
+          "question": "Fe<sup>2+</sup> 水溶液に少量の水酸化ナトリウム水溶液を加えると赤褐色沈殿が生じ、Fe<sup>3+</sup> 水溶液に加えると緑白色沈殿が生じる。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆になります。Fe<sup>2+</sup> は「緑白色」の Fe(OH)<sub>2</sub> 沈殿、Fe<sup>3+</sup> は「赤褐色」の水酸化鉄(III)沈殿を生じます。"
+        },
+        {
+          "question": "鉄の製錬において、溶鉱炉から取り出された炭素を約4%含む硬くてもろい鉄を「鋼」といい、そこから炭素を減らして強靭にしたものを「銑鉄」という。",
+          "answer": false,
+          "explanation": "×（誤り）です。用語が逆です。溶鉱炉から得られる炭素を多く含む鉄が「銑鉄」、転炉で酸素を吹き込んで炭素を減らした強靭な鉄が「鋼（はがね）」です。"
+        }
+      ]
+    },
+    {
+      "id": "i16_2",
+      "subTag": "まとめ16｜銅・銀・亜鉛の性質と化合物",
+      "variants": [
+        {
+          "question": "硫酸銅(II)五水和物 CuSO<sub>4</sub>・5H<sub>2</sub>O（青色結晶）を加熱して水和水を失わせた無水物 CuSO<sub>4</sub> は白色であり、水を加えると青色に戻るため水の検出に用いられる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。銅化合物の色は CuSO<sub>4</sub>（白）、CuSO<sub>4</sub>・5H<sub>2</sub>O（青）、Cu(OH)<sub>2</sub>（青白）、Cu<sub>2</sub>O（赤）、CuO（黒）を整理して覚えましょう。"
+        },
+        {
+          "question": "銀イオン Ag<sup>+</sup> を含む水溶液に水酸化ナトリウム水溶液やアンモニア水を少量加えると、水酸化銀 AgOH は生成せず褐色の酸化銀 Ag<sub>2</sub>O が沈殿する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。2Ag<sup>+</sup> + 2OH<sup>-</sup> → Ag<sub>2</sub>O↓ + H<sub>2</sub>O となり、過剰のアンモニア水を加えると無色の錯イオン [Ag(NH<sub>3</sub>)<sub>2</sub>]<sup>+</sup> をつくって溶けます。なお銀は全金属中で電気伝導度が最大です。"
+        },
+        {
+          "question": "亜鉛 Zn の水酸化物 Zn(OH)<sub>2</sub>（白色沈殿）は両性水酸化物であり、酸や強塩基には溶けるが、過剰のアンモニア水には溶けない。",
+          "answer": false,
+          "explanation": "×（誤り）です。Zn(OH)<sub>2</sub> は酸・過剰 NaOH（[Zn(OH)<sub>4</sub>]<sup>2-</sup>）だけでなく、過剰のアンモニア水にも [Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> をつくって溶けます（Al(OH)<sub>3</sub> や Pb(OH)<sub>2</sub> は過剰 NH<sub>3</sub> に溶けません）。"
+        },
+        {
+          "question": "銀イオン Ag<sup>+</sup> を含む水溶液に水酸化ナトリウム水溶液を加えると、白色の水酸化銀 AgOH が安定な沈殿として得られる。",
+          "answer": false,
+          "explanation": "×（誤り）です。水酸化銀 AgOH は極めて不安定で室温ですぐに分解し、「褐色の酸化銀 Ag<sub>2</sub>O」の沈殿になります（2Ag<sup>+</sup> + 2OH<sup>-</sup> → Ag<sub>2</sub>O↓ + H<sub>2</sub>O）。"
+        }
+      ]
+    },
+    {
+      "id": "i16_3",
+      "subTag": "まとめ16｜クロム・マンガンの化合物と液性による変色",
+      "variants": [
+        {
+          "question": "クロム酸イオン CrO<sub>4</sub><sup>2-</sup>（黄色）は塩基性で安定、二クロム酸イオン Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup>（赤橙色）は酸性で安定であり、液性を変えることで互いに移り変わる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。2CrO<sub>4</sub><sup>2-</sup>（黄）+ 2H<sup>+</sup> ⇄ Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup>（赤橙）+ H<sub>2</sub>O の平衡です。また CrO<sub>4</sub><sup>2-</sup> は BaCrO<sub>4</sub>（黄）・PbCrO<sub>4</sub>（黄）・Ag<sub>2</sub>CrO<sub>4</sub>（赤褐）の沈殿をつくります。"
+        },
+        {
+          "question": "酸化マンガン(IV) MnO<sub>2</sub> は黒色粉末で触媒・酸化剤・乾電池に利用され、過マンガン酸カリウム KMnO<sub>4</sub> の水溶液（赤紫色）は酸性中で強い酸化剤となり Mn<sup>2+</sup>（淡桃色〜無色）を生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。同様に酸性中の二クロム酸カリウム K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>（赤橙色）は酸化剤としてはたらき、緑色の Cr<sup>3+</sup> を生じます。"
+        },
+        {
+          "question": "ステンレス鋼は鉄 Fe・銅 Cu・亜鉛 Zn の合金であり、クロム酸銀 Ag<sub>2</sub>CrO<sub>4</sub> は白色の沈殿である。",
+          "answer": false,
+          "explanation": "×（誤り）です。ステンレス鋼は「Fe・Ni・Cr」の合金です。また Ag<sub>2</sub>CrO<sub>4</sub> は「赤褐色」の沈殿です（BaCrO<sub>4</sub> と PbCrO<sub>4</sub> が黄色沈殿）。"
+        },
+        {
+          "question": "黄色のクロム酸イオン CrO<sub>4</sub><sup>2-</sup> を含む水溶液に酸を加えて酸性にすると、緑色のクロム(III)イオン Cr<sup>3+</sup> に変化し、塩基性にすると元の黄色に戻る。",
+          "answer": false,
+          "explanation": "×（誤り）です。酸を加えるだけで起こる液性による平衡移動（酸化数の変化なし）では、黄色の CrO<sub>4</sub><sup>2-</sup> が「赤橙色の二クロム酸イオン Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup>」に変化します（Cr<sup>3+</sup> になるのは酸化還元反応のときです）。"
+        }
+      ]
+    },
+    {
+      "id": "i16_4",
+      "subTag": "まとめ16｜金属イオンの沈殿反応と系統分離",
+      "variants": [
+        {
+          "question": "硫化水素 H<sub>2</sub>S を「酸性溶液」に通じたときに沈殿するのは CuS（黒）・Ag<sub>2</sub>S（黒）・PbS（黒）・CdS（黄）であり、FeS（黒）や ZnS（白）は中性・塩基性溶液で沈殿する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。酸性では S<sup>2-</sup> 濃度が小さいため、溶解度積が極めて小さい Cu<sup>2+</sup>・Ag<sup>+</sup>・Pb<sup>2+</sup>・Cd<sup>2+</sup> だけが硫化物として沈殿します。"
+        },
+        {
+          "question": "Al<sup>3+</sup> を含む水溶液を塩基性にして H<sub>2</sub>S を通じると、硫化アルミニウム Al<sub>2</sub>S<sub>3</sub> ではなく白色の水酸化アルミニウム Al(OH)<sub>3</sub> が沈殿する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Al<sub>2</sub>S<sub>3</sub> は水中で加水分解してしまうため沈殿せず、塩基性の液性によって Al(OH)<sub>3</sub> の白色沈殿が生じます。"
+        },
+        {
+          "question": "希塩酸を加えると白色沈殿を生じるのは Ag<sup>+</sup> と Ba<sup>2+</sup> であり、希硫酸を加えると白色沈殿を生じるのは Pb<sup>2+</sup>・Ca<sup>2+</sup>・Ag<sup>+</sup> である。",
+          "answer": false,
+          "explanation": "×（誤り）です。希塩酸（Cl<sup>-</sup>）で白色沈殿するのは「Ag<sup>+</sup> と Pb<sup>2+</sup>」（AgCl, PbCl<sub>2</sub>）、希硫酸（SO<sub>4</sub><sup>2-</sup>）で白色沈殿するのは「Pb<sup>2+</sup>・Ca<sup>2+</sup>・Ba<sup>2+</sup>」（PbSO<sub>4</sub>, CaSO<sub>4</sub>, BaSO<sub>4</sub>）です。"
+        },
+        {
+          "question": "亜鉛イオン Zn<sup>2+</sup> を含む強酸性の水溶液に硫化水素 H<sub>2</sub>S を通じると、硫化亜鉛 ZnS の白色沈殿が生じる。",
+          "answer": false,
+          "explanation": "×（誤り）です。ZnS（白色）や FeS（黒色）は溶解度積が比較的大きいため、S<sup>2-</sup> 濃度の低い酸性溶液では沈殿せず、「中性または塩基性」の溶液に H<sub>2</sub>S を通じたときに沈殿します。"
+        }
+      ]
+    },
+    {
+      "id": "i16_5",
+      "subTag": "まとめ16｜錯イオンの形成・立体構造・色",
+      "variants": [
+        {
+          "question": "テトラアンミン銅(II)イオン [Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> は深青色で「正方形」構造をとり、テトラアンミン亜鉛(II)イオン [Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> は無色で「正四面体」構造をとる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。同じ配位数 4 でも [Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> は正方形、[Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> は正四面体という違いは頻出ポイントです。"
+        },
+        {
+          "question": "ジアンミン銀(I)イオン [Ag(NH<sub>3</sub>)<sub>2</sub>]<sup>+</sup> は配位数 2・直線形・無色であり、ヘキサシアニド鉄(III)酸イオン [Fe(CN)<sub>6</sub>]<sup>3-</sup> は配位数 6・正八面体・黄色である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。配位数 2 は直線形、配位数 6 は正八面体構造をとります。"
+        },
+        {
+          "question": "金属イオンの水酸化物に「過剰の水酸化ナトリウム水溶液」を加えて錯イオンをつくり再溶解するのは、Cu<sup>2+</sup>・Ag<sup>+</sup>・Zn<sup>2+</sup> の3種類である。",
+          "answer": false,
+          "explanation": "×（誤り）です。過剰 NaOH で再溶解するのは両性金属の「Al<sup>3+</sup>・Zn<sup>2+</sup>・Pb<sup>2+</sup>（[Al(OH)<sub>4</sub>]<sup>-</sup>, [Zn(OH)<sub>4</sub>]<sup>2-</sup>, [Pb(OH)<sub>4</sub>]<sup>2-</sup>）」です。Cu<sup>2+</sup>・Ag<sup>+</sup>・Zn<sup>2+</sup> が溶けるのは「過剰のアンモニア水」です。"
+        },
+        {
+          "question": "テトラアンミン銅(II)イオン [Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> とテトラアンミン亜鉛(II)イオン [Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> は、いずれも配位数 4 の正四面体構造をとる無色の錯イオンである。",
+          "answer": false,
+          "explanation": "×（誤り）です。[Zn(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> は無色・正四面体構造ですが、[Cu(NH<sub>3</sub>)<sub>4</sub>]<sup>2+</sup> は「深青色」で「正方形（平面四角形）」構造をとります。"
+        }
+      ]
+    }
+  ],
+  "organic": [
+    {
+      "id": "o17_1",
+      "subTag": "まとめ17｜有機化合物の一般的特徴",
+      "variants": [
+        {
+          "question": "有機化合物は炭素原子の共有結合により鎖状・環状の基本構造をつくるため、構成する元素の種類は少ない（C, H, O, N, S, ハロゲン等）が化合物の種類は極めて多い。",
+          "answer": true,
+          "explanation": "〇（正しい）です。炭素原子は価標を4本もち、炭素どうしで多様な鎖状・分岐・環状構造や二重・三重結合をつくれるため膨大な種類の化合物が存在します。"
+        },
+        {
+          "question": "有機化合物の多くは分子からできており、無機化合物に比べて一般に融点・沸点が低く、燃えやすい物質が多い。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また、極性の小さいものが多いため、一般に水に溶けにくく、アルコール・ヘキサン・エーテルなどの有機溶媒に溶けやすい傾向があります。"
+        },
+        {
+          "question": "有機化合物はイオン結合でできた結晶が多いため、一般に融点が高く、水に極めてよく溶けるが有機溶媒には溶けにくい。",
+          "answer": false,
+          "explanation": "×（誤り）です。有機化合物は共有結合による分子性物質が多いため、一般に「融点・沸点が低く、水に溶けにくく有機溶媒に溶けやすい」のが特徴です。"
+        },
+        {
+          "question": "有機化合物は構成元素の種類が非常に多く、周期表のほとんどすべての金属元素を主成分として含んでいる。",
+          "answer": false,
+          "explanation": "×（誤り）です。有機化合物は主として「炭素 C・水素 H・酸素 O・窒素 N」などごく少数の非金属元素から構成されています。"
+        }
+      ]
+    },
+    {
+      "id": "o17_2",
+      "subTag": "まとめ17｜有機化合物の成分元素の検出",
+      "variants": [
+        {
+          "question": "有機化合物を完全燃焼させたとき、炭素 C は発生した CO<sub>2</sub> を石灰水に通して白濁することで、水素 H は発生した H<sub>2</sub>O を無水硫酸銅(II)につけて白→青に変色させることで検出できる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。C の検出（石灰水の白濁）と H の検出（無水 CuSO<sub>4</sub> が白→青）は最も基本的な検出反応です。"
+        },
+        {
+          "question": "有機化合物中の窒素 N は水酸化ナトリウムを加えて加熱し発生した NH<sub>3</sub> に濃塩酸を近づけて白煙で確認し、塩素 Cl は黒く焼いた銅線の先につけて熱し青緑色の炎色反応で確認する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。Cl の検出は塩化銅(II) CuCl<sub>2</sub> が生じて銅の青緑色の炎色反応を示すことを利用します（バイルシュタイン反応）。"
+        },
+        {
+          "question": "有機化合物中の硫黄 S を検出するには、ナトリウムを加えて加熱融解した後に酢酸と酢酸鉛(II)水溶液を加え、白色の沈殿が生じることを確認する。",
+          "answer": false,
+          "explanation": "×（誤り）です。Na と加熱融解して生じた硫化ナトリウム Na<sub>2</sub>S に酢酸鉛(II)水溶液を加えると、硫化鉛(II) PbS の「黒色沈殿」が生じます（白色ではありません）。"
+        },
+        {
+          "question": "有機化合物を完全燃焼させたとき、水素 H の生成は石灰水の白濁で確認し、炭素 C の生成は無水硫酸銅(II)が白色から青色に変化することで確認する。",
+          "answer": false,
+          "explanation": "×（誤り）です。記述が逆です。石灰水の白濁で確認するのは「炭素 C（CO<sub>2</sub>）」、無水硫酸銅(II)の白→青で確認するのは「水素 H（H<sub>2</sub>O）」です。"
+        }
+      ]
+    },
+    {
+      "id": "o17_3",
+      "subTag": "まとめ17｜元素分析の装置と組成式・分子式の決定",
+      "variants": [
+        {
+          "question": "C・H・O からなる有機化合物の元素分析では、ソーダ石灰が CO<sub>2</sub> も H<sub>2</sub>O も吸収してしまうため、燃焼ガスは必ず先に「塩化カルシウム管（H<sub>2</sub>O吸収）」、次に「ソーダ石灰管（CO<sub>2</sub>吸収）」の順に通す。",
+          "answer": true,
+          "explanation": "〇（正しい）です。順序を逆にするとソーダ石灰管が H<sub>2</sub>O まで吸収してしまい、H と C の質量を正確に分離測定できなくなります。"
+        },
+        {
+          "question": "元素分析の燃焼管に酸化銅(II) CuO を入れておくのは、不完全燃焼を防ぎ試料を完全に CO<sub>2</sub> と H<sub>2</sub>O まで酸化（完全燃焼）させるためである。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また、試料中の酸素 O の質量は直接測定できないため、「試料の質量 −（Cの質量＋Hの質量）」から算出します。"
+        },
+        {
+          "question": "元素分析の結果から最初に直接決定できるのは「分子式」であり、分子量が分からなくても直ちに構造式まで一意に決まる。",
+          "answer": false,
+          "explanation": "×（誤り）です。元素分析で最初に決まるのは原子数の最も簡単な整数比である「組成式（実験式）」です。それに分子量を用いて「分子式」を決め、さらに異性体の性質を比較して「構造式」を決定します。"
+        },
+        {
+          "question": "C・H・O からなる有機化合物の元素分析では、ソーダ石灰管で H<sub>2</sub>O を吸収したあと、塩化カルシウム管で CO<sub>2</sub> を吸収する順序で装置をつなぐ。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆です。ソーダ石灰は CO<sub>2</sub> と H<sub>2</sub>O の両方を吸収するため、必ず先に「塩化カルシウム管（H<sub>2</sub>Oのみ吸収）」、次に「ソーダ石灰管（CO<sub>2</sub>を吸収）」の順に通します。"
+        }
+      ]
+    },
+    {
+      "id": "o18_1",
+      "subTag": "まとめ18｜炭化水素の分類・同族体・立体構造",
+      "variants": [
+        {
+          "question": "鎖式炭化水素の一般式は、アルカン（単結合のみ）が C<sub>n</sub>H<sub>2n+2</sub>、アルケン（二重結合1個）が C<sub>n</sub>H<sub>2n</sub>、アルキン（三重結合1個）が C<sub>n</sub>H<sub>2n-2</sub> で表される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また脂環式炭化水素のうち、シクロアルカンは C<sub>n</sub>H<sub>2n</sub>（アルケンと構造異性体）、シクロアルケンは C<sub>n</sub>H<sub>2n-2</sub> で表されます。"
+        },
+        {
+          "question": "アルカンのメタン・エタン・プロパンのように、−CH<sub>2</sub>− の数だけが異なり同じ一般式で表される一群の化合物を「同族体」といい、一般に分子量が大きいほど融点・沸点が高い。",
+          "answer": true,
+          "explanation": "〇（正しい）です。同族体どうしは化学的性質が類似し、分子量が増えるほど分子間力が大きくなるため融点・沸点が上昇します。"
+        },
+        {
+          "question": "シクロヘキサン C<sub>6</sub>H<sub>12</sub> はすべての炭素原子が同一平面上にある正六角形の平面構造をとり、ほとんどが舟形として存在する。",
+          "answer": false,
+          "explanation": "×（誤り）です。シクロヘキサンは平面ではなく立体構造（主として「いす形」と「舟形」）をとり、立体障害の小さい「いす形」が最も安定でほとんどがいす形として存在します。"
+        },
+        {
+          "question": "シクロアルカン（C<sub>n</sub>H<sub>2n</sub>）と鎖式アルケン（C<sub>n</sub>H<sub>2n</sub>）は、−CH<sub>2</sub>− の数だけが異なる「同族体」の関係にある。",
+          "answer": false,
+          "explanation": "×（誤り）です。同じ分子式 C<sub>n</sub>H<sub>2n</sub>（n ≧ 3）で表されるシクロアルカンとアルケンは、同じ分子式で構造が異なる「構造異性体」の関係にあります。"
+        }
+      ]
+    },
+    {
+      "id": "o18_2",
+      "subTag": "まとめ18｜アルカンの性質と製法",
+      "variants": [
+        {
+          "question": "直鎖状アルカン（C<sub>n</sub>H<sub>2n+2</sub>）は常温・常圧（25℃, 1.0×10<sup>5</sup> Pa）において、炭素数 n が 1〜4 は気体、5〜17 は液体、18 以上は固体である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。またアルカンに構造異性体が存在するのは n = 4（ブタンと2-メチルプロパン）以上からです。"
+        },
+        {
+          "question": "メタン CH<sub>4</sub> の実験室的製法では、酢酸ナトリウム CH<sub>3</sub>COONa と水酸化ナトリウム NaOH（ソーダ石灰）を混合して加熱する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。CH<sub>3</sub>COONa + NaOH → CH<sub>4</sub>↑ + Na<sub>2</sub>CO<sub>3</sub> の反応で発生します。アルカンは常温で安定ですが、光（紫外線）を当てると塩素などと置換反応を起こします。"
+        },
+        {
+          "question": "アルカンは分子内に二重結合をもつため反応性が極めて高く、常温で臭素水と速やかに付加反応を起こして赤褐色を脱色する。",
+          "answer": false,
+          "explanation": "×（誤り）です。アルカンは単結合のみの飽和炭化水素で常温では非常に安定であり、付加反応は起こしません（臭素水を脱色するのはアルケンやアルキンなどの不飽和炭化水素です）。"
+        },
+        {
+          "question": "メタン CH<sub>4</sub> の実験室的製法では、炭化カルシウム（カーバイド）CaC<sub>2</sub> に水を反応させて発生させる。",
+          "answer": false,
+          "explanation": "×（誤り）です。CaC<sub>2</sub> に水を加えて発生するのは「アセチレン C<sub>2</sub>H<sub>2</sub>」です。メタン CH<sub>4</sub> は「酢酸ナトリウム CH<sub>3</sub>COONa に水酸化ナトリウム NaOH（ソーダ石灰）を加えて加熱」して発生させます。"
+        }
+      ]
+    },
+    {
+      "id": "o18_3",
+      "subTag": "まとめ18｜アルケンとアルキンの製法・性質",
+      "variants": [
+        {
+          "question": "アルケンおよびアルキンは不飽和結合をもつため付加反応を起こしやすく、赤褐色の臭素水に通すとその色を脱色する（不飽和結合の検出反応）。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また、多数の単量体（モノマー）が次々と付加反応して重合体（ポリマー）をつくる反応を「付加重合」といいます。"
+        },
+        {
+          "question": "アセチレン C<sub>2</sub>H<sub>2</sub> の実験室的製法では、炭化カルシウム（カーバイド）CaC<sub>2</sub> に水を作用させて発生させる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。CaC<sub>2</sub> + 2H<sub>2</sub>O → Ca(OH)<sub>2</sub> + C<sub>2</sub>H<sub>2</sub>↑ の反応で発生します。またアルケン（エチレン等）はアルコールの脱水やアルカンの熱分解で得られます。"
+        },
+        {
+          "question": "エチレン C<sub>2</sub>H<sub>4</sub> とアセチレン C<sub>2</sub>H<sub>2</sub> の立体構造では、エチレンはすべての原子が一直線上に並び、アセチレンは正四面体構造をとる。",
+          "answer": false,
+          "explanation": "×（誤り）です。エチレン C<sub>2</sub>H<sub>4</sub> は6個の原子がすべて「同一平面上」にある平面構造、アセチレン C<sub>2</sub>H<sub>2</sub> は4個の原子がすべて「一直線上」に並ぶ直線形構造です。"
+        },
+        {
+          "question": "アセチレン C<sub>2</sub>H<sub>2</sub> に水銀(II)塩を触媒として水を付加させると、安定なビニルアルコールが最終生成物として得られる。",
+          "answer": false,
+          "explanation": "×（誤り）です。アセチレンに水を付加すると不安定なビニルアルコールを経て直ちに異性化し、「アセトアルデヒド CH<sub>3</sub>CHO」が生成します。"
+        }
+      ]
+    },
+    {
+      "id": "o18_4",
+      "subTag": "まとめ18｜構造異性体と幾何異性体（シス-トランス）",
+      "variants": [
+        {
+          "question": "分子式が同じでも、炭素骨格（ブタンと2-メチルプロパン）、不飽和結合の位置（1-ブテンと2-ブテン）、官能基の位置や種類（エタノールとジメチルエーテル）が異なる化合物どうしを「構造異性体」という。",
+          "answer": true,
+          "explanation": "〇（正しい）です。まとめ18にある4パターンの構造異性体を見落とさないよう、骨格・結合位置・官能基の順にチェックする習慣をつけましょう。"
+        },
+        {
+          "question": "炭素間の二重結合 C=C は軸のまわりに自由に回転できないため、二重結合の両端の炭素それぞれに異なる2種類の原子・原子団が結合しているとき「シス-トランス異性体（幾何異性体）」が生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。例えば 2-ブテン（CH<sub>3</sub>-CH=CH-CH<sub>3</sub>）にはシス-2-ブテンとトランス-2-ブテンが存在します。"
+        },
+        {
+          "question": "1-ブテン（CH<sub>2</sub>=CH-CH<sub>2</sub>-CH<sub>3</sub>）は二重結合をもっているため、シス-トランス異性体（幾何異性体）が存在する。",
+          "answer": false,
+          "explanation": "×（誤り）です。1-ブテンの末端の炭素（=CH<sub>2</sub>）には同じ水素原子が2個結合しているため、シス-トランス異性体は存在しません。存在するのは 2-ブテンです。"
+        },
+        {
+          "question": "プロペン（CH<sub>2</sub>=CH-CH<sub>3</sub>）は炭素間に二重結合をもつため、シス形とトランス形の幾何異性体が存在する。",
+          "answer": false,
+          "explanation": "×（誤り）です。プロペンの二重結合の片方の炭素（=CH<sub>2</sub>）には同じ H 原子が2個結合しているため、幾何異性体は存在しません。"
+        }
+      ]
+    },
+    {
+      "id": "o18_5",
+      "subTag": "まとめ18｜鏡像異性体（光学異性体）と不斉炭素原子",
+      "variants": [
+        {
+          "question": "4個のすべて異なる原子または原子団が結合した炭素原子を「不斉炭素原子」といい、不斉炭素原子を1個もつ分子には互いに重ね合わせられない「鏡像異性体（光学異性体）」が存在する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。乳酸 CH<sub>3</sub>-CH(OH)-COOH やグリシン以外の α-アミノ酸などが代表例です。"
+        },
+        {
+          "question": "互いに鏡像異性体である化合物どうしは、融点・沸点や溶解度などの一般的な物理的性質はほぼ等しいが、平面偏光に対する性質（旋光性）が異なる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。また生体内の酵素や受容体との相互作用（味や香り、薬理作用など）が異なることも知られています。"
+        },
+        {
+          "question": "シス-トランス異性体と鏡像異性体は、いずれも結合の順番そのものが異なる「構造異性体」の一種に分類される。",
+          "answer": false,
+          "explanation": "×（誤り）です。原子のつながり方は同じで空間的な立体配置が異なるため、どちらも「立体異性体」に分類されます。"
+        },
+        {
+          "question": "鏡像異性体どうしは立体配置が鏡像関係にあるため、融点や沸点などの一般的な物理的性質が大きく異なる。",
+          "answer": false,
+          "explanation": "×（誤り）です。鏡像異性体どうしは、融点・沸点や密度、溶解度などの一般的な物理的性質はすべて等しく、旋光性や生体への作用などが異なります。"
+        }
+      ]
+    },
+    {
+      "id": "o19_1",
+      "subTag": "まとめ19｜アルコールの分類・性質・酸化反応",
+      "variants": [
+        {
+          "question": "アルコールは −OH 基により分子間で水素結合をつくるため同程度の分子量の炭化水素より沸点が高く、水溶液は「中性」を示し、単体のナトリウム Na と反応して水素 H<sub>2</sub> を発生する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。炭素数の少ないアルコールは親水性の −OH の影響が大きく水に溶けますが、フェノール類と違って水溶液は中性であり NaOH とは中和反応しません。"
+        },
+        {
+          "question": "アルコールを酸化すると、第一級アルコールは「アルデヒド → カルボン酸」、第二級アルコールは「ケトン」になるが、第三級アルコールは酸化されにくい。",
+          "answer": true,
+          "explanation": "〇（正しい）です。エタノール（第一級）→ アセトアルデヒド → 酢酸、2-プロパノール（第二級）→ アセトン、2-メチル-2-プロパノール（第三級）は酸化されにくい、を確実に覚えましょう。"
+        },
+        {
+          "question": "エチレングリコールは3価アルコール、グリセリンは2価アルコールであり、2-プロパノールは第三級アルコールに分類される。",
+          "answer": false,
+          "explanation": "×（誤り）です。エチレングリコールは「2価アルコール（−OH 2個）」、グリセリンは「3価アルコール（−OH 3個）」です。また 2-プロパノールは「第二級アルコール」です。"
+        },
+        {
+          "question": "第三級アルコールを二クロム酸カリウムなどで酸化すると、容易に酸化されてケトンを生成する。",
+          "answer": false,
+          "explanation": "×（誤り）です。ケトンになるのは「第二級アルコール」であり、ヒドロキシ基の結合した炭素に水素原子をもたない「第三級アルコール」は通常の条件では酸化されません。"
+        }
+      ]
+    },
+    {
+      "id": "o19_2",
+      "subTag": "まとめ19｜エタノールの製法・脱水反応とエーテル",
+      "variants": [
+        {
+          "question": "エタノールは工業的にはリン酸触媒のもとでエチレンに水を付加して製造され、またグルコースのアルコール発酵（C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2C<sub>2</sub>H<sub>5</sub>OH + 2CO<sub>2</sub>）でも得られる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。メタノールは一酸化炭素と水素から酸化亜鉛触媒で合成されます（CO + 2H<sub>2</sub> → CH<sub>3</sub>OH）。"
+        },
+        {
+          "question": "エーテル（R−O−R′）は同じ炭素数の1価アルコールの構造異性体であり、アルコールの分子間脱水によって生じるが、単体のナトリウム Na とは反応しない。",
+          "answer": true,
+          "explanation": "〇（正しい）です。エーテルは分子間に水素結合をつくらないため、対応するアルコールより沸点が低く、水に溶けにくく、揮発性・引火性が高いのが特徴です。"
+        },
+        {
+          "question": "エタノールに濃硫酸を加えて加熱脱水すると、低温（約130〜140℃）で分子内脱水が起きてエチレンが生じ、高温（約160〜170℃）で分子間脱水が起きてジエチルエーテルが生じる。",
+          "answer": false,
+          "explanation": "×（誤り）です。温度の条件が逆です。約130〜140℃の低めの温度で分子間脱水（ジエチルエーテル生成）、約160〜170℃の高温で分子内脱水（エチレン生成）が起こります。"
+        },
+        {
+          "question": "ジエチルエーテルはエタノールと同じくヒドロキシ基をもつため、単体のナトリウム Na と反応して水素を発生し、水によく溶ける。",
+          "answer": false,
+          "explanation": "×（誤り）です。ジエチルエーテル（C<sub>2</sub>H<sub>5</sub>−O−C<sub>2</sub>H<sub>5</sub>）はエーテル結合をもちヒドロキシ基をもたないため、Na とは反応せず、水にも溶けにくいです。"
+        }
+      ]
+    },
+    {
+      "id": "o19_3",
+      "subTag": "まとめ19｜アルデヒド・ケトンとヨードホルム反応",
+      "variants": [
+        {
+          "question": "アルデヒド（R−CHO）は還元性を示し、フェーリング液を還元して赤色沈殿 Cu<sub>2</sub>O を生じ、アンモニア性硝酸銀水溶液を還元して銀 Ag を析出（銀鏡反応）する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。一方、ケトン（R−CO−R′）には還元性がないため、フェーリング反応も銀鏡反応も示しません。"
+        },
+        {
+          "question": "アセトアルデヒド、アセトン、エタノール、2-ブタノールはいずれも、水酸化ナトリウム水溶液とヨウ素を加えて温めると特有臭の黄色結晶（ヨードホルム CHI<sub>3</sub>）を生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。CH<sub>3</sub>−CO− 基または CH<sub>3</sub>−CH(OH)− 基をもつ化合物がヨードホルム反応を示します。"
+        },
+        {
+          "question": "アセトン CH<sub>3</sub>COCH<sub>3</sub> は酢酸カルシウムの乾留や 2-プロパノールの酸化・クメン法で得られ、強い還元性を示すため銀鏡反応が陽性である。",
+          "answer": false,
+          "explanation": "×（誤り）です。アセトンの製法（(CH<sub>3</sub>COO)<sub>2</sub>Ca → CH<sub>3</sub>COCH<sub>3</sub> + CaCO<sub>3</sub> など）は正しいですが、アセトンはケトンなので「還元性を示さず、銀鏡反応は陰性」です。"
+        },
+        {
+          "question": "メタノール CH<sub>3</sub>OH と 1-プロパノール CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>OH はいずれもヨードホルム反応が陽性で、黄色結晶を生じる。",
+          "answer": false,
+          "explanation": "×（誤り）です。ヨードホルム反応を示すのは CH<sub>3</sub>−CO− または CH<sub>3</sub>−CH(OH)− をもつ化合物であり、アルコールで陽性なのはエタノールと 2-アルカノール（2-プロパノール、2-ブタノールなど）です。"
+        }
+      ]
+    },
+    {
+      "id": "o19_4",
+      "subTag": "まとめ19｜カルボン酸の性質と主なカルボン酸",
+      "variants": [
+        {
+          "question": "カルボン酸（R−COOH）は弱酸だが炭酸より強いため、炭酸水素ナトリウム NaHCO<sub>3</sub> 水溶液と反応して二酸化炭素 CO<sub>2</sub> を発生する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。CH<sub>3</sub>COOH + NaHCO<sub>3</sub> → CH<sub>3</sub>COONa + H<sub>2</sub>O + CO<sub>2</sub>↑。また低級カルボン酸は2分子が水素結合して二量体をつくることがあります。"
+        },
+        {
+          "question": "ギ酸 HCOOH は分子内にカルボキシ基だけでなくホルミル基（−CHO）の構造もあわせもつため、カルボン酸でありながら還元性を示す。",
+          "answer": true,
+          "explanation": "〇（正しい）です。ギ酸は銀鏡反応やフェーリング反応を示す唯一の代表的なカルボン酸です。"
+        },
+        {
+          "question": "不飽和ジカルボン酸の幾何異性体であるマレイン酸（シス形）とフマル酸（トランス形）のうち、強熱して分子内脱水し酸無水物になるのはフマル酸である。",
+          "answer": false,
+          "explanation": "×（誤り）です。2つの −COOH 基が同じ側（近く）にあるシス形の「マレイン酸」が強熱により無水マレイン酸になります。トランス形のフマル酸では生じません。"
+        },
+        {
+          "question": "酢酸やプロピオン酸などのカルボン酸は炭酸よりも弱い酸であるため、炭酸水素ナトリウム NaHCO<sub>3</sub> 水溶液と混ぜても二酸化炭素は発生しない。",
+          "answer": false,
+          "explanation": "×（誤り）です。カルボン酸は弱酸ですが「炭酸よりは強い酸」であるため、NaHCO<sub>3</sub> 水溶液と反応して CO<sub>2</sub> を発生します（炭酸より弱いのはフェノール類です）。"
+        }
+      ]
+    },
+    {
+      "id": "o19_5",
+      "subTag": "まとめ19｜エステルと油脂（けん化価・ヨウ素価）",
+      "variants": [
+        {
+          "question": "油脂はグリセリンと高級脂肪酸のエステルであり、油脂に塩基を加えて加熱する「けん化」を行うと、グリセリンと高級脂肪酸の塩（セッケン）が生成する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。なお高級不飽和脂肪酸の二重結合の数は、オレイン酸（1個）、リノール酸（2個）、リノレン酸（3個）です。"
+        },
+        {
+          "question": "油脂 1 g のけん化に必要な KOH の質量（mg）を「けん化価」といい、構成する脂肪酸の分子量が小さい油脂ほどけん化価は大きくなる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。分子量が小さいほど同じ 1 g あたりの油脂の物質量（mol）が多くなるため、けん化に多くの KOH が必要（けん化価が大きい）になります。"
+        },
+        {
+          "question": "油脂 100 g に付加するヨウ素の質量（g）を「ヨウ素価」といい、不飽和結合の少ない固体の「脂肪」ほどヨウ素価が大きい。",
+          "answer": false,
+          "explanation": "×（誤り）です。ヨウ素価が大きいのは「不飽和結合（C=C）の割合が大きい」液体の「脂肪油」です。なお脂肪油に水素を付加して固体にした油脂を「硬化油（マーガリン等）」といいます。"
+        },
+        {
+          "question": "構成する高級脂肪酸の分子量が大きい油脂ほど、油脂 1 g のけん化に必要な水酸化カリウムの質量（けん化価）は大きくなる。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆です。構成脂肪酸の分子量が「小さい」油脂ほど、1 g 中のエステル結合の数が多くなるため「けん化価は大きく」なります。"
+        }
+      ]
+    },
+    {
+      "id": "o19_6",
+      "subTag": "まとめ19｜セッケン・合成洗剤・界面活性剤",
+      "variants": [
+        {
+          "question": "セッケンは弱酸と強塩基の塩であるため水溶液は弱塩基性を示し、Ca<sup>2+</sup> や Mg<sup>2+</sup> を多く含む硬水中では不溶性の塩をつくって洗浄力が低下する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。セッケン分子は水中で疎水基を内側に集めてミセルをつくり、油滴を取り囲んで分散させる「乳化作用」を示します。"
+        },
+        {
+          "question": "硫酸アルキルナトリウムなどの合成洗剤は強酸と強塩基の塩なので水溶液は中性であり、Ca<sup>2+</sup> や Mg<sup>2+</sup> との塩も水に可溶なため硬水中でもはたらく。",
+          "answer": true,
+          "explanation": "〇（正しい）です。合成洗剤には洗浄効果を高めるビルダー（洗浄補助剤）などの添加剤が加えられています。"
+        },
+        {
+          "question": "衣料用の柔軟剤やリンス、帯電防止剤などに利用されるのは主に「陰イオン界面活性剤」である。",
+          "answer": false,
+          "explanation": "×（誤り）です。柔軟剤・リンス・帯電防止剤に使われるのは「陽イオン界面活性剤」です。陰イオン界面活性剤はセッケン・衣料用洗剤・シャンプーに使われます。"
+        },
+        {
+          "question": "セッケンの水溶液は強酸と弱塩基の塩であるため酸性を示し、Ca<sup>2+</sup> や Mg<sup>2+</sup> を含む硬水中でも沈殿をつくらず高い洗浄力を保つ。",
+          "answer": false,
+          "explanation": "×（誤り）です。セッケン（R−COONa）は「弱酸と強塩基の塩」なので水溶液は「弱塩基性」を示し、硬水中では Ca<sup>2+</sup> や Mg<sup>2+</sup> と不溶性の塩（金属セッケン）をつくって洗浄力が低下します。"
+        }
+      ]
+    },
+    {
+      "id": "o20_1",
+      "subTag": "まとめ20｜芳香族炭化水素の性質と反応",
+      "variants": [
+        {
+          "question": "ベンゼン環は6個の炭素原子が正六角形の同一平面上に結合した極めて安定な構造をもつため、付加反応よりも「置換反応」を起こしやすい。",
+          "answer": true,
+          "explanation": "〇（正しい）です。鉄粉触媒によるハロゲン化、混酸によるニトロ化、濃硫酸によるスルホン化などの置換反応を起こします（光による Cl<sub>2</sub> 付加や Ni 触媒での H<sub>2</sub> 付加も条件によっては起こります）。"
+        },
+        {
+          "question": "トルエンやエチルベンゼンのようにベンゼン環に結合した炭化水素基（側鎖）を過マンガン酸カリウム等で酸化すると、側鎖の炭素数に関わらずカルボキシ基（−COOH）に変化して安息香酸を生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。同様に o-キシレンを酸化するとフタル酸、p-キシレンを酸化するとテレフタル酸が得られます。"
+        },
+        {
+          "question": "ベンゼン環に2個のメチル基が結合したキシレンには、位置異性体が2種類（オルト・パラ）のみ存在する。",
+          "answer": false,
+          "explanation": "×（誤り）です。ベンゼン環の2置換体には「o-（オルト）・m-（メタ）・p-（パラ）」の「3種類」の位置異性体が存在します（クレゾールも同様）。"
+        },
+        {
+          "question": "ベンゼン環は二重結合と単結合が交互に並んだ不飽和構造であるため、アルケンと同様に常温で臭素水と速やかに付加反応を起こして脱色する。",
+          "answer": false,
+          "explanation": "×（誤り）です。ベンゼン環の炭素間結合はすべて等価な共鳴構造で極めて安定なため、アルケンのような付加反応は起こりにくく、臭素水を脱色しません。"
+        }
+      ]
+    },
+    {
+      "id": "o20_2",
+      "subTag": "まとめ20｜フェノール類の性質・酸の強さ・クメン法",
+      "variants": [
+        {
+          "question": "酸性の強さは「スルホン酸 ＞ カルボン酸 ＞ 炭酸 ＞ フェノール類」の順であるため、ナトリウムフェノキシド水溶液に CO<sub>2</sub> を吹き込むとフェノールが遊離する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。フェノール類は炭酸より弱い酸なので、炭酸水素ナトリウム NaHCO<sub>3</sub> 水溶液とは反応しませんが、強塩基 NaOH 水溶液には塩をつくって溶けます。"
+        },
+        {
+          "question": "フェノール類の水溶液に塩化鉄(III) FeCl<sub>3</sub> 水溶液を加えると、青紫〜赤紫色の呈色反応を示す（フェノール類の検出）。",
+          "answer": true,
+          "explanation": "〇（正しい）です。またフェノール類はアルコールと同様に単体の Na と反応して H<sub>2</sub> を発生し、無水酢酸と反応してエステルを生成します。"
+        },
+        {
+          "question": "フェノールの工業的製法であるクメン法では、ベンゼンとプロペンからクメンを経て、フェノールと同時にエタノールが生成する。",
+          "answer": false,
+          "explanation": "×（誤り）です。クメン法（クメンを空気酸化してクメンヒドロペルオキシドとし、希硫酸で分解）でフェノールと同時に生成するのは「アセトン」です。"
+        },
+        {
+          "question": "フェノールは炭酸よりも強い酸であるため、炭酸水素ナトリウム NaHCO<sub>3</sub> 水溶液に加えると二酸化炭素を発生して溶ける。",
+          "answer": false,
+          "explanation": "×（誤り）です。フェノール類は「炭酸よりも弱い酸」であるため、NaHCO<sub>3</sub> 水溶液とは反応しません（強塩基である NaOH 水溶液には塩をつくって溶けます）。"
+        }
+      ]
+    },
+    {
+      "id": "o20_3",
+      "subTag": "まとめ20｜芳香族カルボン酸とサリチル酸",
+      "variants": [
+        {
+          "question": "サリチル酸はベンゼン環に −OH と −COOH が隣り合って（オルト位に）結合したヒドロキシ酸であり、フェノールとカルボン酸の両方の性質をもつ。",
+          "answer": true,
+          "explanation": "〇（正しい）です。フェノール性ヒドロキシ基をもつため FeCl<sub>3</sub> 水溶液で赤紫色を呈し、−COOH ももつため NaHCO<sub>3</sub> 水溶液と反応して CO<sub>2</sub> を発生します。"
+        },
+        {
+          "question": "サリチル酸にメタノールを反応させると消炎作用のある「サリチル酸メチル」が生じ、無水酢酸を反応させると解熱鎮痛作用のある「アセチルサリチル酸（アスピリン）」が生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。サリチル酸メチルは −OH が残るため FeCl<sub>3</sub> で呈色しますが、アセチルサリチル酸は −OH がエステル化されているため FeCl<sub>3</sub> で呈色しません。"
+        },
+        {
+          "question": "フタル酸（o-ベンゼンジカルボン酸）とテレフタル酸（p-ベンゼンジカルボン酸）のうち、加熱脱水して容易に酸無水物（無水フタル酸）をつくるのはテレフタル酸である。",
+          "answer": false,
+          "explanation": "×（誤り）です。2つの −COOH 基が隣り合っている「フタル酸」が加熱により分子内脱水して無水フタル酸になります。テレフタル酸はポリエチレンテレフタラート（PET）の原料になります。"
+        },
+        {
+          "question": "サリチル酸に無水酢酸を反応させて得られるアセチルサリチル酸（アスピリン）は、フェノール性ヒドロキシ基が残っているため塩化鉄(III)水溶液で赤紫色を呈する。",
+          "answer": false,
+          "explanation": "×（誤り）です。アセチルサリチル酸は −OH 基がアセチル化（エステル化）されて失われているため、「FeCl<sub>3</sub> 水溶液で呈色しません」（呈色するのはサリチル酸やサリチル酸メチルです）。"
+        }
+      ]
+    },
+    {
+      "id": "o20_4",
+      "subTag": "まとめ20｜芳香族ニトロ化合物とアニリン",
+      "variants": [
+        {
+          "question": "ニトロベンゼンをスズ（または鉄）と塩酸で還元するとまずアニリン塩酸塩が生成するため、水酸化ナトリウム水溶液を加えて弱塩基のアニリンを遊離させる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。アニリンは無色・特有臭・水に難溶の液体で、アミノ基 −NH<sub>2</sub> により弱塩基性を示し、塩酸などの酸には塩をつくって溶けます。"
+        },
+        {
+          "question": "アニリンは空気中で酸化されやすく褐色になり、さらし粉水溶液を加えると赤紫色を呈し、硫酸酸性の K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> 水溶液では黒色物質（アニリンブラック）になる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。またアニリン塩酸塩に低温で亜硝酸ナトリウム NaNO<sub>2</sub> を反応させると塩化ベンゼンジアゾニウムができ、ナトリウムフェノキシドとカップリングしてアゾ化合物（染料）を生じます。"
+        },
+        {
+          "question": "2,4,6-トリニトロフェノール（ピクリン酸）はニトロ基の電子吸引性により極めて強い塩基性を示す。",
+          "answer": false,
+          "explanation": "×（誤り）です。ピクリン酸は3個のニトロ基の影響でヒドロキシ基の H<sup>+</sup> が極めて電離しやすくなり、フェノール類でありながら「強い酸性」を示します（名称に「酸」と付きます）。"
+        },
+        {
+          "question": "アニリンはベンゼン環にアミノ基 −NH<sub>2</sub> が結合した強い塩基性物質であり、水によく溶けて赤色リトマス紙を青変させる。",
+          "answer": false,
+          "explanation": "×（誤り）です。アニリンはベンゼン環の影響でアンモニアよりもさらに「弱い塩基性（弱塩基）」であり、水に溶けにくくリトマス紙をほとんど変色させません。"
+        }
+      ]
+    },
+    {
+      "id": "o20_5",
+      "subTag": "まとめ20｜芳香族有機化合物の系統分離",
+      "variants": [
+        {
+          "question": "複数の芳香族化合物を溶かしたエーテル溶液に「希塩酸」を加えて振り混ぜると、塩基性化合物であるアニリンなどのアミンだけが塩をつくって水層へ移動する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。その後、水層に NaOH 水溶液を加えるとアニリンが遊離して分離できます。"
+        },
+        {
+          "question": "カルボン酸（安息香酸）とフェノールが混ざったエーテル溶液に「炭酸水素ナトリウム NaHCO<sub>3</sub> 水溶液」を加えると、カルボン酸だけが CO<sub>2</sub> を発生して水層へ溶け出し、フェノールはエーテル層に残る。",
+          "answer": true,
+          "explanation": "〇（正しい）です。酸性の強さ（カルボン酸 > 炭酸 > フェノール）の差を利用することで、カルボン酸とフェノールをきれいに分離できます。"
+        },
+        {
+          "question": "安息香酸・フェノール・ニトロベンゼンの混合エーテル溶液に「水酸化ナトリウム NaOH 水溶液」を最初に加えると、安息香酸だけが水層に移り、フェノールはエーテル層に残る。",
+          "answer": false,
+          "explanation": "×（誤り）です。NaOH は強塩基なので、カルボン酸（安息香酸）だけでなく「フェノールも一緒に」塩をつくって水層に移ります（エーテル層に残るのは中性のニトロベンゼンだけ）。"
+        },
+        {
+          "question": "安息香酸・フェノール・アニリン・ニトロベンゼンが溶けたエーテル溶液に、最初に炭酸水素ナトリウム NaHCO<sub>3</sub> 水溶液を加えると、アニリンだけが水層に移動する。",
+          "answer": false,
+          "explanation": "×（誤り）です。弱塩基性の NaHCO<sub>3</sub> 水溶液と反応して水層に移るのは、炭酸より強い酸である「安息香酸（カルボン酸）」です。アニリンを水層に移すには「希塩酸」を加えます。"
+        }
+      ]
+    },
+    {
+      "id": "o20_6",
+      "subTag": "まとめ20｜染料と医薬品",
+      "variants": [
+        {
+          "question": "病気の症状を緩和する医薬品を「対症療法薬」（アスピリン、サリチル酸メチル、アセトアミノフェンなど）、病気の原因を取り除く医薬品を「原因療法薬」（サルファ剤、抗生物質など）という。",
+          "answer": true,
+          "explanation": "〇（正しい）です。なお、アミド系の解熱薬ではアセトアニリドは副作用が大きく、副作用が小さい「アセトアミノフェン」が広く用いられています。"
+        },
+        {
+          "question": "微生物によって生産され他の微生物の発育・代謝を阻害する物質を「抗生物質」（ペニシリン・ストレプトマイシン等）というが、多用すると抵抗力をもつ「耐性菌」が現れることがある。",
+          "answer": true,
+          "explanation": "〇（正しい）です。またサルファ剤はスルファニルアミドを基本構造とする化学療法薬で、抗菌作用をもちます。"
+        },
+        {
+          "question": "インジゴ・アリザリン・モーブ・アゾ染料はいずれも動植物から採取される「天然染料」である。",
+          "answer": false,
+          "explanation": "×（誤り）です。インジゴ（藍）・アリザリン（赤）・モーブ（紫）・アゾ染料はいずれも「合成染料」です。天然染料の例はアイ・アカネ・クチナシ・コチニール・貝紫などです。"
+        },
+        {
+          "question": "アスピリンやアセトアミノフェンなどの解熱鎮痛薬は、病原菌を直接死滅させて病気の根本原因を取り除く「原因療法薬」に分類される。",
+          "answer": false,
+          "explanation": "×（誤り）です。発熱や痛みなどの症状を和らげる薬は「対症療法薬」です。病原菌に作用するサルファ剤や抗生物質が「原因療法薬」に分類されます。"
+        }
+      ]
+    }
+  ],
+  "polymer": [
+    {
+      "id": "p21_1",
+      "subTag": "まとめ21｜単糖類（グルコース・フルクトース・ガラクトース）",
+      "variants": [
+        {
+          "question": "グルコース、フルクトース、ガラクトースはいずれも分子式 C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> の単糖類であり、すべて還元性を示す（フェーリング液還元・銀鏡反応が陽性）。",
+          "answer": true,
+          "explanation": "〇（正しい）です。グルコースは水溶液中で環状構造（α形・β形）と鎖状構造の平衡になり、鎖状構造が −CHO をもつため還元性を示します。フルクトースも鎖状構造が −CO−CH<sub>2</sub>OH をもつため還元性を示します。"
+        },
+        {
+          "question": "同一の炭素原子にヒドロキシ基 −OH とエーテル結合 −O− が結合した構造を「ヘミアセタール構造」といい、これをもつ糖は水溶液中で一部が鎖状構造となって還元性を示す。",
+          "answer": true,
+          "explanation": "〇（正しい）です。ヘミアセタール構造の有無が、単糖類や二糖類が還元性を示すかどうかを見分ける決定的なカギになります。"
+        },
+        {
+          "question": "グルコースのアルコール発酵（C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> → 2C<sub>2</sub>H<sub>5</sub>OH + 2CO<sub>2</sub>）は、酵母などに含まれる酵素「マルターゼ」のはたらきによるものである。",
+          "answer": false,
+          "explanation": "×（誤り）です。アルコール発酵に関わる酵母の酵素混合物は「チマーゼ」です。マルターゼはマルトース（麦芽糖）をグルコース2分子に加水分解する酵素です。"
+        },
+        {
+          "question": "フルクトース（果糖）は分子内にアルデヒド基をもたないケトースであるため、フェーリング液を還元せず銀鏡反応も示さない。",
+          "answer": false,
+          "explanation": "×（誤り）です。フルクトースは水溶液中で一部が鎖状構造（−CO−CH<sub>2</sub>OH 基）となり還元性を示すため、フェーリング液還元も銀鏡反応も陽性です。"
+        }
+      ]
+    },
+    {
+      "id": "p21_2",
+      "subTag": "まとめ21｜二糖類の種類・還元性・加水分解酵素",
+      "variants": [
+        {
+          "question": "主な二糖類（C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>）のうち、マルトース・ラクトース・セロビオースは還元性を示すが、スクロース（ショ糖）は還元性を示さない。",
+          "answer": true,
+          "explanation": "〇（正しい）です。スクロースはグルコースとフルクトースの互いのヘミアセタール構造どうしが脱水縮合して失われているため、還元性を示しません。"
+        },
+        {
+          "question": "スクロースをインベルターゼ（スクラーゼ）または希硫酸で加水分解すると、グルコースとフルクトースの等量混合物（転化糖）が生じ、還元性を示すようになる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。他の二糖類の加水分解生成物は、マルトース（マルターゼ）とセロビオース（セロビアーゼ）が「グルコース＋グルコース」、ラクトース（ラクターゼ）が「グルコース＋ガラクトース」です。"
+        },
+        {
+          "question": "ラクトース（乳糖）をラクターゼで加水分解すると、2分子のフルクトースが生成する。",
+          "answer": false,
+          "explanation": "×（誤り）です。ラクトース（乳糖）を加水分解すると「グルコース ＋ ガラクトース」が1分子ずつ生成します。"
+        },
+        {
+          "question": "二糖類のうち、マルトース（麦芽糖）は還元性を示さないが、スクロース（ショ糖）はヘミアセタール構造をもつため強い還元性を示す。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆です。マルトース・ラクトース・セロビオースはヘミアセタール構造を残しているため還元性を示し、スクロースは還元性を示しません。"
+        }
+      ]
+    },
+    {
+      "id": "p21_3",
+      "subTag": "まとめ21｜多糖類（デンプン・グリコーゲン・セルロース）",
+      "variants": [
+        {
+          "question": "デンプンは α-グルコースが縮合重合した多糖類で、直鎖状（1,4結合のみ）のアミロースはヨウ素デンプン反応で「濃青色」、枝分かれ構造（1,4結合と1,6結合）のアミロペクチンは「赤紫色」を示す。",
+          "answer": true,
+          "explanation": "〇（正しい）です。らせん構造のすき間にヨウ素分子が入り込むことで呈色します。デンプン・グリコーゲン・セルロースはいずれも還元性は示しません。"
+        },
+        {
+          "question": "グリコーゲンは動物デンプンと呼ばれ肝臓などに貯蔵される α-グルコースの重合体であり、アミロペクチンよりさらに枝分かれが多くヨウ素デンプン反応では「褐色（赤褐色）」を示す。",
+          "answer": true,
+          "explanation": "〇（正しい）です。分子量はデンプンより小さく、枝分かれが多い構造をもっています。"
+        },
+        {
+          "question": "植物の細胞壁の主成分であるセルロースは、α-グルコースが直鎖状に結合した高分子であり、ヨウ素デンプン反応で濃青色を呈する。",
+          "answer": false,
+          "explanation": "×（誤り）です。セルロースは「β-グルコース」が直鎖状に結合した多糖類で、らせん構造をつくらないため「ヨウ素デンプン反応を示しません」。レーヨンやニトロセルロースの原料になります。"
+        },
+        {
+          "question": "アミロースは枝分かれの多い立体構造をとるためヨウ素デンプン反応で赤紫色を呈し、アミロペクチンは枝分かれのない直鎖状構造のため濃青色を呈する。",
+          "answer": false,
+          "explanation": "×（誤り）です。記述が逆です。直鎖状（1,4結合のみ）で「濃青色」を示すのが「アミロース」、枝分かれ構造（1,4結合と1,6結合）で「赤紫色」を示すのが「アミロペクチン」です。"
+        }
+      ]
+    },
+    {
+      "id": "p21_4",
+      "subTag": "まとめ21｜アミノ酸の構造・両性電解質・等電点",
+      "variants": [
+        {
+          "question": "タンパク質を構成する約20種類の α-アミノ酸のうち、側鎖 R が H− である最も簡単な「グリシン」だけは不斉炭素原子をもたず、鏡像異性体が存在しない。",
+          "answer": true,
+          "explanation": "〇（正しい）です。アラニン（CH<sub>3</sub>−）、フェニルアラニン、リシン（塩基性）、グルタミン酸（酸性）など、グリシン以外の α-アミノ酸はすべて不斉炭素原子をもちます。"
+        },
+        {
+          "question": "アミノ酸は分子内に塩基性の −NH<sub>2</sub> と酸性の −COOH をもつ両性電解質であり、溶液全体としてアミノ酸イオンの電荷が 0 になって電圧をかけても移動しない pH を「等電点」という。",
+          "answer": true,
+          "explanation": "〇（正しい）です。アミノ酸は双性イオンをつくるため融点が高く常温で結晶であり、水に溶けやすくエーテルに溶けにくい特徴があります。"
+        },
+        {
+          "question": "アミノ酸の水溶液にニンヒドリン水溶液を加えて温めると、ベンゼン環がニトロ化されて黄色に呈色する。",
+          "answer": false,
+          "explanation": "×（誤り）です。ニンヒドリン反応は「アミノ基」による反応で、「赤紫〜青紫色」に呈色します。ベンゼン環のニトロ化で黄色になるのはキサントプロテイン反応です。"
+        },
+        {
+          "question": "タンパク質を構成する20種類の α-アミノ酸は、グリシンを含めてすべて不斉炭素原子をもち、鏡像異性体が存在する。",
+          "answer": false,
+          "explanation": "×（誤り）です。側鎖 R が水素原子 H− である「グリシン」だけは、α炭素に同じ H 原子が2個結合しているため不斉炭素原子をもちません。"
+        }
+      ]
+    },
+    {
+      "id": "p21_5",
+      "subTag": "まとめ21｜タンパク質の構造・変性・検出反応・酵素",
+      "variants": [
+        {
+          "question": "タンパク質の二次構造（α-ヘリックスや β-シート）はペプチド結合間の水素結合によって保たれており、加熱・酸・塩基・重金属イオンなどによって立体構造が変化して凝固する現象を「変性」という。",
+          "answer": true,
+          "explanation": "〇（正しい）です。一次構造（アミノ酸配列順序）→ 二次構造（水素結合）→ 三次構造（立体折りたたみ）→ 四次構造（ポリペプチド鎖の集合）の4段階を整理しましょう。"
+        },
+        {
+          "question": "タンパク質の検出反応では、ビウレット反応（NaOH＋希CuSO<sub>4</sub>）で赤紫色、キサントプロテイン反応（濃HNO<sub>3</sub>加熱）で黄色（冷却後NH<sub>3</sub>水で橙黄色）、硫黄反応で PbS の黒色沈殿が生じる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。ビウレット反応はペプチド結合（2個以上）、キサントプロテイン反応はベンゼン環、硫黄反応は S 原子を含むアミノ酸（システイン等）に起因します。"
+        },
+        {
+          "question": "酵素は主成分がタンパク質であるため、温度が高いほど反応速度は限りなく大きくなり、すべての酵素の最適 pH は必ず pH 7（中性）付近である。",
+          "answer": false,
+          "explanation": "×（誤り）です。高温になるとタンパク質が熱変性して酵素活性が急激に低下（失活）します。また多くの酵素は pH 7 付近が最適ですが、胃液の「ペプシン」は pH 2（強酸性）付近が最適です。"
+        },
+        {
+          "question": "タンパク質の検出反応のうち、ビウレット反応はベンゼン環をもつアミノ酸がニトロ化されて黄色に呈色する反応である。",
+          "answer": false,
+          "explanation": "×（誤り）です。ベンゼン環のニトロ化で黄色になるのは「キサントプロテイン反応」です。ビウレット反応は2個以上のペプチド結合（トリペプチド以上）に NaOH と希 CuSO<sub>4</sub> を加えて赤紫色になる反応です。"
+        }
+      ]
+    },
+    {
+      "id": "p21_6",
+      "subTag": "まとめ21｜核酸（DNAとRNAの構造）",
+      "variants": [
+        {
+          "question": "DNA（デオキシリボ核酸）はリン酸・デオキシリボース・4種の塩基（A, T, G, C）からなるヌクレオチドが連なった2本鎖の二重らせん構造をもち、A−T と G−C が水素結合で対をつくる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。この塩基の相補性（AとT、GとCの結合）により、遺伝情報の正確な複製が可能になります。"
+        },
+        {
+          "question": "RNA（リボ核酸）を構成する糖は「リボース」であり、塩基にはチミン（T）のかわりにウラシル（U）が含まれる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。DNA は遺伝子の本体、RNA は DNA の情報をもとにタンパク質合成に関与します。"
+        },
+        {
+          "question": "DNA を構成する糖は「リボース」であり、塩基対はアデニン（A）とグアニン（G）、シトシン（C）とチミン（T）が結合している。",
+          "answer": false,
+          "explanation": "×（誤り）です。DNA の糖は「デオキシリボース」で、塩基対の組み合わせは「A−T」と「G−C」です。"
+        },
+        {
+          "question": "RNA（リボ核酸）を構成する塩基には、アデニン（A）・グアニン（G）・シトシン（C）のほかに、DNA と共通してチミン（T）が含まれる。",
+          "answer": false,
+          "explanation": "×（誤り）です。RNA にはチミン（T）は含まれず、かわりに「ウラシル（U）」が含まれます。"
+        }
+      ]
+    },
+    {
+      "id": "p22_1",
+      "subTag": "まとめ22｜付加重合と代表的な熱可塑性樹脂",
+      "variants": [
+        {
+          "question": "ポリエチレン（PE）、ポリプロピレン（PP）、ポリ塩化ビニル（PVC）、ポリスチレン（PS）はいずれも二重結合をもつ単量体の「付加重合」でつくられる熱可塑性樹脂である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。鎖状高分子からなる熱可塑性樹脂は、加熱すると軟化して成形でき、冷却すると再び硬化します。"
+        },
+        {
+          "question": "ポリメタクリル酸メチル（PMMA・アクリル樹脂）は透明性が極めて高く水族館の水槽などに利用され、ポリテトラフルオロエチレン（PTFE・テフロン）は耐熱性・耐薬品性に優れフライパンの被覆などに利用される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。どちらも付加重合で得られる代表的な熱可塑性樹脂です。"
+        },
+        {
+          "question": "ポリエチレンやポリ塩化ビニルなどの熱可塑性樹脂は、分子鎖どうしが三次元網目状に強く架橋しているため、一度固まると加熱しても二度と軟化しない。",
+          "answer": false,
+          "explanation": "×（誤り）です。三次元網目構造をとり一度硬化すると加熱しても軟化しないのは「熱硬化性樹脂」（フェノール樹脂・尿素樹脂・メラミン樹脂など）です。"
+        },
+        {
+          "question": "ポリエチレン（PE）やポリスチレン（PS）は、単量体どうしが水分子を放出しながら結合する「縮合重合」によって合成される。",
+          "answer": false,
+          "explanation": "×（誤り）です。PE, PP, PVC, PS, PMMA, PTFE など二重結合をもつビニル系単量体から得られる樹脂は、いずれも小分子を脱離しない「付加重合」でつくられます。"
+        }
+      ]
+    },
+    {
+      "id": "p22_2",
+      "subTag": "まとめ22｜縮合重合と熱硬化性樹脂",
+      "variants": [
+        {
+          "question": "フェノール樹脂（ベークライト）はフェノールとホルムアルデヒドの縮合重合によってつくられる熱硬化性樹脂であり、電気絶縁性や耐熱性に優れる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。世界初の完全人工合成プラスチックであり、プリント配線基板や電気器具の絶縁部品などに利用されます。"
+        },
+        {
+          "question": "尿素（ユリア）とホルムアルデヒドの縮合重合で得られる「尿素樹脂」や、メラミンとホルムアルデヒドの縮合重合で得られる「メラミン樹脂」はいずれも熱硬化性樹脂である。",
+          "answer": true,
+          "explanation": "〇（正しい）です。フェノール樹脂・尿素樹脂・メラミン樹脂はいずれもホルムアルデヒドとの縮合重合で三次元網目構造をつくる代表的な熱硬化性樹脂です。"
+        },
+        {
+          "question": "フェノール樹脂は、エチレンとホルムアルデヒドを付加重合させてつくられる軟らかな熱可塑性樹脂である。",
+          "answer": false,
+          "explanation": "×（誤り）です。フェノール樹脂は「フェノールとホルムアルデヒドの縮合重合」で得られる硬い「熱硬化性樹脂」です。"
+        },
+        {
+          "question": "尿素樹脂やメラミン樹脂は代表的な熱可塑性樹脂であり、加熱すると何度でもやわらかくなって再成形することができる。",
+          "answer": false,
+          "explanation": "×（誤り）です。フェノール樹脂・尿素樹脂・メラミン樹脂はいずれも三次元網目構造をもつ「熱硬化性樹脂」であり、一度硬化すると加熱しても軟化しません。"
+        }
+      ]
+    },
+    {
+      "id": "p22_3",
+      "subTag": "まとめ22｜合成繊維（ナイロン・PET・ビニロン）",
+      "variants": [
+        {
+          "question": "ナイロン66はヘキサメチレンジアミン（C数6）とアジピン酸（C数6）がアミド結合で縮合重合したポリアミド系合成繊維であり、ナイロン6は ε-カプロラクタムの開環重合で得られる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。ナイロン66の「66」は2種類の単量体の炭素数がともに6であることに由来します。"
+        },
+        {
+          "question": "ポリエチレンテレフタラート（PET）はテレフタル酸とエチレングリコールがエステル結合で縮合重合したポリエステル系高分子であり、合成繊維やペットボトルに利用される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。しわになりにくく強度が高いため、衣料用繊維（ポリエステル）や飲料容器として広く使われます。"
+        },
+        {
+          "question": "日本初の合成繊維であるビニロンは、酢酸ビニルを重合したポリ酢酸ビニルをそのまま紡糸したものであり、ホルムアルデヒドによる処理は行わない。",
+          "answer": false,
+          "explanation": "×（誤り）です。ビニロンは、ポリ酢酸ビニルをけん化してポリビニルアルコール（PVA・水溶性）とし、その −OH 基の一部をホルムアルデヒドで「アセタール化」して水に不溶にすることでつくられます。"
+        },
+        {
+          "question": "ポリエチレンテレフタラート（PET）はアミド結合を多数もつポリアミド系高分子であり、ナイロン66はエステル結合をもつポリエステル系高分子である。",
+          "answer": false,
+          "explanation": "×（誤り）です。結合の種類が逆です。ナイロン66は「アミド結合（ポリアミド系）」、PET は「エステル結合（ポリエステル系）」でつながっています。"
+        }
+      ]
+    },
+    {
+      "id": "p22_4",
+      "subTag": "まとめ22｜再生繊維・半合成繊維・合成繊維の分類",
+      "variants": [
+        {
+          "question": "セルロースを一度薬品に溶かしてから再び繊維状に再生したビスコースレーヨンや銅アンモニアレーヨン（キュプラ）は「再生繊維」に分類される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。再生繊維は原料も製品も化学構造はセルロースそのものです。なおビスコースを膜状に再生するとセロハンになります。"
+        },
+        {
+          "question": "セルロースのヒドロキシ基を無水酢酸などでアセチル化してつくられるアセテート（トリアセチルセルロース／ジアセチルセルロース）は「半合成繊維」に分類される。",
+          "answer": true,
+          "explanation": "〇（正しい）です。天然高分子（セルロース）に化学反応で別の官能基（アセチル基）を導入して性質を変えた繊維が半合成繊維です。"
+        },
+        {
+          "question": "羊毛や絹はセルロースを主成分とする天然繊維であり、綿や麻はタンパク質を主成分とする天然繊維である。",
+          "answer": false,
+          "explanation": "×（誤り）です。逆になります。植物性繊維の「綿・麻」はセルロース（多糖類）、動物性繊維の「羊毛・絹」はタンパク質（ケラチン・フィブロイン）が主成分です。"
+        },
+        {
+          "question": "セルロースを無水酢酸でアセチル化して得られるアセテートは「再生繊維」に分類され、ビスコースレーヨンは「半合成繊維」に分類される。",
+          "answer": false,
+          "explanation": "×（誤り）です。分類が逆です。化学構造を変えずに繊維状に再生したビスコースレーヨン・キュプラが「再生繊維」、アセチル基を導入したアセテートが「半合成繊維」です。"
+        }
+      ]
+    },
+    {
+      "id": "p22_5",
+      "subTag": "まとめ22｜天然ゴムと合成ゴム・加硫",
+      "variants": [
+        {
+          "question": "天然ゴムの主成分はイソプレンが付加重合したシス-1,4-ポリイソプレンであり、分子内に二重結合をもつためオゾンや紫外線による劣化を起こしやすい。",
+          "answer": true,
+          "explanation": "〇（正しい）です。生ゴムはそのままでは弾性が弱くべたつきますが、数%の硫黄を加えて加熱する「加硫」を行うと、二重結合部分が硫黄で架橋され弾性・強度が大きく向上します。"
+        },
+        {
+          "question": "スチレンとブタジエンを共重合させたスチレン-ブタジエンゴム（SBR）は耐摩耗性に優れ自動車のタイヤに利用され、クロロプレンゴム（CR）やアクリロニトリル-ブタジエンゴム（NBR）は耐油性に優れる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。用途に応じた代表的な合成ゴム（SBR・CR・NBR・ブタジエンゴム）の単量体と特徴をセットで覚えましょう。"
+        },
+        {
+          "question": "生ゴムに硫黄を加えて加熱する操作を「けん化」といい、硫黄を多量（30〜40%）に加えて加硫すると極めて軟らかい弾性体になる。",
+          "answer": false,
+          "explanation": "×（誤り）です。硫黄を加えて架橋する操作は「加硫」といいます。また多量の硫黄を加えて加硫すると、弾性を失った硬い樹脂「エボナイト」になります。"
+        },
+        {
+          "question": "天然ゴムは分子内に二重結合をもたない飽和炭化水素の高分子であるため、オゾンや紫外線に対して極めて安定で劣化しない。",
+          "answer": false,
+          "explanation": "×（誤り）です。天然ゴム（シス-1,4-ポリイソプレン）は繰り返し単位ごとに二重結合（C=C）をもつため、オゾンや紫外線により酸化・切断されて劣化しやすい性質があります。"
+        }
+      ]
+    },
+    {
+      "id": "p22_6",
+      "subTag": "まとめ22｜機能性高分子とイオン交換樹脂",
+      "variants": [
+        {
+          "question": "スルホ基（−SO<sub>3</sub>H）をもつ陽イオン交換樹脂と、第四級アンモニウム塩基（−N<sup>+</sup>(CH<sub>3</sub>)<sub>3</sub>OH<sup>-</sup>）をもつ陰イオン交換樹脂の両方に塩を含む水を通すと、脱塩された「純水」が得られる。",
+          "answer": true,
+          "explanation": "〇（正しい）です。陽イオン交換樹脂で Na<sup>+</sup> などが H<sup>+</sup> に、陰イオン交換樹脂で Cl<sup>-</sup> などが OH<sup>-</sup> に交換され、H<sup>+</sup> + OH<sup>-</sup> → H<sub>2</sub>O となってイオンが除去されます。"
+        },
+        {
+          "question": "紙おむつなどに使われる「高吸水性高分子」の代表例はポリアクリル酸ナトリウムの架橋体であり、自重の数百倍もの純水を吸収できるが、食塩水に対しては浸透圧差が小さくなり吸水力が低下する。",
+          "answer": true,
+          "explanation": "〇（正しい）です。高分子網目内の Na<sup>+</sup> 濃度と外部の純水との浸透圧差によって多量の水を内部に取り込みます。"
+        },
+        {
+          "question": "ポリ乳酸などの「生分解性プラスチック」は、自然界の微生物によって決して分解されず半永久的に残る性質をもつ高分子材料である。",
+          "answer": false,
+          "explanation": "×（誤り）です。生分解性プラスチックは、使用後に土中などの微生物のはたらきによって「最終的に水と二酸化炭素などに分解される」環境に優しい高分子材料です。"
+        },
+        {
+          "question": "高吸水性高分子（ポリアクリル酸ナトリウム架橋体）は、純水よりも食塩水に対してより多くの水分を吸収する性質がある。",
+          "answer": false,
+          "explanation": "×（誤り）です。高吸水性高分子は網目内部と外部のイオン濃度差による「浸透圧」で水を吸い込むため、外部が食塩水だと濃度差が小さくなり吸水量は大きく減少します。"
+        }
+      ]
+    }
+  ]
+};
+
+    const CATEGORY_META = {
+      inorganic: {
+        name: '無機分野',
+        range: 'まとめ 12〜16',
+        barColor: 'bg-teal-500',
+        badgeClass: 'bg-teal-100 text-teal-700'
+      },
+      organic: {
+        name: '有機化合物',
+        range: 'まとめ 17〜20',
+        barColor: 'bg-orange-500',
+        badgeClass: 'bg-orange-100 text-orange-700'
+      },
+      polymer: {
+        name: '高分子化合物',
+        range: 'まとめ 21〜22',
+        barColor: 'bg-violet-500',
+        badgeClass: 'bg-violet-100 text-violet-700'
+      }
+    };
+
+    const UNIT_TITLES = {
+      12: '周期表と元素の性質',
+      13: '非金属元素の性質(1)（H・貴ガス・ハロゲン・O・S）',
+      14: '非金属元素の性質(2)（N・P・C・Si・セラミックス）',
+      15: '典型金属元素の性質（1族・2族・Al・Sn・Pb）',
+      16: '遷移元素の性質・沈殿反応・錯イオン',
+      17: '有機化合物の特徴と元素分析',
+      18: '炭化水素と異性体（構造・幾何・鏡像）',
+      19: '酸素を含む脂肪族化合物・油脂・セッケン',
+      20: '芳香族化合物・有機分離・染料・医薬品',
+      21: '天然高分子化合物（糖類・アミノ酸・タンパク質・核酸）',
+      22: '合成高分子化合物（樹脂・繊維・ゴム・機能性高分子）'
+    };
+
+    const STORAGE_KEY = 'chemquiz_inorg_org_poly_v2_6';
+    const LEGACY_STORAGE_KEY = 'chemquiz_inorg_org_poly_v1';
+    let progressData = {};
+    let questionLimit = 10;
+    let currentCategory = 'inorganic';
+    let currentTitle = '';
+    let sessionQuestions = [];
+    let currentIndex = 0;
+    let sessionResults = [];
+    let isAnimating = false;
+    let isFeedbackOpen = false;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        progressData = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        progressData = {};
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+      } catch (e) {}
+    }
+
+    function getAllThemes() {
+      const list = [];
+      Object.keys(QUESTION_BANK).forEach(cat => {
+        (QUESTION_BANK[cat] || []).forEach(theme => {
+          list.push({ ...theme, category: cat });
+        });
+      });
+      return list;
+    }
+
+    function getThemeStatus(id) {
+      const rec = progressData[id];
+      if (!rec || !rec.attempts) return 'unanswered';
+      return rec.lastCorrect ? 'mastered' : 'review';
+    }
+
+    function extractUnitNum(subTag) {
+      const m = subTag.match(/まとめ(\d+)/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showScreen(screenId) {
+      ['home-screen', 'quiz-screen', 'result-screen', 'analytics-screen'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    function setQuestionLimit(limit) {
+      questionLimit = limit;
+      document.querySelectorAll('#question-limit-selector .limit-btn').forEach(btn => {
+        const isActive = String(btn.dataset.limit) === String(limit);
+        btn.className = isActive
+          ? 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm'
+          : 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70';
+      });
+      const mixTitle = document.getElementById('mix-btn-title');
+      if (mixTitle) {
+        mixTitle.textContent = limit === 'all'
+          ? '全範囲 ランダムミックス（全問）'
+          : `全範囲 ランダムミックス（${limit}問）`;
+      }
+    }
+
+    function updateHomeSummary() {
+      const allThemes = getAllThemes();
+      const total = allThemes.length;
+      let mastered = 0;
+      let review = 0;
+      allThemes.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+      });
+
+      const rate = total ? Math.round((mastered / total) * 100) : 0;
+      const reviewPct = total ? Math.round((review / total) * 100) : 0;
+
+      document.getElementById('home-bar-mastered').style.width = `${rate}%`;
+      document.getElementById('home-bar-review').style.width = `${reviewPct}%`;
+      document.getElementById('home-mastered-count').textContent = mastered;
+      document.getElementById('home-total-count').textContent = total;
+      document.getElementById('home-mastered-rate').textContent = `${rate}%`;
+
+      const reviewBadge = document.getElementById('home-review-badge');
+      const reviewCount = document.getElementById('home-review-count');
+      if (review > 0) {
+        reviewBadge.classList.remove('hidden');
+        reviewCount.textContent = review;
+      } else {
+        reviewBadge.classList.add('hidden');
+      }
+
+      Object.keys(CATEGORY_META).forEach(cat => {
+        const el = document.getElementById(`home-cat-rate-${cat}`);
+        if (!el) return;
+        const themes = QUESTION_BANK[cat] || [];
+        const mCnt = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = themes.length ? Math.round((mCnt / themes.length) * 100) : 0;
+        el.textContent = `定着度 ${pct}%`;
+      });
+    }
+
+    /**
+     * 直近2回被り防止ロジック付き出題インスタンス生成（v2.6仕様）
+     * 各テーマ4バリエーション（〇2種・×2種）の中から、直近2回に出題されていないものを優先選択
+     */
+    function buildQuestionInstances(themes, limitCount) {
+      const reviewList = shuffle(themes.filter(t => getThemeStatus(t.id) === 'review'));
+      const unansweredList = shuffle(themes.filter(t => getThemeStatus(t.id) === 'unanswered'));
+      const masteredList = shuffle(themes.filter(t => getThemeStatus(t.id) === 'mastered'));
+      const orderedPool = shuffle([...reviewList, ...unansweredList, ...masteredList]);
+
+      const selected = limitCount === 'all' ? orderedPool : orderedPool.slice(0, limitCount);
+      return selected.map(t => {
+        const rec = progressData[t.id] || {};
+        const vCount = t.variants.length;
+        const recent = Array.isArray(rec.recentVariants)
+          ? rec.recentVariants
+          : (typeof rec.lastVariantIdx === 'number' ? [rec.lastVariantIdx] : []);
+
+        // 直近2回のインデックスを除外した候補リストを作成
+        let candidates = [];
+        for (let i = 0; i < vCount; i++) {
+          if (!recent.includes(i)) candidates.push(i);
+        }
+
+        // 候補が空になった場合のフォールバック（直近1回のみ除外）
+        if (candidates.length === 0 && recent.length > 0) {
+          const lastOne = recent[recent.length - 1];
+          for (let i = 0; i < vCount; i++) {
+            if (i !== lastOne) candidates.push(i);
+          }
+        }
+        if (candidates.length === 0) {
+          candidates = Array.from({ length: vCount }, (_, i) => i);
+        }
+
+        const vIdx = candidates[Math.floor(Math.random() * candidates.length)];
+        const v = t.variants[vIdx];
+        return {
+          id: t.id,
+          category: t.category,
+          subTag: t.subTag,
+          variantIdx: vIdx,
+          question: v.question,
+          answer: v.answer,
+          explanation: v.explanation
+        };
+      });
+    }
+
+    function startQuiz(catKey) {
+      currentCategory = catKey;
+      let pool = [];
+      if (catKey === 'mix') {
+        pool = getAllThemes();
+        currentTitle = '全範囲 ランダムミックス';
+      } else {
+        pool = (QUESTION_BANK[catKey] || []).map(t => ({ ...t, category: catKey }));
+        currentTitle = CATEGORY_META[catKey]?.name || catKey;
+      }
+      if (!pool.length) return;
+      launchSession(buildQuestionInstances(pool, questionLimit), currentTitle);
+    }
+
+    function startUnitQuiz(unitNum) {
+      const pool = getAllThemes().filter(t => extractUnitNum(t.subTag) === unitNum);
+      if (!pool.length) return;
+      currentCategory = `unit_${unitNum}`;
+      currentTitle = `まとめ ${unitNum} 集中演習`;
+      launchSession(buildQuestionInstances(pool, 'all'), currentTitle);
+    }
+
+    function startWeaknessDrill() {
+      const all = getAllThemes();
+      const reviewThemes = all.filter(t => getThemeStatus(t.id) === 'review');
+      const unansweredThemes = all.filter(t => getThemeStatus(t.id) === 'unanswered');
+      const combined = [...shuffle(reviewThemes), ...shuffle(unansweredThemes)].slice(0, 15);
+      if (!combined.length) return;
+      currentCategory = 'weakness';
+      currentTitle = '弱点・未学習 集中特訓';
+      launchSession(buildQuestionInstances(combined, combined.length), currentTitle);
+    }
+
+    function launchSession(questions, title) {
+      sessionQuestions = questions;
+      currentIndex = 0;
+      sessionResults = [];
+      isAnimating = false;
+      isFeedbackOpen = false;
+      document.getElementById('quiz-category-title').textContent = title;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      showScreen('quiz-screen');
+      renderCardStack();
+    }
+
+    function renderCardStack() {
+      const stack = document.getElementById('card-stack');
+      stack.innerHTML = '';
+
+      const total = sessionQuestions.length;
+      const num = Math.min(currentIndex + 1, total);
+      document.getElementById('quiz-progress-text').textContent = `${num} / ${total}問`;
+      document.getElementById('quiz-progress-bar').style.width = `${Math.round((num / total) * 100)}%`;
+
+      const remaining = sessionQuestions.slice(currentIndex, currentIndex + 2);
+      remaining.reverse().forEach((q, idxFromBack) => {
+        const isTop = idxFromBack === remaining.length - 1;
+        const card = createCardElement(q, isTop);
+        stack.appendChild(card);
+      });
+    }
+
+    function createCardElement(q, isTop) {
+      const card = document.createElement('div');
+      const meta = CATEGORY_META[q.category] || { name: '高校化学', badgeClass: 'bg-slate-100 text-slate-700' };
+      card.className = `swipe-card absolute inset-0 bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-6 flex flex-col justify-between overflow-hidden ${isTop ? 'z-10 cursor-grab active:cursor-grabbing' : 'z-0 scale-[0.95] translate-y-3 opacity-60 pointer-events-none'}`;
+
+      card.innerHTML = `
+        <div class="stamp stamp-true absolute top-4 left-4 sm:top-6 sm:left-5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl border-4 border-emerald-500 text-emerald-500 font-black text-lg sm:text-xl -rotate-12 bg-white/90 z-20">〇 TRUE</div>
+        <div class="stamp stamp-false absolute top-4 right-4 sm:top-6 sm:right-5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl border-4 border-rose-500 text-rose-500 font-black text-lg sm:text-xl rotate-12 bg-white/90 z-20">× FALSE</div>
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 ${meta.badgeClass}">${meta.name}</span>
+          <span class="text-[11px] font-bold text-slate-400 truncate">${q.subTag}</span>
+        </div>
+        <div class="flex-1 min-h-0 my-2 sm:my-3 overflow-y-auto flex items-center">
+          <p class="w-full text-[15px] sm:text-lg font-bold text-slate-800 leading-relaxed">${q.question}</p>
+        </div>
+        <div class="shrink-0 text-center text-[10px] sm:text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-100">
+          ← 左で「×（誤り）」 ／ 右で「〇（正しい）」 →
+        </div>
+      `;
+
+      if (isTop) attachDragHandlers(card);
+      return card;
+    }
+
+    function attachDragHandlers(card) {
+      let startX = 0, startY = 0, currentX = 0, dragging = false, swipeLocked = null;
+      const stampTrue = card.querySelector('.stamp-true');
+      const stampFalse = card.querySelector('.stamp-false');
+
+      card.addEventListener('pointerdown', e => {
+        if (isAnimating || isFeedbackOpen) return;
+        dragging = true;
+        swipeLocked = null;
+        startX = e.clientX;
+        startY = e.clientY;
+        currentX = 0;
+        card.classList.remove('animating');
+      });
+
+      card.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dyRaw = e.clientY - startY;
+
+        if (swipeLocked === null) {
+          if (Math.abs(dx) < 8 && Math.abs(dyRaw) < 8) return;
+          swipeLocked = Math.abs(dx) >= Math.abs(dyRaw) ? 'horizontal' : 'vertical';
+          if (swipeLocked === 'horizontal') {
+            try { card.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        }
+
+        if (swipeLocked !== 'horizontal') return;
+
+        currentX = dx;
+        const dy = dyRaw * 0.25;
+        const rot = currentX * 0.06;
+        card.style.transform = `translate(${currentX}px, ${dy}px) rotate(${rot}deg)`;
+        const ratio = Math.min(Math.abs(currentX) / 80, 1);
+        stampTrue.style.opacity = currentX > 0 ? ratio : 0;
+        stampFalse.style.opacity = currentX < 0 ? ratio : 0;
+      });
+
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (swipeLocked === 'horizontal' && Math.abs(currentX) > 75) {
+          commitAnswer(card, currentX > 0);
+        } else {
+          card.classList.add('animating');
+          card.style.transform = 'translate(0px, 0px) rotate(0deg)';
+          stampTrue.style.opacity = 0;
+          stampFalse.style.opacity = 0;
+        }
+        swipeLocked = null;
+      };
+
+      card.addEventListener('pointerup', endDrag);
+      card.addEventListener('pointercancel', endDrag);
+    }
+
+    function triggerAnswer(choice) {
+      if (isAnimating || isFeedbackOpen) return;
+      const cards = document.querySelectorAll('#card-stack .swipe-card');
+      const topCard = cards[cards.length - 1];
+      if (!topCard) return;
+      const stamp = topCard.querySelector(choice ? '.stamp-true' : '.stamp-false');
+      if (stamp) stamp.style.opacity = 1;
+      commitAnswer(topCard, choice);
+    }
+
+    function commitAnswer(card, userChoice) {
+      isAnimating = true;
+      const q = sessionQuestions[currentIndex];
+      const isCorrect = userChoice === q.answer;
+
+      // 進捗と直近2回のバリエーション履歴を保存（v2.6仕様）
+      const prev = progressData[q.id] || { attempts: 0, correct: 0 };
+      const prevRecent = Array.isArray(prev.recentVariants)
+        ? prev.recentVariants
+        : (typeof prev.lastVariantIdx === 'number' ? [prev.lastVariantIdx] : []);
+      const nextRecent = [...prevRecent, q.variantIdx].slice(-2);
+
+      progressData[q.id] = {
+        attempts: prev.attempts + 1,
+        correct: prev.correct + (isCorrect ? 1 : 0),
+        lastCorrect: isCorrect,
+        lastVariantIdx: q.variantIdx,
+        recentVariants: nextRecent
+      };
+      saveProgress();
+
+      sessionResults.push({ ...q, userChoice, isCorrect });
+
+      card.classList.add('animating');
+      const flyX = userChoice ? 420 : -420;
+      const rot = userChoice ? 22 : -22;
+      card.style.transform = `translate(${flyX}px, 30px) rotate(${rot}deg)`;
+      card.style.opacity = '0';
+
+      setTimeout(() => {
+        isAnimating = false;
+        showFeedback(q, isCorrect);
+      }, 240);
+    }
+
+    function showFeedback(q, isCorrect) {
+      isFeedbackOpen = true;
+      const badge = document.getElementById('feedback-badge');
+      if (isCorrect) {
+        badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-black bg-emerald-100 text-emerald-700';
+        badge.textContent = '✓ 正解！';
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-black bg-rose-100 text-rose-700';
+        badge.textContent = '✕ 不正解...';
+      }
+      document.getElementById('feedback-correct-answer').textContent = q.answer ? '正解：〇（正しい）' : '正解：×（誤り）';
+      document.getElementById('feedback-question').innerHTML = q.question;
+      document.getElementById('feedback-explanation').innerHTML = q.explanation;
+      document.getElementById('btn-next-text').textContent =
+        currentIndex + 1 >= sessionQuestions.length ? '結果を見る' : '次の問題へ';
+      document.getElementById('feedback-overlay').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (!isFeedbackOpen) return;
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      currentIndex++;
+      if (currentIndex >= sessionQuestions.length) {
+        renderResultScreen();
+      } else {
+        renderCardStack();
+      }
+    }
+
+    function renderResultScreen() {
+      const total = sessionResults.length;
+      const correct = sessionResults.filter(r => r.isCorrect).length;
+      const rate = total ? Math.round((correct / total) * 100) : 0;
+
+      document.getElementById('result-category-badge').textContent = currentTitle;
+      document.getElementById('result-score').textContent = correct;
+      document.getElementById('result-total').textContent = total;
+      document.getElementById('result-rate').textContent = `${rate}%`;
+      document.getElementById('result-message').textContent =
+        rate === 100 ? 'パーフェクト！表現が変わっても正確に見抜けています。' :
+        rate >= 80   ? '素晴らしい成績です！間違えた問題だけ復習しておきましょう。' :
+        rate >= 50   ? 'まずまずの理解度です。解説を読み直して別パターンにも挑戦しましょう。' :
+                       'ここからが伸びしろ！間違えた問題を反復して定着させましょう。';
+
+      // セッション内分野別内訳
+      const breakdownEl = document.getElementById('session-category-breakdown');
+      breakdownEl.innerHTML = '';
+      Object.keys(CATEGORY_META).forEach(cat => {
+        const items = sessionResults.filter(r => r.category === cat);
+        if (!items.length) return;
+        const ok = items.filter(r => r.isCorrect).length;
+        const pct = Math.round((ok / items.length) * 100);
+        const meta = CATEGORY_META[cat];
+        breakdownEl.innerHTML += `
+          <div>
+            <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
+              <span>${meta.name}（${meta.range}）</span>
+              <span>${ok} / ${items.length}問 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${meta.barColor} h-full rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      // 累計ミニ比較（3分野）
+      const miniEl = document.getElementById('result-cumulative-mini');
+      miniEl.innerHTML = '';
+      Object.keys(CATEGORY_META).forEach(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        if (!themes.length) return;
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = Math.round((m / themes.length) * 100);
+        miniEl.innerHTML += `
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <div class="text-[10px] font-bold text-slate-500 truncate">${CATEGORY_META[cat].name}</div>
+            <div class="text-sm font-black text-slate-800 mt-0.5">${pct}%</div>
+            <div class="text-[10px] font-bold text-slate-400">(${m}/${themes.length})</div>
+          </div>
+        `;
+      });
+
+      // 解答履歴リスト
+      const listEl = document.getElementById('result-list');
+      listEl.innerHTML = '';
+      sessionResults.forEach((r, idx) => {
+        const item = document.createElement('details');
+        item.className = 'bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-sm';
+        item.innerHTML = `
+          <summary class="cursor-pointer list-none flex items-start gap-2.5">
+            <span class="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-black ${r.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${r.isCorrect ? '〇' : '×'}
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[10px] font-bold text-slate-400 mb-0.5">Q${idx + 1}. ${r.subTag}</div>
+              <div class="text-xs font-bold text-slate-800 leading-relaxed">${r.question}</div>
+            </div>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-600 leading-relaxed">
+            <div class="font-bold text-teal-700 mb-1">正解：${r.answer ? '〇（正しい）' : '×（誤り）'} ／ あなたの解答：${r.userChoice ? '〇' : '×'}</div>
+            <p>${r.explanation}</p>
+          </div>
+        `;
+        listEl.appendChild(item);
+      });
+
+      const wrongs = sessionResults.filter(r => !r.isCorrect);
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (wrongs.length > 0) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('wrong-count').textContent = wrongs.length;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      showScreen('result-screen');
+    }
+
+    function retryWrongQuestions() {
+      const wrongs = sessionResults.filter(r => !r.isCorrect);
+      if (!wrongs.length) return;
+      launchSession(shuffle(wrongs), `${currentTitle}（復習）`);
+    }
+
+    function retrySameCategory() {
+      if (currentCategory.startsWith('unit_')) {
+        startUnitQuiz(parseInt(currentCategory.replace('unit_', ''), 10));
+      } else if (currentCategory === 'weakness') {
+        startWeaknessDrill();
+      } else {
+        startQuiz(currentCategory);
+      }
+    }
+
+    function openAnalytics() {
+      const all = getAllThemes();
+      const total = all.length;
+      let mastered = 0, review = 0, unanswered = 0;
+      all.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+        else unanswered++;
+      });
+
+      const mPct = total ? Math.round((mastered / total) * 100) : 0;
+      const rPct = total ? Math.round((review / total) * 100) : 0;
+
+      document.getElementById('analytics-overall-rate').textContent = `${mPct}%`;
+      document.getElementById('analytics-bar-mastered').style.width = `${mPct}%`;
+      document.getElementById('analytics-bar-review').style.width = `${rPct}%`;
+      document.getElementById('analytics-cnt-mastered').textContent = `${mastered}テーマ`;
+      document.getElementById('analytics-cnt-review').textContent = `${review}テーマ`;
+      document.getElementById('analytics-cnt-unanswered').textContent = `${unanswered}テーマ`;
+
+      document.getElementById('analytics-advice').textContent =
+        review > 0     ? `現在 ${review} テーマが「要復習」になっています。下の弱点集中ボタンから優先的に復習しましょう！` :
+        unanswered > 0 ? `未学習のテーマが残り ${unanswered} テーマあります。まずはまとめ12〜22を一周して定着度を可視化しましょう！` :
+                         `まとめ12〜22の全${total}テーマ習得済みです！別パターンの言い換え問題でも満点を目指しましょう。`;
+
+      // 分野別バー（定着度 ＋ 累計正答率）
+      const catContainer = document.getElementById('analytics-categories-container');
+      catContainer.innerHTML = '';
+      Object.keys(CATEGORY_META).forEach(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        if (!themes.length) return;
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const r = themes.filter(t => getThemeStatus(t.id) === 'review').length;
+        const mp = Math.round((m / themes.length) * 100);
+        const rp = Math.round((r / themes.length) * 100);
+
+        let att = 0, cor = 0;
+        themes.forEach(t => {
+          const rec = progressData[t.id];
+          if (rec) { att += rec.attempts || 0; cor += rec.correct || 0; }
+        });
+        const accText = att > 0 ? `累計正答率 ${Math.round((cor / att) * 100)}% (${cor}/${att})` : '未解答';
+
+        catContainer.innerHTML += `
+          <div>
+            <div class="flex justify-between items-baseline text-xs font-bold text-slate-700 mb-1">
+              <span>${CATEGORY_META[cat].name}（${CATEGORY_META[cat].range}）</span>
+              <span class="text-emerald-600">習得 ${m}/${themes.length}（${mp}%）</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex mb-1">
+              <div class="bg-emerald-500 h-full" style="width:${mp}%"></div>
+              <div class="bg-rose-400 h-full" style="width:${rp}%"></div>
+            </div>
+            <div class="text-[10px] font-bold text-slate-400 text-right">${accText}</div>
+          </div>
+        `;
+      });
+
+      // 単元別（まとめ12〜22）一覧
+      const unitMap = new Map();
+      all.forEach(t => {
+        const u = extractUnitNum(t.subTag);
+        if (!unitMap.has(u)) unitMap.set(u, []);
+        unitMap.get(u).push(t);
+      });
+      const unitsEl = document.getElementById('analytics-units-list');
+      unitsEl.innerHTML = '';
+      Array.from(unitMap.keys()).sort((a, b) => a - b).forEach(u => {
+        const list = unitMap.get(u);
+        const m = list.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const r = list.filter(t => getThemeStatus(t.id) === 'review').length;
+        const pct = Math.round((m / list.length) * 100);
+        const rPctU = Math.round((r / list.length) * 100);
+        const label = UNIT_TITLES[u] ? `｜${UNIT_TITLES[u]}` : '';
+        unitsEl.innerHTML += `
+          <button type="button" onclick="startUnitQuiz(${u})" class="w-full text-left p-2.5 rounded-xl border border-slate-200/80 hover:border-teal-300 hover:bg-teal-50/40 transition-all flex items-center justify-between gap-3">
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-extrabold text-slate-800 truncate">まとめ ${u}${label}</div>
+              <div class="text-[10px] font-bold text-slate-400 mt-0.5">習得 ${m}/${list.length}テーマ${r > 0 ? `（要復習 ${r}）` : ''}</div>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden flex mt-1">
+                <div class="bg-emerald-500 h-full" style="width:${pct}%"></div>
+                <div class="bg-rose-400 h-full" style="width:${rPctU}%"></div>
+              </div>
+            </div>
+            <span class="text-xs font-black text-teal-600 shrink-0">${pct}% →</span>
+          </button>
+        `;
+      });
+
+      const weakBtn = document.getElementById('btn-practice-weak');
+      weakBtn.disabled = (review + unanswered) === 0;
+      showScreen('analytics-screen');
+    }
+
+    function goHome() {
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      updateHomeSummary();
+      showScreen('home-screen');
+    }
+
+    function confirmResetProgress() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+    function executeResetProgress() {
+      progressData = {};
+      saveProgress();
+      closeConfirmModal();
+      openAnalytics();
+      updateHomeSummary();
+    }
+
+    // キーボードショートカット対応（PC操作用）
+    document.addEventListener('keydown', e => {
+      const quizVisible = !document.getElementById('quiz-screen').classList.contains('hidden');
+      if (!quizVisible) return;
+      if (isFeedbackOpen) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          nextQuestion();
+        }
+      } else {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); triggerAnswer(false); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); triggerAnswer(true); }
+      }
+    });
+
+    // 初期化
+    loadProgress();
+    setQuestionLimit(10);
+    updateHomeSummary();
+  </script>
+</body>
+</html>
