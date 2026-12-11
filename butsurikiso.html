@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>高校物理 〇×スワイプ【物理基礎版】</title>
+
+  <!-- iOS / Android モバイルWebアプリ & PWA（ホーム画面追加）対応 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="物理〇×基礎">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="format-detection" content="telephone=no">
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+  <link id="pwa-manifest" rel="manifest" href="">
+
+  <!-- Tailwind CSS -->
+  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: #f8fafc;
+    }
+
+    /* スマホの実表示領域（100dvh）とノッチ・ホームバー（Safe Area）に最適化 */
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding-top: var(--sat);
+      padding-bottom: var(--sab);
+      padding-left: var(--sal);
+      padding-right: var(--sar);
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        height: min(820px, 92dvh);
+        min-height: 680px;
+        max-height: 92dvh;
+        padding-top: 0;
+        padding-bottom: 0;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    }
+
+    /* タップ遅延・ハイライト防止 */
+    button, summary {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* スクロール領域のiOS慣性スクロール最適化 */
+    .scroll-touch {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+    }
+
+    /* カードのドラッグ・スワイプ用スタイル */
+    #card-stack, .swipe-card {
+      touch-action: none;
+    }
+
+    .swipe-card {
+      will-change: transform, opacity;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    }
+
+    .swipe-card.animating {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    /* スタンプのスタイル */
+    .stamp {
+      opacity: 0;
+      transition: opacity 0.08s linear;
+      pointer-events: none;
+      letter-spacing: 0.05em;
+    }
+
+    /* 下付き・上付き文字調整 */
+    sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      bottom: -0.22em;
+    }
+    sup {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      top: -0.45em;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-blue-50/40 to-slate-200 overflow-hidden">
+
+  <!-- アプリ全体のコンテナ（スマホ100dvh〜デスクトップで最適なサイズに調整） -->
+  <div id="app" class="app-shell w-full max-w-md bg-white sm:rounded-[2rem] shadow-2xl border-0 sm:border sm:border-slate-200/80 flex flex-col overflow-hidden relative">
+
+    <!-- ==================== 1. ホーム画面（4分野選択） ==================== -->
+    <div id="home-screen" class="scroll-touch flex-1 flex flex-col p-4 sm:p-6 overflow-y-auto">
+      <!-- ストレージ制限時の案内バナー（iOSプレビュー等での閲覧時のみ表示） -->
+      <div id="storage-warning" class="hidden mb-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 font-medium leading-snug">
+        ※ 現在の閲覧環境では学習履歴の自動保存が制限されています。iPhoneは<strong>Safari</strong>、Androidは<strong>Chrome</strong>で開くと履歴が保存されます。
+      </div>
+
+      <!-- ヘッダー -->
+      <div class="text-center mt-0.5 mb-2.5 sm:mb-3">
+        <div class="inline-flex items-center gap-1.5 px-3 py-0.5 sm:py-1 rounded-full bg-blue-50 text-blue-700 text-[10px] sm:text-[11px] font-bold tracking-wider mb-1 border border-blue-100">
+          <span>HIGH SCHOOL PHYSICS BASIC · CHAPTERS 1 - 9</span>
+        </div>
+        <h1 class="text-xl sm:text-3xl font-black tracking-tight text-slate-900 flex items-center justify-center gap-2">
+          <span>高校物理 〇×スワイプ</span>
+        </h1>
+        <p class="text-[11px] sm:text-xs font-bold text-blue-600 mt-0.5">
+          物理基礎版（第1章〜第9章｜4分野・全36テーマ）
+        </p>
+        <p class="text-[11px] text-slate-500 mt-0.5">
+          右へスワイプで「〇」、左へスワイプで「×」
+        </p>
+      </div>
+
+      <!-- 総合定着度サマリーバナー -->
+      <button type="button" onclick="openAnalytics()" class="w-full mb-2.5 sm:mb-3 p-3 rounded-2xl bg-gradient-to-r from-blue-50 via-indigo-50 to-sky-50 border border-blue-100/90 hover:border-blue-300 active:scale-[0.99] transition-all text-left group shadow-sm">
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm">📊</span>
+            <span class="text-xs font-extrabold text-blue-950">累計の学習定着度（第1章〜第9章）</span>
+          </div>
+          <span class="text-[11px] font-bold text-blue-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
+            詳細分析を見る
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </span>
+        </div>
+        <!-- 全体プログレスバー -->
+        <div class="w-full h-2.5 bg-white rounded-full overflow-hidden flex border border-blue-100/80 mb-1.5">
+          <div id="home-bar-mastered" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+          <div id="home-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+          <span>習得済み: <strong id="home-mastered-count" class="text-emerald-600">0</strong> / <span id="home-total-count">36</span>テーマ (<span id="home-mastered-rate">0%</span>)</span>
+          <span id="home-review-badge" class="text-rose-500 hidden">要復習: <strong id="home-review-count">0</strong>テーマ</span>
+        </div>
+      </button>
+
+      <!-- 1回の出題数セレクター -->
+      <div class="mb-2.5 sm:mb-3 flex items-center justify-between bg-slate-100/90 px-3 py-2 rounded-xl border border-slate-200/70">
+        <span class="text-[11px] font-extrabold text-slate-600 flex items-center gap-1">
+          <span>🎯</span>
+          <span>1回の出題数</span>
+        </span>
+        <div id="question-limit-selector" class="flex items-center gap-1">
+          <button type="button" data-limit="10" onclick="setQuestionLimit(10)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm">10問</button>
+          <button type="button" data-limit="15" onclick="setQuestionLimit(15)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">15問</button>
+          <button type="button" data-limit="20" onclick="setQuestionLimit(20)" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">20問</button>
+          <button type="button" data-limit="all" onclick="setQuestionLimit('all')" class="limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70">全問</button>
+        </div>
+      </div>
+
+      <!-- 分野選択カード一覧（4分野＋ミックス） -->
+      <div class="space-y-2 flex-1 flex flex-col justify-center">
+        <!-- 1. 運動とエネルギー -->
+        <button type="button" onclick="startQuiz('mechanics')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-500 text-white shadow-md shadow-blue-500/20 hover:shadow-blue-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第1章〜第3章（12テーマ・48種）
+                </span>
+                <span id="home-cat-rate-mechanics" class="text-[11px] font-extrabold text-blue-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">1. 運動とエネルギー（速度・力・仕事・保存則）</h2>
+              <p class="text-[10px] sm:text-[11px] text-blue-50 mt-0.5 leading-snug">等加速度運動・落体・つり合いと作用反作用・運動方程式・仕事とエネルギー</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 2. 熱 -->
+        <button type="button" onclick="startQuiz('heat')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-orange-500/20 hover:shadow-orange-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第4章（6テーマ・24種）
+                </span>
+                <span id="home-cat-rate-heat" class="text-[11px] font-extrabold text-amber-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">2. 熱（比熱・潜熱・熱力学第1法則・熱効率）</h2>
+              <p class="text-[10px] sm:text-[11px] text-amber-50 mt-0.5 leading-snug">絶対温度・熱容量と比熱・状態変化と潜熱・内部エネルギー・熱機関</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 3. 波 -->
+        <button type="button" onclick="startQuiz('wave')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-500 text-white shadow-md shadow-teal-500/20 hover:shadow-teal-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第5章〜第6章（8テーマ・32種）
+                </span>
+                <span id="home-cat-rate-wave" class="text-[11px] font-extrabold text-teal-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">3. 波（波の性質・定常波・音・気柱の共鳴）</h2>
+              <p class="text-[10px] sm:text-[11px] text-teal-50 mt-0.5 leading-snug">横波と縦波・重ね合わせ・自由端/固定端反射・うなり・弦と気柱の固有振動</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- 4. 電気とエネルギーの利用 -->
+        <button type="button" onclick="startQuiz('electricity')" class="group relative w-full text-left p-3 rounded-2xl bg-gradient-to-r from-violet-600 to-purple-500 text-white shadow-md shadow-violet-500/20 hover:shadow-violet-500/35 active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <div class="flex items-center justify-between">
+            <div class="flex-1 pr-2">
+              <div class="flex items-center gap-2 mb-0.5 flex-wrap">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
+                  第7章〜第9章（10テーマ・40種）
+                </span>
+                <span id="home-cat-rate-electricity" class="text-[11px] font-extrabold text-violet-100">定着度 0%</span>
+              </div>
+              <h2 class="text-xs sm:text-sm font-extrabold tracking-tight">4. 電気とエネルギーの利用（回路・電磁波・放射線）</h2>
+              <p class="text-[10px] sm:text-[11px] text-violet-50 mt-0.5 leading-snug">オームの法則・電力・電磁誘導と交流・電磁波の種類・放射線と発電</p>
+            </div>
+            <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 group-hover:bg-white/30 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- オプション：全範囲ランダムミックス -->
+        <button type="button" onclick="startQuiz('mix')" class="group w-full text-left p-2.5 rounded-2xl bg-slate-800 text-white shadow-md hover:bg-slate-700 active:scale-[0.99] transition-all duration-200 mt-0.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-300 flex items-center justify-center font-bold text-base shrink-0">
+                ⚡
+              </div>
+              <div>
+                <h3 id="mix-btn-title" class="text-xs sm:text-sm font-bold">全範囲 ランダムミックス（10問）</h3>
+                <p class="text-[10px] sm:text-[11px] text-slate-300">第1章〜第9章（全36テーマ・144パターン）から出題</p>
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </button>
+      </div>
+
+      <!-- 操作ガイド & スマホ利用ガイドフッター -->
+      <div class="mt-2.5 sm:mt-3 pt-2 border-t border-slate-100 space-y-1.5">
+        <div class="flex items-center justify-around text-xs text-slate-500">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-rose-100 text-rose-600 font-bold flex items-center justify-center text-[10px]">←</span>
+            <span>左スワイプで <strong>×</strong></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 font-bold flex items-center justify-center text-[10px]">→</span>
+            <span>右スワイプで <strong>〇</strong></span>
+          </div>
+        </div>
+        <button type="button" onclick="openMobileGuide()" class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-600 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors">
+          <span>📱</span>
+          <span>スマホ（iPhone / Android）での使い方・ホーム画面追加</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. クイズ画面（スワイプUI） ==================== -->
+    <div id="quiz-screen" class="hidden flex-1 flex flex-col bg-slate-50 relative overflow-hidden">
+      <!-- トップナビゲーション & 進捗バー -->
+      <div class="px-4 sm:px-5 pt-3 sm:pt-4 pb-2.5 sm:pb-3 bg-white border-b border-slate-100 z-20 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            <span>分野選択</span>
+          </button>
+          <span id="quiz-category-title" class="text-xs font-extrabold text-slate-700 tracking-wide truncate max-w-[48%]">運動とエネルギー</span>
+          <span id="quiz-progress-text" class="text-xs font-extrabold text-slate-600 tabular-nums">1 / 10問</span>
+        </div>
+        <!-- 進捗プログレスバー -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="quiz-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <!-- カードスタック領域 -->
+      <div class="flex-1 relative flex items-center justify-center px-4 py-3 sm:p-5 overflow-hidden min-h-0">
+        <!-- 背景の装飾ガイド（左右のヒント） -->
+        <div class="absolute inset-x-3 flex justify-between pointer-events-none opacity-25">
+          <div class="flex flex-col items-center text-rose-500">
+            <span class="text-2xl font-black">×</span>
+            <span class="text-[10px] font-bold">FALSE</span>
+          </div>
+          <div class="flex flex-col items-center text-emerald-500">
+            <span class="text-2xl font-black">〇</span>
+            <span class="text-[10px] font-bold">TRUE</span>
+          </div>
+        </div>
+
+        <!-- カードが動的にマウントされるコンテナ -->
+        <div id="card-stack" class="relative w-full h-full max-h-[380px] sm:max-h-[430px] flex items-center justify-center">
+          <!-- JSでカードを生成 -->
+        </div>
+      </div>
+
+      <!-- 下部アクションボタン（× / 〇） -->
+      <div class="px-6 pb-4 sm:pb-7 pt-1.5 flex items-center justify-center gap-9 sm:gap-8 z-20 shrink-0">
+        <!-- × (FALSE) ボタン -->
+        <button type="button" id="btn-false" onclick="triggerAnswer(false)" aria-label="誤り（×）" class="group w-15 h-15 sm:w-16 sm:h-16 min-w-[60px] min-h-[60px] rounded-full bg-white border-2 border-rose-200 text-rose-500 shadow-lg shadow-rose-500/10 hover:bg-rose-500 hover:text-white hover:border-rose-500 active:bg-rose-500 active:text-white active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">誤り</span>
+        </button>
+
+        <!-- キーボードヒント（PC向け） -->
+        <div class="hidden sm:flex flex-col items-center text-[10px] text-slate-400 font-medium">
+          <span>ドラッグ or キー操作</span>
+          <span class="mt-0.5 px-2 py-0.5 bg-slate-200/70 rounded text-slate-500 font-mono">← / →</span>
+        </div>
+
+        <!-- 〇 (TRUE) ボタン -->
+        <button type="button" id="btn-true" onclick="triggerAnswer(true)" aria-label="正しい（〇）" class="group w-15 h-15 sm:w-16 sm:h-16 min-w-[60px] min-h-[60px] rounded-full bg-white border-2 border-emerald-200 text-emerald-500 shadow-lg shadow-emerald-500/10 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 active:bg-emerald-500 active:text-white active:scale-95 transition-all duration-150 flex flex-col items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
+          <span class="text-[9px] font-extrabold tracking-wider -mt-0.5">正しい</span>
+        </button>
+      </div>
+
+      <!-- ==================== 解答フィードバック・解説オーバーレイ ==================== -->
+      <div id="feedback-overlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-30 flex items-end sm:items-center justify-center p-3 sm:p-4">
+        <div id="feedback-modal" class="scroll-touch w-full max-h-[86dvh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-100 animate-pop-in">
+          <!-- 正誤バッジ -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div id="feedback-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-black">
+              <!-- JSで挿入 -->
+            </div>
+            <div id="feedback-correct-answer" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+              <!-- JSで挿入 -->
+            </div>
+          </div>
+
+          <!-- 問題文の振り返り（小さく表示） -->
+          <div id="feedback-question" class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3 leading-relaxed">
+          </div>
+
+          <!-- 解説本文 -->
+          <div class="mb-4 sm:mb-5">
+            <div class="text-[11px] font-extrabold text-blue-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>ポイント解説</span>
+            </div>
+            <p id="feedback-explanation" class="text-sm text-slate-700 font-medium leading-relaxed">
+            </p>
+          </div>
+
+          <!-- 次の問題へボタン -->
+          <button type="button" id="btn-next" onclick="nextQuestion()" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+            <span id="btn-next-text">次の問題へ</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. リザルト画面 ==================== -->
+    <div id="result-screen" class="hidden flex-1 flex flex-col bg-slate-50 overflow-hidden">
+      <!-- スコアヘッダー -->
+      <div id="result-header" class="p-4 sm:p-5 bg-gradient-to-br from-slate-800 to-slate-900 text-white text-center shrink-0">
+        <span id="result-category-badge" class="inline-block px-3 py-0.5 rounded-full bg-white/15 text-xs font-bold mb-1">
+          運動とエネルギー
+        </span>
+        <h2 class="text-base sm:text-lg font-extrabold">学習結果リザルト</h2>
+
+        <div class="mt-2.5 flex items-center justify-center gap-6">
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正解数</div>
+            <div class="text-2xl sm:text-3xl font-black mt-0.5">
+              <span id="result-score">0</span><span class="text-sm font-bold text-slate-400"> / <span id="result-total">10</span></span>
+            </div>
+          </div>
+          <div class="w-px h-9 bg-white/15"></div>
+          <div>
+            <div class="text-[11px] text-slate-300 font-medium">今回の正答率</div>
+            <div id="result-rate" class="text-2xl sm:text-3xl font-black text-amber-400 mt-0.5">0%</div>
+          </div>
+        </div>
+        <p id="result-message" class="text-xs text-slate-200 mt-2 font-medium"></p>
+      </div>
+
+      <!-- スクロール領域：定着度サマリー & 振り返りリスト -->
+      <div class="scroll-touch flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 今回の分野別内訳 + 定着度分析ボタン -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <span>📈</span>
+              <span>分野別の定着度・正答率</span>
+            </span>
+            <button type="button" onclick="openAnalytics()" class="text-xs font-extrabold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+              <span>全章(1〜9章)を見る</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+
+          <!-- 今回のセッションでの分野別正答率バー -->
+          <div id="session-category-breakdown" class="space-y-2 mb-3">
+            <!-- JSで動的挿入 -->
+          </div>
+
+          <!-- 累計の4分野定着度ミニ比較（2x2グリッド） -->
+          <div class="pt-2.5 border-t border-slate-100">
+            <div class="text-[10px] font-bold text-slate-400 mb-1.5">累計の分野別 習得率（第1章〜第9章）</div>
+            <div class="grid grid-cols-2 gap-2 text-center" id="result-cumulative-mini">
+              <!-- JSで動的挿入 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 解答履歴リスト -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-500 px-1 flex items-center justify-between">
+            <span>今回の解答履歴と解説</span>
+            <span>タップで解説開閉</span>
+          </div>
+          <div id="result-list" class="space-y-2.5">
+            <!-- JSでリスト生成 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- アクションボタン群 -->
+      <div class="p-3.5 sm:p-4 bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-retry-wrong" onclick="retryWrongQuestions()" class="hidden w-full py-3 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>間違えた問題だけ復習する（<span id="wrong-count">0</span>問）</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="retrySameCategory()" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm transition-colors">
+            別パターンで再挑戦
+          </button>
+          <button type="button" onclick="goHome()" class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors">
+            分野選択に戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 学習定着度・分析ダッシュボード画面 ==================== -->
+    <div id="analytics-screen" class="hidden flex-1 flex flex-col bg-slate-50 overflow-hidden">
+      <!-- トップナビゲーション -->
+      <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between shrink-0">
+        <button type="button" onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-slate-800 py-1 px-2 -ml-2 rounded-lg hover:bg-slate-100 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>ホーム</span>
+        </button>
+        <h2 class="text-sm font-black text-slate-800">学習定着度・分析レポート</h2>
+        <button type="button" onclick="confirmResetProgress()" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 py-1 px-2 -mr-2 rounded-lg hover:bg-rose-50 transition-colors">
+          履歴リセット
+        </button>
+      </div>
+
+      <!-- スクロールコンテンツ -->
+      <div class="scroll-touch flex-1 overflow-y-auto p-4 space-y-4">
+
+        <!-- 1. 総合定着度サマリー & 学習アドバイス -->
+        <div class="bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-700 rounded-2xl p-4 text-white shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-blue-100">物理基礎 全範囲（第1章〜第9章）</span>
+            <span id="analytics-overall-rate" class="text-xl font-black text-amber-300">0%</span>
+          </div>
+
+          <!-- 3色スタックバー（習得済み / 要復習 / 未学習） -->
+          <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden flex mb-2.5">
+            <div id="analytics-bar-mastered" class="bg-emerald-300 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="analytics-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-2 backdrop-blur-sm mb-3">
+            <div>
+              <div class="text-[10px] text-emerald-200 font-bold">● 習得済み</div>
+              <div id="analytics-cnt-mastered" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div class="border-x border-white/15">
+              <div class="text-[10px] text-rose-200 font-bold">● 要復習</div>
+              <div id="analytics-cnt-review" class="text-sm font-black">0テーマ</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-blue-100 font-bold">● 未学習</div>
+              <div id="analytics-cnt-unanswered" class="text-sm font-black">36テーマ</div>
+            </div>
+          </div>
+
+          <!-- 自動分析コメント -->
+          <div class="bg-white/15 rounded-xl p-3 text-xs leading-relaxed text-blue-50 flex items-start gap-2">
+            <span class="text-base shrink-0">💡</span>
+            <p id="analytics-advice">まずは4分野の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！</p>
+          </div>
+        </div>
+
+        <!-- 2. 4分野別の詳細比較 -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <h3 class="text-xs font-extrabold text-slate-800 mb-3 flex items-center justify-between">
+            <span>分野別の定着度・累計正答率</span>
+            <span class="text-[10px] font-bold text-slate-400">緑:習得 / 赤:要復習 / 灰:未学習</span>
+          </h3>
+          <div id="analytics-categories-container" class="space-y-4">
+            <!-- JSで4分野のバーと指標を描画 -->
+          </div>
+        </div>
+
+        <!-- 3. 章別（第1章〜第9章）定着度マップ -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-extrabold text-slate-800">章別（第1章〜第9章）定着度一覧</h3>
+            <span class="text-[10px] font-bold text-slate-400">タップでその章を練習</span>
+          </div>
+          <div id="analytics-units-list" class="space-y-2">
+            <!-- JSで第1章〜第9章の状況を一覧描画 -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 下部アクション（弱点克服モード） -->
+      <div class="p-3.5 sm:p-4 bg-white border-t border-slate-200 space-y-2 shrink-0">
+        <button type="button" id="btn-practice-weak" onclick="startWeaknessDrill()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
+          <span>🔥 苦手・要復習＋未学習の問題に集中挑戦（最大15問）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- カスタム確認ダイアログ -->
+    <div id="confirm-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+      <div class="bg-white rounded-3xl p-6 w-full max-w-xs shadow-2xl border border-slate-100 animate-pop-in text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl font-black">
+          !
+        </div>
+        <h3 class="text-base font-extrabold text-slate-900 mb-1.5">学習履歴をリセットしますか？</h3>
+        <p class="text-xs text-slate-500 leading-relaxed mb-5">
+          物理基礎版のこれまでの正答数・習得済みステータス・章別データがすべて初期状態に戻ります。
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeConfirmModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
+            キャンセル
+          </button>
+          <button type="button" onclick="executeResetProgress()" class="py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs transition-colors">
+            リセットする
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- スマホ（iPhone / Android）利用ガイドモーダル -->
+    <div id="mobile-guide-modal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+      <div class="scroll-touch bg-white rounded-3xl p-5 w-full max-w-sm max-h-[85dvh] overflow-y-auto shadow-2xl border border-slate-100 animate-pop-in">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-black text-slate-900 flex items-center gap-1.5">
+            <span>📱</span>
+            <span>スマホでアプリのように使う方法</span>
+          </h3>
+          <button type="button" onclick="closeMobileGuide()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-sm">✕</button>
+        </div>
+        <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-slate-800 mb-1">🍎 iPhone / iPad（Safari）の場合</div>
+            <ol class="list-decimal list-inside space-y-1 text-[11px]">
+              <li>このページを <strong>Safari</strong> で開きます。</li>
+              <li>画面下（または右上）の<strong>共有ボタン（□に↑）</strong>をタップします。</li>
+              <li>「<strong>ホーム画面に追加</strong>」を選択すると、アプリアイコンが作成され全画面で起動できます。</li>
+            </ol>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <div class="font-extrabold text-slate-800 mb-1">🤖 Android（Chrome）の場合</div>
+            <ol class="list-decimal list-inside space-y-1 text-[11px]">
+              <li>このページを <strong>Google Chrome</strong> で開きます。</li>
+              <li>右上のメニュー（<strong>︙</strong>）をタップします。</li>
+              <li>「<strong>ホーム画面に追加</strong>」または「<strong>アプリをインストール</strong>」をタップすると、アプリとして利用できます。</li>
+            </ol>
+          </div>
+          <p class="text-[11px] text-slate-500">
+            ※ 学習の進捗データはお使いのスマホのブラウザ内に自動保存されます。LINEやSNSのアプリ内ブラウザではなく、標準の Safari / Chrome で開くことをおすすめします。
+          </p>
+        </div>
+        <button type="button" onclick="closeMobileGuide()" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-slate-900 text-white font-bold text-xs">
+          閉じる
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== JavaScript（問題データ & スワイプ制御 & 定着度分析 & PWA） ==================== -->
+  <script>
+    /**
+     * iOS / Android ホーム画面追加（PWA）用アイコン・マニフェスト動的生成
+     */
+    function setupMobilePWA() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const grad = ctx.createLinearGradient(0, 0, 512, 512);
+          grad.addColorStop(0, '#2563eb');
+          grad.addColorStop(1, '#4f46e5');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 512, 512);
+
+          ctx.fillStyle = 'rgba(255,255,255,0.16)';
+          ctx.beginPath();
+          ctx.arc(256, 256, 200, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 135px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('〇×', 256, 215);
+
+          ctx.font = '800 60px sans-serif';
+          ctx.fillStyle = '#dbeafe';
+          ctx.fillText('物理基礎', 256, 355);
+
+          const iconUrl = canvas.toDataURL('image/png');
+          const appleIcon = document.getElementById('apple-touch-icon');
+          if (appleIcon) appleIcon.href = iconUrl;
+
+          const manifest = {
+            name: '高校物理 〇×スワイプ【物理基礎版】',
+            short_name: '物理〇×基礎',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#2563eb',
+            icons: [
+              { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestEl = document.getElementById('pwa-manifest');
+          if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * 高校物理 〇×問題データベース【物理基礎版 v1.0（4カテゴリ構成）】
+     * 全36テーマ × 同一単元4バリエーション（〇2種・×2種）＝ 144パターン
+     */
+    const QUESTION_BANK = {
+      "mechanics": [
+        {
+          "id": "m1_1",
+          "subTag": "第1章｜速さと速度・変位と道のり",
+          "variants": [
+            {
+              "question": "「速さ」は大きさのみをもつスカラー量であるが、「速度」は大きさと向きの両方をあわせもつベクトル量である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。同様に、実際に移動した経路の長さが「道のり（スカラー）」、出発点から到着点への位置の変化が「変位（ベクトル）」です。"
+            },
+            {
+              "question": "ある時刻から次の時刻までの変位を経過時間で割ったものを「平均の速度」といい、経過時間を極めて短くした極限の速度を「瞬間の速度」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。x-t グラフでは、2点を結ぶ直線の傾きが「平均の速度」、その点における接線の傾きが「瞬間の速度」を表します。"
+            },
+            {
+              "question": "一直線上を東向きに 10 m 進んだあと、西向きに 4 m 戻ったとき、移動した「道のり」は 6 m、「変位」は東向きに 14 m である。",
+              "answer": false,
+              "explanation": "×（誤り）です。値が逆です。実際に動いた経路の合計である「道のり」が 10 + 4 = 14 m、出発点からの位置変化である「変位」が東向きに 10 − 4 = 6 m です。"
+            },
+            {
+              "question": "車のスピードメーターが示す値は向きを含んだ「速度」であり、一定の速さで円周上を回る運動は速度が一定である。",
+              "answer": false,
+              "explanation": "×（誤り）です。スピードメーターが示すのは向きを含まない「速さ」です。また、等速円運動は速さは一定でも進行方向が常に変わるため、速度は変化しています。"
+            }
+          ]
+        },
+        {
+          "id": "m1_2",
+          "subTag": "第1章｜合成速度と相対速度",
+          "variants": [
+            {
+              "question": "観測者 A（速度 v<sub>A</sub>）から見た物体 B（速度 v<sub>B</sub>）の相対速度 v<sub>AB</sub> は、引き算「v<sub>AB</sub> ＝ v<sub>B</sub> − v<sub>A</sub>」（相手の速度 − 自分の速度）で求められる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一直線上では正の向きを決め、符号を含めて「相手の速度 − 自分の速度」を計算します。"
+            },
+            {
+              "question": "流れのある川を船が渡るとき、静水に対する船の速度と川の流速のベクトル和が「合成速度」となり、対岸から見た実際の船の速度を表す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。2つの速度の矢印を平行四辺形の法則（または矢印をつなぐ方法）で足し合わせたものが合成速度です。"
+            },
+            {
+              "question": "観測者 A の速度を v<sub>A</sub>、物体 B の速度を v<sub>B</sub> とすると、A に対する B の相対速度 v<sub>AB</sub> は「v<sub>A</sub> − v<sub>B</sub>」で求められる。",
+              "answer": false,
+              "explanation": "×（誤り）です。順番が逆です。相対速度は「相手の速度 − 観測者（自分）の速度」、すなわち「v<sub>B</sub> − v<sub>A</sub>」で求めます。"
+            },
+            {
+              "question": "東向きに 20 m/s で走る電車から、西向きに 15 m/s で走る自動車を見ると、自動車は東向きに 35 m/s で遠ざかるように見える。",
+              "answer": false,
+              "explanation": "×（誤り）です。東向きを正とすると、相対速度は (-15) − (+20) = -35 m/s となり、「西向きに 35 m/s」で遠ざかるように見えます。"
+            }
+          ]
+        },
+        {
+          "id": "m1_3",
+          "subTag": "第1章｜加速度と等加速度直線運動",
+          "variants": [
+            {
+              "question": "等加速度直線運動の v-t グラフにおいて、直線の傾きは「加速度 a」を表し、グラフと時間軸で囲まれた部分の面積は「変位 x」を表す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。台形の面積の公式「(v<sub>0</sub> + v)t / 2」や「v<sub>0</sub>t + (1/2)at<sup>2</sup>」は、すべて v-t グラフの面積から導かれます。"
+            },
+            {
+              "question": "等加速度直線運動では、初速度 v<sub>0</sub>、加速度 a、時間 t、変位 x の間に「v ＝ v<sub>0</sub> + at」「x ＝ v<sub>0</sub>t + (1/2)at<sup>2</sup>」「v<sup>2</sup> − v<sub>0</sub><sup>2</sup> ＝ 2ax」の関係が成り立つ。",
+              "answer": true,
+              "explanation": "〇（正しい）です。どの文字が問題文に与えられていて、どの文字が含まれていないかに注目して3式を使い分けます。"
+            },
+            {
+              "question": "正の向きに進んでいる物体がブレーキをかけて減速しているとき、速度は正の値であるが、加速度は負の値になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。速度の向き（正）と逆向き（負）に加速度が生じることで減速します。"
+            },
+            {
+              "question": "加速度の単位は m/s であり、速度が 2.0 秒間に 4.0 m/s から 10 m/s に変化したときの加速度の大きさは 3.0 m/s である。",
+              "answer": false,
+              "explanation": "×（誤り）です。加速度は「1秒あたりの速度の変化量」なので、単位は「m/s<sup>2</sup>（メートル毎秒毎秒）」です（数値は (10 - 4.0)/2.0 = 3.0 m/s<sup>2</sup> で正しいです）。"
+            }
+          ]
+        },
+        {
+          "id": "m1_4",
+          "subTag": "第1章｜自由落下・鉛直投げ下ろし・投げ上げ",
+          "variants": [
+            {
+              "question": "空気の抵抗を無視できるとき、すべての物体は質量や大きさに関係なく、同じ場所では同じ大きさの重力加速度 g（約 9.8 m/s<sup>2</sup>）で落下する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。真空中では羽毛と鉄球を同時に離すとまったく同じ速さで落下し、同時に床に着きます。"
+            },
+            {
+              "question": "鉛直上向きに投げ上げた物体が最高点に達した瞬間、物体の速度は 0 になるが、加速度は鉛直下向きに g のままであり 0 ではない。",
+              "answer": true,
+              "explanation": "〇（正しい）です。最高点でも重力は下向きにはたらき続けているため、加速度は常に鉛直下向きに大きさ g です。"
+            },
+            {
+              "question": "鉛直上向きに投げ上げた物体は、最高点に達した瞬間だけ重力がはたらかなくなるため、速度も加速度もともに 0 になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。最高点で一瞬だけ「速度は 0」になりますが、重力は常にはたらいているため「加速度は鉛直下向きに g（≠ 0）」です。"
+            },
+            {
+              "question": "質量の大きい鉄球と質量の小さい木球を同じ高さから同時に自由落下させると、重い鉄球の方が重力加速度が大きいため先に地面に着く。",
+              "answer": false,
+              "explanation": "×（誤り）です。空気抵抗が無視できるとき、重力加速度 g は物体の質量によらず一定であるため、両者は同時に地面に着きます。"
+            }
+          ]
+        },
+        {
+          "id": "m1_5",
+          "subTag": "第1章｜水平投射と斜方投射",
+          "variants": [
+            {
+              "question": "空気抵抗を無視できるとき、水平投射や斜方投射された物体の運動は、水平方向には「等速直線運動」、鉛直方向には「自由落下（または鉛直投げ上げ）」として分解して考えられる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。重力は鉛直下向きにしかはたらかないため、水平方向の速度成分は常に一定（v<sub>x</sub> = v<sub>0x</sub>）です。"
+            },
+            {
+              "question": "斜方投射された物体が最高点に達したとき、速度の鉛直成分は 0 になるが、水平成分は初速度の水平成分のまま残っているため、速さは 0 ではない。",
+              "answer": true,
+              "explanation": "〇（正しい）です。水平方向には力がはたらかないため、最高点でも水平方向の速さ v<sub>0</sub>cosθ で進んでいます。"
+            },
+            {
+              "question": "斜方投射された物体は、放物線の頂点（最高点）に達した瞬間、速度の水平成分も鉛直成分もともに 0 になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。最高点で 0 になるのは「鉛直成分」だけであり、「水平成分」は一定のまま保たれています。"
+            },
+            {
+              "question": "同じ高さから、小球 A を自由落下させると同時に、小球 B を水平方向に投げ出すと、水平方向へ飛ぶ分だけ B の方が地面に着くまでの時間が長くなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。鉛直方向の運動はどちらも初速度 0 の自由落下とまったく同じなので、水平速度の大きさに関わらず「同時に地面に着きます」。"
+            }
+          ]
+        },
+        {
+          "id": "m2_1",
+          "subTag": "第2章｜力のつり合いと作用・反作用",
+          "variants": [
+            {
+              "question": "「つり合いの2力」は『1つの物体』にはたらく2力であり、「作用・反作用の2力」は『2つの物体』が互いに及ぼし合う2力である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。どちらの2力も「同一直線上・逆向き・同じ大きさ」ですが、力がはたらく対象が「1物体」か「2物体間」かが決定的な違いです。"
+            },
+            {
+              "question": "机の上に置かれた本にはたらく「重力（地球が本を引く力）」の反作用は、「本が地球を引く力」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。「AがBに及ぼす力」の反作用は、主語と目的語を入れ替えた「BがAに及ぼす力」になります。机が本を支える垂直抗力は重力と「つり合う力」です。"
+            },
+            {
+              "question": "水平な床の上に静止している物体にはたらく「重力」と、床が物体を押し返す「垂直抗力」は、作用・反作用の関係にある。",
+              "answer": false,
+              "explanation": "×（誤り）です。どちらも「物体」にはたらく2力なので「力のつり合い」の関係です。重力の反作用は「物体が地球を引く力」、垂直抗力の反作用は「物体が床を押す力」です。"
+            },
+            {
+              "question": "重いトラックと軽い乗用車が正面衝突したとき、トラックが乗用車を押す力の方が、乗用車がトラックを押し返す力よりも大きい。",
+              "answer": false,
+              "explanation": "×（誤り）です。作用・反作用の法則により、質量や速さに関わらず、衝突の瞬間に2つの車が互いに及ぼし合う力の大きさは「常に等しく」なります。"
+            }
+          ]
+        },
+        {
+          "id": "m2_2",
+          "subTag": "第2章｜垂直抗力・張力・弾性力・摩擦力",
+          "variants": [
+            {
+              "question": "あらい水平面上の物体を引いて動き出す直前の最大摩擦力 F<sub>0</sub> は、静止摩擦係数 μ と垂直抗力 N を用いて「F<sub>0</sub> ＝ μN」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。物体が静止している間の静止摩擦力は引く力とつり合って変化し、最大摩擦力 F<sub>0</sub> = μN に達すると動き出します。"
+            },
+            {
+              "question": "あらい面の上をすべっている物体にはたらく動摩擦力 F′ ＝ μ′N の大きさは、垂直抗力 N に比例し、すべる速さや接触面積の広さにはよらない。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一般に動摩擦係数 μ′ は静止摩擦係数 μ よりも小さい値（μ′ ＜ μ）になります。"
+            },
+            {
+              "question": "静止している物体にはたらく静止摩擦力は、外部から引く力の大きさに関わらず常に一定の値 μN をとる。",
+              "answer": false,
+              "explanation": "×（誤り）です。静止摩擦力は外力とつり合うように 0 から最大摩擦力 μN まで変化します（引く力が 0 なら静止摩擦力も 0 です）。"
+            },
+            {
+              "question": "斜面上に置かれた質量 m の物体にはたらく垂直抗力の大きさは、斜面の傾角 θ に関わらず常に重力と同じ mg である。",
+              "answer": false,
+              "explanation": "×（誤り）です。斜面に垂直な方向の力のつり合いより、垂直抗力の大きさは「N = mg cosθ」となります。"
+            }
+          ]
+        },
+        {
+          "id": "m2_3",
+          "subTag": "第2章｜運動の法則（慣性・運動方程式・質量と重さ）",
+          "variants": [
+            {
+              "question": "物体に力がはたらかないか、はたらいていても合力 F が 0 のとき、静止している物体は静止し続け、運動している物体は等速直線運動を続ける（慣性の法則）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。質量が大きい物体ほど運動の状態が変化しにくく、慣性が大きいといえます。"
+            },
+            {
+              "question": "運動方程式「ma ＝ F」より、物体に生じる加速度 a の向きは合力 F の向きと同じであり、加速度の大きさは力の大きさに比例し、質量に反比例する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。1 kg の物体に 1 m/s<sup>2</sup> の加速度を生じさせる力の大きさが 1 N（＝ 1 kg·m/s<sup>2</sup>）です。"
+            },
+            {
+              "question": "物体の「質量」は場所によって変化しないが、物体にはたらく重力の大きさである「重さ」は重力加速度 g の違いにより月面などでは変化する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。月面の重力加速度は地球の約 1/6 なので、質量 60 kg の人の質量は月でも 60 kg ですが、重さは約 1/6 になります。"
+            },
+            {
+              "question": "一定の速さで直線上を動いている物体には、必ず進行方向向きに一定の大きさの合力がはたらき続けている。",
+              "answer": false,
+              "explanation": "×（誤り）です。等速直線運動（加速度 a = 0）をしている物体にはたらく合力は「0」です（力がはたらくと加速または減速します）。"
+            }
+          ]
+        },
+        {
+          "id": "m2_4",
+          "subTag": "第2章｜水圧と浮力・空気の抵抗",
+          "variants": [
+            {
+              "question": "流体中の物体にはたらく浮力の大きさは、その物体が押しのけている流体（水など）の重さに等しく、流体の密度 ρ、物体の沈んでいる体積 V、重力加速度 g を用いて「F ＝ ρVg」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です（アルキメデスの原理）。同じ体積が水中に沈んでいれば、深さが変わっても浮力の大きさは一定です。"
+            },
+            {
+              "question": "水圧は水のあらゆる向きからはたらき、水深 h が深いほど大きくなる（p ＝ p<sub>0</sub> + ρhg、p<sub>0</sub> は大気圧）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。下面にかかる上向きの水圧の方が上面にかかる下向きの水圧よりも大きいため、その圧力差の合力が「上向きの浮力」になります。"
+            },
+            {
+              "question": "水に完全に沈んだ物体をさらに深い位置へ沈めると、水圧が大きくなるため物体にはたらく浮力も大きくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。浮力 F = ρVg は「押しのけた水の体積 V」で決まるため、完全に水没した後は深くなっても上面と下面の圧力差は変わらず、浮力は一定です。"
+            },
+            {
+              "question": "空気中を落下する雨粒は、空気抵抗によって一定の速さ（終端速度）に達したあとも、重力によってさらに加速し続ける。",
+              "answer": false,
+              "explanation": "×（誤り）です。速さが増して上向きの空気抵抗と下向きの重力が等しくなると合力が 0 になり、それ以降は一定の「終端速度」で等速直線運動をします。"
+            }
+          ]
+        },
+        {
+          "id": "m3_1",
+          "subTag": "第3章｜仕事と仕事率",
+          "variants": [
+            {
+              "question": "一定の力 F を加えて物体を力の向きと角 θ をなす向きに距離 x だけ移動させたとき、力がした仕事 W〔J〕は「W ＝ Fx cosθ」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。力の向きと移動の向きが同じ（θ = 0°）なら W = Fx、逆向き（θ = 180°）なら負の仕事 W = -Fx となります。"
+            },
+            {
+              "question": "移動の向きと常に垂直な向きにはたらく力（斜面上の垂直抗力や等速円運動の向心力など）が物体にする仕事は 0 J である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。cos90° = 0 であるため、進行方向に垂直な力は仕事をしません。"
+            },
+            {
+              "question": "1秒あたりにする仕事を「仕事率 P〔W〕」といい、時間 t〔s〕の間に仕事 W〔J〕をしたとき「P ＝ W / t」で表され、一定の速さ v で動かす場合は「P ＝ Fv」とも書ける。",
+              "answer": true,
+              "explanation": "〇（正しい）です。P = W/t = Fx/t = Fv となり、1 W = 1 J/s です。"
+            },
+            {
+              "question": "重い荷物を持って水平な廊下を一定の速さで歩いたとき、手が荷物に加える上向きの力は荷物に対して正の仕事をしている。",
+              "answer": false,
+              "explanation": "×（誤り）です。手が荷物を支える力は「鉛直上向き」、移動方向は「水平向き」で互いに垂直（90°）なため、この力がする仕事は「0 J」です。"
+            }
+          ]
+        },
+        {
+          "id": "m3_2",
+          "subTag": "第3章｜運動エネルギーと位置エネルギー",
+          "variants": [
+            {
+              "question": "質量 m〔kg〕の物体が速さ v〔m/s〕で運動しているときの運動エネルギー K〔J〕は「K ＝ (1/2)mv<sup>2</sup>」で表され、速さが 2 倍になると運動エネルギーは 4 倍になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。運動エネルギーは質量 m に比例し、速さ v の「2乗」に比例します。"
+            },
+            {
+              "question": "ばね定数 k〔N/m〕のばねが自然の長さから x〔m〕だけ伸びている（または縮んでいる）ときの弾性力による位置エネルギー U〔J〕は「U ＝ (1/2)kx<sup>2</sup>」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。伸びでも縮みでも x<sup>2</sup> が正になるため、弾性力による位置エネルギーは常に 0 以上になります。"
+            },
+            {
+              "question": "物体の運動エネルギー K ＝ (1/2)mv<sup>2</sup> は、物体の速さ v に比例するため、速さが 3 倍になると運動エネルギーも 3 倍になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。速さの「2乗」に比例するため、速さが 3 倍になると運動エネルギーは 3<sup>2</sup> ＝「9 倍」になります。"
+            },
+            {
+              "question": "重力による位置エネルギー U ＝ mgh は、常に地面を基準面（h = 0）にとらなければ計算できず、基準面より低い位置では定義できない。",
+              "answer": false,
+              "explanation": "×（誤り）です。基準面は計算しやすい任意の水平面に自由に設定でき、基準面より低い位置にあるときは h ＜ 0 として負の位置エネルギーをとります。"
+            }
+          ]
+        },
+        {
+          "id": "m3_3",
+          "subTag": "第3章｜力学的エネルギーの保存",
+          "variants": [
+            {
+              "question": "物体に重力や弾性力などの「保存力」だけが仕事をするとき（垂直抗力など仕事をしない力がはたらく場合を含む）、力学的エネルギー（運動エネルギー＋位置エネルギー）の和は一定に保たれる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。なめらかな斜面や振り子の運動では、重力や糸の張力（仕事をしない）以外はたらかないため力学的エネルギーが保存されます。"
+            },
+            {
+              "question": "あらい面上をすべる物体のように動摩擦力（非保存力）が仕事をするとき、力学的エネルギーは保存されず、「後の力学的エネルギー − 前の力学的エネルギー ＝ 非保存力がした仕事」が成り立つ。",
+              "answer": true,
+              "explanation": "〇（正しい）です。動摩擦力は移動と逆向きにはたらき負の仕事をするため、減少した力学的エネルギーの分だけ摩擦熱（熱エネルギー）が発生します。"
+            },
+            {
+              "question": "なめらかな斜面上を物体がすべり降りるとき、斜面からの垂直抗力がはたらいているため力学的エネルギーは保存されない。",
+              "answer": false,
+              "explanation": "×（誤り）です。垂直抗力は物体の移動方向と常に垂直で仕事をしない（0 J）ため、重力のみが仕事をする場合と同様に力学的エネルギーは保存されます。"
+            },
+            {
+              "question": "あらい水平面上をすべる物体に動摩擦力がはたらく場合でも、物体が水平に動いて位置エネルギーが変化しなければ力学的エネルギーは保存される。",
+              "answer": false,
+              "explanation": "×（誤り）です。動摩擦力は「非保存力」であり負の仕事をするため、その仕事の分だけ運動エネルギー（＝力学的エネルギー）が減少します。"
+            }
+          ]
+        }
+      ],
+      "heat": [
+        {
+          "id": "h4_1",
+          "subTag": "第4章｜温度と熱・熱運動",
+          "variants": [
+            {
+              "question": "原子や分子の熱運動がほぼ停止する限界の低温（-273.15℃、約 -273℃）を絶対零度といい、セルシウス温度 t〔℃〕と絶対温度 T〔K〕の間には「T ＝ t + 273」の関係がある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。温度の「変化量（1℃の変化と 1 K の変化）」は等しくなります（ΔT = Δt）。"
+            },
+            {
+              "question": "高温の物体と低温の物体を接触させると、高温の物体から低温の物体へ熱が移動し、やがて両者の温度が等しくなる状態（熱平衡）になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。熱は物質そのものではなく、熱運動のエネルギーが移動する形態（単位は J）です。"
+            },
+            {
+              "question": "セルシウス温度 27℃ を絶対温度で表すと 246 K であり、温度が 10℃ 上昇すると絶対温度は 283 K 上昇する。",
+              "answer": false,
+              "explanation": "×（誤り）です。27℃ は 27 + 273 = 300 K です。また、温度の目盛り幅は同じなので、10℃ 上昇すると絶対温度も「10 K 上昇」します。"
+            },
+            {
+              "question": "熱平衡に達した2つの物体は、それぞれの物体がもつ「熱エネルギーの総量」が必ず等しくなっている。",
+              "answer": false,
+              "explanation": "×（誤り）です。熱平衡で等しくなるのは「温度（分子1個あたりの平均運動エネルギー）」であり、物体の質量や比熱が異なれば内部エネルギーの総量は異なります。"
+            }
+          ]
+        },
+        {
+          "id": "h4_2",
+          "subTag": "第4章｜熱容量と比熱",
+          "variants": [
+            {
+              "question": "物質 1 g の温度を 1 K（1℃）上げるのに必要な熱量を「比熱 c〔J/(g·K)〕」といい、質量 m〔g〕の物体の熱容量 C〔J/K〕は「C ＝ mc」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。比熱が小さい物質ほど少ない熱量で温度が大きく変化し、「温まりやすく冷めやすい」性質をもちます。"
+            },
+            {
+              "question": "外部と熱の出入りがない容器の中で高温の物体と低温の物体を混ぜたとき、「高温の物体が失った熱量 ＝ 低温の物体が得た熱量」（熱量保存の法則）が成り立つ。",
+              "answer": true,
+              "explanation": "〇（正しい）です。温度変化 ΔT が正になるように、高温側は (t<sub>高</sub> − t<sub>平</sub>)、低温側は (t<sub>平</sub> − t<sub>低</sub>) として立式します。"
+            },
+            {
+              "question": "比熱が大きい物質ほど少ない熱量で温度が上がりやすく、したがって「温まりやすく冷めやすい」性質をもつ。",
+              "answer": false,
+              "explanation": "×（誤り）です。比熱は「1 g を 1 K 上げるのに必要な熱量」なので、比熱が大きい（水など）ほど多くの熱を必要とし、「温まりにくく冷めにくい」性質をもちます。"
+            },
+            {
+              "question": "同じ材質（同じ比熱）でできた鉄球 A（質量 100 g）と鉄球 B（質量 200 g）では、比熱も熱容量もまったく同じ値になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。「比熱 c」は物質固有の値なので同じですが、「熱容量 C = mc」は質量に比例するため、質量 2 倍の B の熱容量は A の 2 倍になります。"
+            }
+          ]
+        },
+        {
+          "id": "h4_3",
+          "subTag": "第4章｜物質の三態と潜熱",
+          "variants": [
+            {
+              "question": "1 g の固体が融点で液体に変わるときに吸収する熱量を「融解熱」、1 g の液体が沸点で気体に変わるときに吸収する熱量を「蒸発熱」といい、これらをまとめて「潜熱」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。潜熱は温度変化ではなく、粒子どうしの結びつき（分子間力）を振り切るための位置エネルギーの増加に使われます。"
+            },
+            {
+              "question": "0℃ の氷を一定の割合で加熱し続けると、氷がすべて融けて水になるまでは加えた熱がすべて融解熱（潜熱）として使われるため、温度は 0℃ のまま一定に保たれる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。沸点（1気圧の水なら 100℃）で水が沸騰している間も同様に、すべて水蒸気になるまで温度は一定です。"
+            },
+            {
+              "question": "氷が融解している間や水が沸騰している間は、外部から熱を加え続けていても物体はまったく熱量を吸収していないため、温度が上がらない。",
+              "answer": false,
+              "explanation": "×（誤り）です。熱量（潜熱）は確かに吸収していますが、それが粒子の熱運動（温度上昇）ではなく状態変化（分子間力を引き離すこと）に使われるため温度が一定に保たれます。"
+            },
+            {
+              "question": "水蒸気が凝縮して水になるときや、水が凝固して氷になるときは、周囲から潜熱を吸収するため周囲の温度が下がる。",
+              "answer": false,
+              "explanation": "×（誤り）です。液体→固体（凝固）や気体→液体（凝縮）では、逆に潜熱を周囲に「放出」するため、周囲の温度は上がります。"
+            }
+          ]
+        },
+        {
+          "id": "h4_4",
+          "subTag": "第4章｜熱膨張と気体の圧力",
+          "variants": [
+            {
+              "question": "多くの物質は温度が上がると熱運動が激しくなり粒子間の平均距離が広がるため体積が膨張し、これを「熱膨張」という（レールや橋の継ぎ目などに隙間を設ける理由）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ただし水は例外的に 0℃〜4℃ の間では温度が上がると収縮し、4℃ で密度が最大になります。"
+            },
+            {
+              "question": "単位面積あたりに垂直にはたらく力の大きさを「圧力 p〔Pa〕」といい、面積 S〔m<sup>2</sup>〕の面に垂直に力 F〔N〕がはたらくとき「p ＝ F / S」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。1 Pa = 1 N/m<sup>2</sup> であり、1気圧（1 atm）は約 1.013 × 10<sup>5</sup> Pa（＝ 1013 hPa）です。"
+            },
+            {
+              "question": "水は他の液体と同様に、0℃ から 100℃ まで温度が上がるにつれて常に単調に体積が膨張し、0℃ のとき密度が最も大きい。",
+              "answer": false,
+              "explanation": "×（誤り）です。水は水素結合の影響により、0℃ から 4℃ にかけては逆に体積が「収縮」し、「4℃ で密度が最大」になります（そのため氷は水に浮きます）。"
+            },
+            {
+              "question": "同じ大きさの力 F で床を押すとき、接地面積 S が大きいほど床にかかる圧力 p は大きくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。p = F / S より、同じ力なら接地面積 S が「小さい」ほど圧力 p は大きくなります（画びょうやスキー板の原理）。"
+            }
+          ]
+        },
+        {
+          "id": "h4_5",
+          "subTag": "第4章｜内部エネルギーと熱力学第1法則",
+          "variants": [
+            {
+              "question": "熱力学第1法則「ΔU ＝ Q + W」において、ΔU は内部エネルギーの増加量、Q は気体が吸収した熱量、W は気体が外部からされた仕事を表す。",
+              "answer": true,
+              "explanation": "〇（正しい）です。この式は熱や仕事を含めた「エネルギー保存の法則」を表しています。"
+            },
+            {
+              "question": "ピストン付きの容器に閉じ込めた気体を外部と熱のやりとりなく素早く圧縮する（断熱圧縮）と、外部から正の仕事 W をされるため内部エネルギーが増加し、気体の温度が上昇する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。Q = 0 で W ＞ 0 なので ΔU = W ＞ 0 となり温度が上がります（自転車の空気入れの筒が熱くなる現象など）。"
+            },
+            {
+              "question": "気体が外部に向かって膨張して外部に仕事をした場合、気体が外部からされた仕事 W は正の値（W ＞ 0）になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。気体が外部に仕事をした場合、エネルギーを失うため、外部から「された仕事 W」は「負の値（W ＜ 0）」になります。"
+            },
+            {
+              "question": "外部と熱のやりとりがない状態で気体が急激に膨張（断熱膨張）すると、気体の内部エネルギーが増加して温度が上昇する。",
+              "answer": false,
+              "explanation": "×（誤り）です。断熱膨張（Q = 0）では気体が外部に仕事をするため W ＜ 0 となり、ΔU = W ＜ 0 となって「内部エネルギーが減少し温度が下がります」（雲ができる原理）。"
+            }
+          ]
+        },
+        {
+          "id": "h4_6",
+          "subTag": "第4章｜不可逆変化と熱機関の熱効率",
+          "variants": [
+            {
+              "question": "自然現象において、一方の向きには自発的に進むが逆向きには自発的に戻らない変化を「不可逆変化」といい、高温から低温への熱移動や摩擦熱の発生はその代表例である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。全体としてはエネルギー保存則が成り立っていても、熱エネルギーをすべて元の力学的エネルギーに戻すことはできません。"
+            },
+            {
+              "question": "熱機関が高温熱源から吸収した熱量を Q<sub>1</sub>、低温熱源へ放出した熱量を Q<sub>2</sub> とすると、正味の仕事は W ＝ Q<sub>1</sub> − Q<sub>2</sub> であり、熱効率 e は「e ＝ W / Q<sub>1</sub> ＝ (Q<sub>1</sub> − Q<sub>2</sub>) / Q<sub>1</sub>」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。熱効率 e は必ず 0 ＜ e ＜ 1 の範囲をとり、1（100%）になる熱機関は作れません。"
+            },
+            {
+              "question": "熱効率 e ＝ 1（100%）の熱機関を理論上つくることは可能であり、吸収した熱量 Q<sub>1</sub> をすべて仕事 W に変えることができる。",
+              "answer": false,
+              "explanation": "×（誤り）です。熱機関は必ず一部の熱量 Q<sub>2</sub>（＞ 0）を低温熱源へ放出する必要があり、熱効率 e は必ず「1 未満（e ＜ 1）」になります。"
+            },
+            {
+              "question": "摩擦のない振り子の運動や、密閉容器内での熱の移動（高温から低温へ）は、いずれも元に戻る「可逆変化」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。理想的な摩擦のない振り子は可逆変化ですが、高温から低温へ熱が移動して均一になる現象は自発的に元に戻らない「不可逆変化」です。"
+            }
+          ]
+        }
+      ],
+      "wave": [
+        {
+          "id": "w5_1",
+          "subTag": "第5章｜波の要素と基本式",
+          "variants": [
+            {
+              "question": "波の周期 T〔s〕と振動数 f〔Hz〕の間には「T ＝ 1 / f」の関係があり、波の速さ v〔m/s〕は波長 λ〔m〕を用いて「v ＝ fλ ＝ λ / T」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。振動数 f は「1秒間に振動する回数」、周期 T は「1回振動するのにかかる時間」です。"
+            },
+            {
+              "question": "波が伝わるとき、その場所の媒質はその場で振動しているだけであり、波の進行方向へ媒質そのものが運ばれていくわけではない。",
+              "answer": true,
+              "explanation": "〇（正しい）です。水面波の上に浮いたコルクが波と一緒に流されず、その場で上下に振動するだけなのがその証拠です。"
+            },
+            {
+              "question": "正弦波の山から谷までの高さが 10 cm であるとき、この波の「振幅」は 10 cm である。",
+              "answer": false,
+              "explanation": "×（誤り）です。振幅は「振動の中心から山（または谷）までの距離」なので、山から谷までの距離（10 cm）の半分である「5.0 cm」です。"
+            },
+            {
+              "question": "波源の振動数を 2 倍にすると、同じ媒質中を伝わる波の速さも 2 倍になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。波の速さ v は「媒質の種類や状態」だけで決まり、振動数 f を 2 倍にしても速さ v は変わらず、波長 λ が半分（1/2倍）になります。"
+            }
+          ]
+        },
+        {
+          "id": "w5_2",
+          "subTag": "第5章｜横波と縦波（疎密波）",
+          "variants": [
+            {
+              "question": "媒質の振動方向が波の進行方向と垂直な波を「横波」、媒質の振動方向が波の進行方向と平行な波を「縦波（疎密波）」といい、音波は代表的な縦波である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。横波は山と谷が交互に並び、縦波は媒質が混み合った「密部」とまばらな「疎部」が交互に並びます。"
+            },
+            {
+              "question": "縦波の変位を正の向き（進行方向）を山、負の向きを谷として横波のように表示したグラフでは、グラフが右下がりで x 軸を横切る点が「最も密な点」、右上がりで横切る点が「最も疎な点」になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。密部の左側では右向き（正）に変位し、右側では左向き（負）に変位して集まってくるため、グラフは「右下がり」になります。"
+            },
+            {
+              "question": "縦波を横波のように表示した y-x グラフにおいて、グラフの「山」の位置が最も密な点、「谷」の位置が最も疎な点に対応する。",
+              "answer": false,
+              "explanation": "×（誤り）です。山や谷の位置は変位が最大で媒質が折り返す点であり、密部・疎部は変位が 0（x 軸との交点）の「右下がり＝密、右上がり＝疎」の位置になります。"
+            },
+            {
+              "question": "空気中を伝わる音波や、水面を伝わる水面波は、いずれも典型的な「横波」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。空気中を伝わる音波は「縦波（疎密波）」です（地震の P波も縦波、S波と電磁波は横波です）。"
+            }
+          ]
+        },
+        {
+          "id": "w5_3",
+          "subTag": "第5章｜波の独立性と重ね合わせ・定常波",
+          "variants": [
+            {
+              "question": "2つの波が出会うと、その点の合成波の変位はそれぞれの波の変位の和（y ＝ y<sub>1</sub> + y<sub>2</sub>）になり、通り過ぎた後は互いの波形や速さに影響を与えずに進む（波の独立性）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。これが「重ね合わせの原理」と「波の独立性」です。"
+            },
+            {
+              "question": "同じ振幅・同じ波長・同じ速さの2つの正弦波が逆向きに進んで重なり合うと、波形が進まずその場で振動する「定常波」が生じ、隣り合う腹と腹（または節と節）の間隔はもとの波の「半波長（λ / 2）」になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。定常波の「腹」の振幅はもとの波の 2 倍になり、「節」はまったく振動しません。"
+            },
+            {
+              "question": "定常波において、隣り合う「腹」と「腹」の間隔はもとの進行波の 1 波長 λ に等しく、腹の振幅はもとの波の振幅と同じである。",
+              "answer": false,
+              "explanation": "×（誤り）です。隣り合う腹と腹（節と節）の間隔は「半波長 λ/2」（腹と節の間隔は λ/4）であり、腹の振幅はもとの波の「2 倍」になります。"
+            },
+            {
+              "question": "2つのパルス波が正面衝突して重なり合ったあと、それぞれの波は跳ね返されて進行方向が逆向きになる。",
+              "answer": false,
+              "explanation": "×（誤り）です。波の独立性により、2つの波は互いに何の影響も受けず、そのまま「すれ違って通り過ぎて」いきます。"
+            }
+          ]
+        },
+        {
+          "id": "w5_4",
+          "subTag": "第5章｜波の反射（自由端反射と固定端反射）",
+          "variants": [
+            {
+              "question": "壁や端が自由に振動できる「自由端反射」では位相がずれず山は山のまま反射するが、端が固定されている「固定端反射」では位相が π（半波長分）ずれて山は谷になって反射する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。反射波の作図では、まず壁を越えてそのまま進んだ仮想の波を描き、自由端なら線対称に折り返し、固定端ならさらに上下を反転させます。"
+            },
+            {
+              "question": "連続した正弦波が反射して入射波と反射波が重なり定常波ができるとき、自由端は必ず定常波の「腹」になり、固定端は必ず定常波の「節」になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。自由に動ける端が「腹」、動かないように固定された端が「節」になると覚えると自然です。"
+            },
+            {
+              "question": "「固定端反射」では、入射波の山が壁にぶつかると位相は変化せず、そのまま山の形で反射して戻ってくる。",
+              "answer": false,
+              "explanation": "×（誤り）です。固定端では端が動かないように壁から逆向きの力を受けるため、位相が π ずれて「山は谷、谷は山」に上下反転して反射します。"
+            },
+            {
+              "question": "ロープの一端を壁にしっかり結びつけて（固定端）連続波を送ると、壁の結び目の位置には最も大きく振動する定常波の「腹」ができる。",
+              "answer": false,
+              "explanation": "×（誤り）です。結び目（固定端）は動くことができないため、定常波の「節」になります。"
+            }
+          ]
+        },
+        {
+          "id": "w6_1",
+          "subTag": "第6章｜音の三要素と音速",
+          "variants": [
+            {
+              "question": "音の三要素において、音の大きさは「振幅」、音の高さは「振動数」、音色は「波形」によって決まる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。振動数が大きい（波長が短い）ほど高い音になり、振幅が大きいほど大きな音になります。"
+            },
+            {
+              "question": "空気中を伝わる音の速さ（音速 V）は気温 t〔℃〕が高いほど速くなり、1気圧の乾燥空気中では「V ≒ 331.5 + 0.6t〔m/s〕」と近似できる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。0℃ で約 331.5 m/s、15℃ で約 340.5 m/s となり、また一般に気体よりも液体、液体よりも固体中の方が音速は速くなります。"
+            },
+            {
+              "question": "同じ楽器で「高い音」と「低い音」を同じ大きさで出したとき、高い音の方が低い音よりも空気中を伝わる音速が速い。",
+              "answer": false,
+              "explanation": "×（誤り）です。同じ気温の空気中であれば、音の高さ（振動数）や大きさ（振幅）に関わらず「音速は一定」です。"
+            },
+            {
+              "question": "音の三要素のうち、音の高さは音波の「振幅」によって決まり、音の大きさは音波の「振動数」によって決まる。",
+              "answer": false,
+              "explanation": "×（誤り）です。対応が逆です。音の高さは「振動数（波長）」、音の大きさは「振幅」によって決まります。"
+            }
+          ]
+        },
+        {
+          "id": "w6_2",
+          "subTag": "第6章｜うなりと共振・共鳴",
+          "variants": [
+            {
+              "question": "振動数がわずかに異なる2つの音（f<sub>1</sub> と f<sub>2</sub>）を同時に鳴らすと、音が周期的に強弱をくり返す「うなり」が聞こえ、1秒あたりのうなりの回数は「f ＝ |f<sub>1</sub> − f<sub>2</sub>|」となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。例えば 440 Hz と 443 Hz のおんさを同時に鳴らすと、1秒間に |440 - 443| = 3 回のうなりが聞こえます。"
+            },
+            {
+              "question": "物体がもつ固有振動数と同じ振動数の振動を外部から与えると、物体が激しく振動し始める現象を「共振（音の場合は共鳴）」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。同じ固有振動数のおんさの一方を叩くと、離れたもう一方のおんさも鳴り出すのは音の共鳴の例です。"
+            },
+            {
+              "question": "振動数 440 Hz のおんさと 444 Hz のおんさを同時に鳴らしたとき、うなりの周期は 4.0 秒である。",
+              "answer": false,
+              "explanation": "×（誤り）です。1秒あたりのうなりの回数は |440 - 444| = 4 回なので、うなり1回あたりの時間（周期）は 1 / 4 =「0.25 秒」です。"
+            },
+            {
+              "question": "2つのおんさを同時に鳴らしたとき、1秒間に 2 回のうなりが聞こえたならば、一方の振動数が 440 Hz のとき他方の振動数は必ず 442 Hz に決まる。",
+              "answer": false,
+              "explanation": "×（誤り）です。|440 - f<sub>2</sub>| = 2 より、他方の振動数は「442 Hz または 438 Hz」の2通りの可能性があります。"
+            }
+          ]
+        },
+        {
+          "id": "w6_3",
+          "subTag": "第6章｜弦の固有振動",
+          "variants": [
+            {
+              "question": "長さ l の弦の両端を固定して振動させるとき、定常波の腹が 1 個の基本振動の波長は「λ<sub>1</sub> ＝ 2l」であり、腹が m 個の m 倍振動の振動数 f<sub>m</sub> は基本振動数 f<sub>1</sub> の m 倍（f<sub>m</sub> ＝ mf<sub>1</sub>）になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。両端が節になるため、弦の長さ l の中に半波長（λ/2）が整数個入る条件から λ<sub>m</sub> = 2l/m となります。"
+            },
+            {
+              "question": "同じ材質の弦では、弦を「短くする」「細くする」「強く張る（張力を大きくする）」ほど、弦を伝わる波の速さが大きくなり高い音が出る。",
+              "answer": true,
+              "explanation": "〇（正しい）です。弦を伝わる横波の速さは v = √(S/ρ)（S：張力、ρ：線密度）で表されるため、強く張るほど・細いほど速くなり振動数が上がります。"
+            },
+            {
+              "question": "長さ l の弦にできる基本振動（腹が 1 個）の波長は、弦の長さと同じ「l」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。両端が節で中央が腹となる波形は半波長（λ/2）分に相当するため、基本振動の波長は「2l」です。"
+            },
+            {
+              "question": "ギターやバイオリンの弦の張力を弱くしてゆるめると、弦を伝わる波の速さが大きくなり、より高い音が出るようになる。",
+              "answer": false,
+              "explanation": "×（誤り）です。弦をゆるめる（張力を小さくする）と波の速さが遅くなり、振動数が小さくなるため「低い音」になります。"
+            }
+          ]
+        },
+        {
+          "id": "w6_4",
+          "subTag": "第6章｜気柱の固有振動（閉管と開管）",
+          "variants": [
+            {
+              "question": "一端が閉じた「閉管」では、閉口端が定常波の「節」、開口端が「腹」となり、基本振動の波長は「λ<sub>1</sub> ＝ 4l」で、奇数倍振動（f<sub>1</sub>, 3f<sub>1</sub>, 5f<sub>1</sub>, …）のみが生じる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。閉管には偶数倍の固有振動は存在せず、2番目に低い音は基本振動数の「3倍振動」になります。"
+            },
+            {
+              "question": "両端が開いた「開管」では、両方の開口端がいずれも定常波の「腹」となり、基本振動の波長は「λ<sub>1</sub> ＝ 2l」で、すべての整数倍振動（f<sub>1</sub>, 2f<sub>1</sub>, 3f<sub>1</sub>, …）が生じる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。なお、実際の気柱では定常波の腹は管口よりわずかに外側（開口端補正 Δl）にできます。"
+            },
+            {
+              "question": "長さ l の閉管（一端が閉じた管）に生じる基本振動の波長は 2l であり、次に高い固有振動数は基本振動数の 2 倍（2倍振動）である。",
+              "answer": false,
+              "explanation": "×（誤り）です。閉管の基本振動の波長は「4l」であり、次に高い固有振動数は奇数倍の「3倍振動（3f<sub>1</sub>）」です。"
+            },
+            {
+              "question": "気柱の共鳴実験において、定常波の「腹」の位置は管の端（管口）と完全に一致するため、開口端補正を考慮する必要はない。",
+              "answer": false,
+              "explanation": "×（誤り）です。実際の気柱では、定常波の腹は管口よりも少しだけ外側にずれた位置にできるため、そのずれを「開口端補正」として考慮します。"
+            }
+          ]
+        }
+      ],
+      "electricity": [
+        {
+          "id": "e7_1",
+          "subTag": "第7章｜静電気と帯電・導体と不導体",
+          "variants": [
+            {
+              "question": "2種類の不導体を摩擦して帯電するのは、一方の物体から他方の物体へ負の電荷をもつ「電子」が移動するためであり、陽子（原子核）が移動するわけではない。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電子を失った物体は正に帯電し、電子を受け取った物体は負に帯電し、電気量の総和は保存されます。"
+            },
+            {
+              "question": "金属などの「導体」に帯電体を近づけると自由電子が移動して静電気が生じる「静電誘導」が起こり、ガラスなどの「不導体（誘電体）」に近づけると原子や分子内の電荷がかたよる「誘電分極」が起こる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。導体には自由に動ける「自由電子」が多数存在し、不導体には自由電子がほとんど存在しないため、現象のしくみが異なります。"
+            },
+            {
+              "question": "ガラス棒を絹布でこするとガラス棒が正に帯電するのは、絹布からガラス棒へ正の電荷をもつ陽子が移動するからである。",
+              "answer": false,
+              "explanation": "×（誤り）です。陽子は原子核内に固定されており移動しません。ガラス棒から絹布へ「負の電荷をもつ電子」が移動することで、ガラス棒が正に帯電します。"
+            },
+            {
+              "question": "不導体（絶縁体）に帯電体を近づけたときに、不導体内部の自由電子が物体全体を大きく移動する現象を「静電誘導」という。",
+              "answer": false,
+              "explanation": "×（誤り）です。不導体には自由電子がないため静電誘導は起こらず、個々の分子内で正負の電荷がわずかにずれる「誘電分極」が起こります。"
+            }
+          ]
+        },
+        {
+          "id": "e7_2",
+          "subTag": "第7章｜電流と電気抵抗・オームの法則",
+          "variants": [
+            {
+              "question": "電流の向きは「正の電荷が移動する向き」と定められているため、金属導線中を流れる自由電子の移動する向きとは「逆向き」になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。電流 I〔A〕は1秒間に断面を通過する電気量 q〔C〕で定義され、「I ＝ q / t」が成り立ちます。"
+            },
+            {
+              "question": "抵抗 R<sub>1</sub>, R<sub>2</sub> を「直列」につないだときの合成抵抗は R ＝ R<sub>1</sub> + R<sub>2</sub> となり、「並列」につないだときの合成抵抗は 1/R ＝ 1/R<sub>1</sub> + 1/R<sub>2</sub>（もとの各抵抗より小さくなる）である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。直列接続ではどこでも「電流」が等しく、並列接続では各抵抗にかかる「電圧」が等しくなります。"
+            },
+            {
+              "question": "金属導線に電流が流れているとき、導線中の自由電子は電流の向きと同じ向き（電源の正極から負極へ向かう向き）に移動している。",
+              "answer": false,
+              "explanation": "×（誤り）です。自由電子は負の電荷をもつため、電流の向きとは「逆向き（電源の負極から正極へ向かう向き）」に移動します。"
+            },
+            {
+              "question": "2つの抵抗を並列につなぐと、電気の通り道が増えるため、合成抵抗はもとのどの抵抗よりも大きくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。並列につなぐと通り道が広がって電流が流れやすくなるため、合成抵抗は「もとのどの抵抗よりも小さく」なります。"
+            }
+          ]
+        },
+        {
+          "id": "e7_3",
+          "subTag": "第7章｜抵抗率と温度変化",
+          "variants": [
+            {
+              "question": "一様な導線の電気抵抗 R〔Ω〕は、長さ l〔m〕に比例し、断面積 S〔m<sup>2</sup>〕に反比例するため、抵抗率 ρ〔Ω·m〕を用いて「R ＝ ρ (l / S)」で表される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。長さが 2 倍になると抵抗は 2 倍になり、断面積が 2 倍になると抵抗は半分になります。"
+            },
+            {
+              "question": "一般に、銅や鉄などの「金属」は温度が上がると陽イオンの熱運動が激しくなり自由電子の移動を妨げるため、電気抵抗（抵抗率）が大きくなる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。逆にケイ素（シリコン）などの「半導体」は、温度が上がると電流の担い手となる電子が増えて抵抗率が小さくなります。"
+            },
+            {
+              "question": "同じ材質の導線で、長さを 2 倍にし、直径（太さ）も 2 倍にすると、電気抵抗はもとの 2 倍になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。直径が 2 倍になると断面積 S は 2<sup>2</sup> = 4 倍になるため、抵抗は 2 / 4 ＝「1/2 倍（半分）」になります。"
+            },
+            {
+              "question": "金属導線も半導体も、温度が高くなるほど電気抵抗は常に小さくなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。金属は温度が高いほど抵抗が「大きく」なり、半導体は温度が高いほど抵抗が「小さく」なります。"
+            }
+          ]
+        },
+        {
+          "id": "e7_4",
+          "subTag": "第7章｜ジュールの法則と電力・電力量",
+          "variants": [
+            {
+              "question": "抵抗 R〔Ω〕に電圧 V〔V〕をかけて電流 I〔A〕を流したときの消費電力 P〔W〕は「P ＝ IV ＝ I<sup>2</sup>R ＝ V<sup>2</sup> / R」で表され、電力量 W〔J〕は「W ＝ Pt ＝ IVt」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。1 W = 1 J/s なので、1 kWh（キロワット時）は 1000 W × 3600 s ＝ 3.6 × 10<sup>6</sup> J に相当します。"
+            },
+            {
+              "question": "同じ電圧 V の電源に異なる抵抗を並列につないだ場合、P ＝ V<sup>2</sup> / R より、抵抗値が「小さい」抵抗ほど大きな電力を消費する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、直列につないだ場合は電流 I が共通なので P = I<sup>2</sup>R より、抵抗値が「大きい」方ほど大きな電力を消費します。"
+            },
+            {
+              "question": "100 V 用・500 W の電熱器を 100 V の電源につないで 1 分間使用したとき、消費される電力量は 500 × 1 ＝ 500 J である。",
+              "answer": false,
+              "explanation": "×（誤り）です。電力量 W = Pt の時間 t は「秒〔s〕」で計算するため、1 分 = 60 秒より 500 × 60 ＝「3.0 × 10<sup>4</sup> J」となります。"
+            },
+            {
+              "question": "家庭用コンセント（100 V）に「100 V - 100 W」の電球と「100 V - 50 W」の電球を並列につないだとき、電気抵抗が大きいのは「100 V - 100 W」の電球である。",
+              "answer": false,
+              "explanation": "×（誤り）です。R = V<sup>2</sup> / P より、同じ電圧では消費電力が大きいほど抵抗が小さいため、「100 V - 50 W」の方が抵抗が大きくなります（100 W は 100 Ω、50 W は 200 Ω）。"
+            }
+          ]
+        },
+        {
+          "id": "e8_1",
+          "subTag": "第8章｜電流がつくる磁場と電磁力",
+          "variants": [
+            {
+              "question": "直線電流がつくる磁場の向きは「右ねじの法則」に従い、電流の向きに右ねじを進めるときのねじの回転の向きと一致する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。円形電流やソレノイド（コイル）の場合は、4本の指を電流の向きに合わせると親指が磁場（N極）の向きを示します。"
+            },
+            {
+              "question": "磁場中の導線に電流が流れるときに受ける力の向きは「フレミングの左手の法則」で決まり、平行に置かれた2本の導線に「同じ向き」の電流を流すと互いに引き合う（引力）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。同じ向きの平行電流どうしは引力、逆向きの平行電流どうしは斥力がはたらきます。"
+            },
+            {
+              "question": "磁場の向きと平行（同じ向きまたは真逆の向き）に導線を置いて電流を流すと、導線は最も大きな電磁力を受ける。",
+              "answer": false,
+              "explanation": "×（誤り）です。電流と磁場が平行のときは力がはたらかず（0 N）、電流と磁場が「垂直」のときに最も大きな力を受けます。"
+            },
+            {
+              "question": "平行に並べた2本の導線に「同じ向き」の電流を流すと、2本の導線の間には互いに遠ざけ合う向き（斥力）の力がはたらく。",
+              "answer": false,
+              "explanation": "×（誤り）です。右ねじの法則とフレミングの左手の法則を適用すると、同じ向きの平行電流どうしは「引き合う（引力）」ことがわかります。"
+            }
+          ]
+        },
+        {
+          "id": "e8_2",
+          "subTag": "第8章｜電磁誘導とレンツの法則",
+          "variants": [
+            {
+              "question": "コイルを貫く磁場（磁束）が変化するとき、その「変化を妨げる向き」に磁場をつくるような誘導電流が流れる法則を「レンツの法則」という。",
+              "answer": true,
+              "explanation": "〇（正しい）です。磁石を近づければ反発する向きに、遠ざければ引き止める向きにコイルが磁場をつくります。"
+            },
+            {
+              "question": "電磁誘導によって生じる誘導起電力の大きさは、コイルを貫く磁束の時間変化の割合（速さ）とコイルの巻き数に比例する（ファラデーの電磁誘導の法則）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。強い磁石を使う、磁石を素早く動かす、コイルの巻き数を増やすほど誘導起電力は大きくなります。"
+            },
+            {
+              "question": "コイルの中に棒磁石を入れたまま完全に静止させておくと、強い磁場がコイルを貫いているため大きな誘導電流が流れ続ける。",
+              "answer": false,
+              "explanation": "×（誤り）です。誘導電流が流れるのはコイルを貫く磁場が「変化している間」だけであり、磁石が静止していると磁場の変化がないため誘導電流は 0 です。"
+            },
+            {
+              "question": "コイルに棒磁石の N極 を近づけると、コイルは磁石をさらに引き寄せるために磁石側の端を S極 にするような誘導電流を流す。",
+              "answer": false,
+              "explanation": "×（誤り）です。レンツの法則により磁場の増加を妨げる向きに電流が流れるため、N極を近づけると反発するためにコイルの端は「N極」になります。"
+            }
+          ]
+        },
+        {
+          "id": "e8_3",
+          "subTag": "第8章｜交流の発生と変圧器・送電",
+          "variants": [
+            {
+              "question": "時間とともに電流の向きと大きさが周期的に変化する電流を「交流」といい、日本の商用電源の周波数は東日本で 50 Hz、西日本で 60 Hz である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。交流の電圧や電流の大きさは、同じ電力を消費する直流の値に換算した「実効値（最大値の 1/√2 倍）」で表すのが一般的です。"
+            },
+            {
+              "question": "変圧器（トランス）は電磁誘導を利用して交流の電圧を変える装置であり、理想的な変圧器では1次コイルと2次コイルの電圧比は巻数比に等しい（V<sub>1</sub> : V<sub>2</sub> ＝ N<sub>1</sub> : N<sub>2</sub>）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。なお、変圧器は磁束の変化を利用するため、交流の電圧は変えられますが直流の電圧は変えられません。"
+            },
+            {
+              "question": "発電所から消費地へ同じ電力を送電するとき、送電電圧を 10 倍に高くすると、送電線でのジュール熱による電力損失は 1 / 100 に減少する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。送電電力 P = IV が一定なら、電圧 V を n 倍にすると電流 I は 1/n になり、損失電力 I<sup>2</sup>R は 1/n<sup>2</sup> になります。"
+            },
+            {
+              "question": "変圧器（トランス）に直流電源をつなぐと、1次コイルと2次コイルの巻数比に応じて直流の電圧を自由に上げたり下げたりできる。",
+              "answer": false,
+              "explanation": "×（誤り）です。一定の直流では磁束が変化せず電磁誘導が起こらないため、変圧器は「交流」にしか使えません。"
+            }
+          ]
+        },
+        {
+          "id": "e8_4",
+          "subTag": "第8章｜電磁波の種類と性質",
+          "variants": [
+            {
+              "question": "電磁波は電場と磁場の振動が互いに垂直に保たれながら進む「横波」であり、真空中では波長や振動数によらずすべて光速 c（約 3.0 × 10<sup>8</sup> m/s）で伝わる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。波の基本式 c = fλ が成り立つため、波長 λ が短い電磁波ほど振動数 f は大きくなります。"
+            },
+            {
+              "question": "電磁波を波長の長い順（振動数の小さい順）に並べると、「電波 ＞ 赤外線 ＞ 可視光線 ＞ 紫外線 ＞ X線 ＞ γ線」の順になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。波長が短い（振動数が大きい）紫外線・X線・γ線ほどエネルギーが大きく、透過力や電離作用が強くなります。"
+            },
+            {
+              "question": "X線や γ線は電波や赤外線よりも波長が長いため、人体や物質を透過する力が非常に強い。",
+              "answer": false,
+              "explanation": "×（誤り）です。X線や γ線は電磁波の中で最も「波長が短く（振動数が大きく）」エネルギーが高いため強い透過力をもちます。"
+            },
+            {
+              "question": "電磁波は空気や水などの媒質がない真空中では伝わることができず、また音波と同じ「縦波」である。",
+              "answer": false,
+              "explanation": "×（誤り）です。電磁波は媒質がなくても真空中を光速で伝わる「横波」です（太陽の光が宇宙空間を通って地球に届くのがその例です）。"
+            }
+          ]
+        },
+        {
+          "id": "e9_1",
+          "subTag": "第9章｜原子核と放射線",
+          "variants": [
+            {
+              "question": "主な放射線のうち、α線はヘリウム原子核（正電荷）、β線は高速の電子（負電荷）の流れであり、γ線は波長が極めて短い電磁波（電荷なし）である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。そのため、磁場や電場を通すと α線と β線は互いに逆向きに曲げられ、γ線は直進します。"
+            },
+            {
+              "question": "放射性同位体の原子核が崩壊して元の数の半分になるまでの時間を「半減期 T」といい、経過時間 t 後に残っている原子核の数はもとの (1/2)<sup>t/T</sup> 倍になる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。半減期はそれぞれの放射性同位体に固有の定数であり、温度や圧力、化学結合の状態を変えても変化しません。"
+            },
+            {
+              "question": "物質を通り抜ける力（透過力）は α線が最も強く、厚い鉛の板でも通過するが、γ線は紙1枚で簡単に遮蔽することができる。",
+              "answer": false,
+              "explanation": "×（誤り）です。大小が逆です。透過力は「γ線 ＞ β線 ＞ α線」の順であり、α線は紙1枚で止まり、γ線は厚い鉛やコンクリートが必要です（電離作用は逆に α線 が最大）。"
+            },
+            {
+              "question": "放射性同位体を加熱して高温にしたり、他の元素と化合させて化合物にしたりすると、崩壊が速まり半減期が短くなる。",
+              "answer": false,
+              "explanation": "×（誤り）です。半減期は原子核内部の性質だけで決まるため、温度・圧力・化学変化などの外部条件によって一切変わりません。"
+            }
+          ]
+        },
+        {
+          "id": "e9_2",
+          "subTag": "第9章｜エネルギーの変換と発電",
+          "variants": [
+            {
+              "question": "水力発電は水の「位置エネルギー」を運動エネルギーに変えて水車を回し発電し、火力・原子力・地熱発電はいずれも「熱エネルギー」で水を沸騰させて蒸気タービンを回し発電する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。太陽光発電は光エネルギーを半導体の性質（光電効果）を利用して直接電気エネルギーに変換します。"
+            },
+            {
+              "question": "エネルギーはさまざまな形態に姿を変えてもその総量は常に一定に保たれる（エネルギー保存の法則）が、利用する過程で一部が周囲へ逃げる熱エネルギーになるため、再び仕事に利用できるエネルギーは減少する。",
+              "answer": true,
+              "explanation": "〇（正しい）です。エネルギーの「総量」は保存されますが、エネルギーの「質（利用しやすさ）」は低下していくため、省エネルギーや効率的な利用が重要になります。"
+            },
+            {
+              "question": "原子力発電は、ウランなどの原子核が分裂するときに生じるエネルギーを、タービンを使わずに直接電気エネルギーに変換している。",
+              "answer": false,
+              "explanation": "×（誤り）です。原子力発電も火力発電と同様に、核分裂で発生した「熱エネルギー」で水を沸騰させ、高温・高圧の水蒸気でタービン（発電機）を回して発電しています。"
+            },
+            {
+              "question": "再生可能エネルギーである太陽光発電や風力発電は、天候や時間帯によって発電量が変動しないため、常に一定の電力を安定供給できる。",
+              "answer": false,
+              "explanation": "×（誤り）です。太陽光や風力は自然条件（日照や風況）に左右されて出力が変動しやすいという課題があり、蓄電池や他の電源との組み合わせが不可欠です。"
+            }
+          ]
+        }
+      ]
+    };
+
+    const CATEGORY_META = {
+      mechanics: {
+        name: '運動とエネルギー',
+        range: '第1章〜第3章',
+        barColor: 'bg-blue-600',
+        badgeClass: 'bg-blue-100 text-blue-700'
+      },
+      heat: {
+        name: '熱',
+        range: '第4章',
+        barColor: 'bg-orange-500',
+        badgeClass: 'bg-orange-100 text-orange-700'
+      },
+      wave: {
+        name: '波',
+        range: '第5章〜第6章',
+        barColor: 'bg-teal-500',
+        badgeClass: 'bg-teal-100 text-teal-700'
+      },
+      electricity: {
+        name: '電気とエネルギーの利用',
+        range: '第7章〜第9章',
+        barColor: 'bg-violet-500',
+        badgeClass: 'bg-violet-100 text-violet-700'
+      }
+    };
+
+    const UNIT_TITLES = {
+      1: '運動の表し方（速度・加速度・落体の運動）',
+      2: '運動の法則（力のつり合い・運動方程式・浮力）',
+      3: '仕事と力学的エネルギー（仕事率・エネルギー保存）',
+      4: '熱とエネルギー（比熱・状態変化・熱力学第1法則）',
+      5: '波の性質（横波と縦波・定常波・自由端と固定端）',
+      6: '音（音の三要素・うなり・弦と気柱の固有振動）',
+      7: '電気（静電気・オームの法則・抵抗率・電力）',
+      8: '磁場と交流・電磁波（電磁誘導・変圧器・電磁波）',
+      9: '物理学と社会（放射線・半減期・発電とエネルギー利用）'
+    };
+
+    const STORAGE_KEY = 'physquiz_basic_4cat_v1';
+    let progressData = {};
+    let questionLimit = 10;
+    let currentCategory = 'mechanics';
+    let currentTitle = '';
+    let sessionQuestions = [];
+    let currentIndex = 0;
+    let sessionResults = [];
+    let isAnimating = false;
+    let isFeedbackOpen = false;
+
+    function loadProgress() {
+      try {
+        const testKey = '__storage_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        progressData = raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        progressData = {};
+        const warn = document.getElementById('storage-warning');
+        if (warn) warn.classList.remove('hidden');
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progressData));
+      } catch (e) {}
+    }
+
+    function getAllThemes() {
+      const list = [];
+      Object.keys(QUESTION_BANK).forEach(cat => {
+        (QUESTION_BANK[cat] || []).forEach(theme => {
+          list.push({ ...theme, category: cat });
+        });
+      });
+      return list;
+    }
+
+    function getThemeStatus(id) {
+      const rec = progressData[id];
+      if (!rec || !rec.attempts) return 'unanswered';
+      return rec.lastCorrect ? 'mastered' : 'review';
+    }
+
+    function extractUnitNum(subTag) {
+      const m = subTag.match(/第(\d+)章/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showScreen(screenId) {
+      ['home-screen', 'quiz-screen', 'result-screen', 'analytics-screen'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+      });
+    }
+
+    function goHome() {
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      updateHomeStats();
+      showScreen('home-screen');
+    }
+
+    function setQuestionLimit(limit) {
+      questionLimit = limit;
+      document.querySelectorAll('.limit-btn').forEach(btn => {
+        const active = String(btn.dataset.limit) === String(limit);
+        btn.className = active
+          ? 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all bg-slate-800 text-white shadow-sm'
+          : 'limit-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition-all text-slate-600 hover:bg-white/70';
+      });
+      const label = limit === 'all' ? '全問' : `${limit}問`;
+      const mixTitle = document.getElementById('mix-btn-title');
+      if (mixTitle) {
+        mixTitle.textContent = `全範囲 ランダムミックス（${label}）`;
+      }
+    }
+
+    function updateHomeStats() {
+      const allThemes = getAllThemes();
+      const total = allThemes.length || 36;
+      let mastered = 0;
+      let review = 0;
+
+      allThemes.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+      });
+
+      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('home-mastered-count').textContent = mastered;
+      document.getElementById('home-total-count').textContent = total;
+      document.getElementById('home-mastered-rate').textContent = `${rate}%`;
+      document.getElementById('home-bar-mastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('home-bar-review').style.width = `${(review / total) * 100}%`;
+
+      const reviewBadge = document.getElementById('home-review-badge');
+      if (review > 0) {
+        reviewBadge.classList.remove('hidden');
+        document.getElementById('home-review-count').textContent = review;
+      } else {
+        reviewBadge.classList.add('hidden');
+      }
+
+      Object.keys(CATEGORY_META).forEach(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        const el = document.getElementById(`home-cat-rate-${cat}`);
+        if (el) el.textContent = `定着度 ${pct}%`;
+      });
+    }
+
+    function buildQuestionFromTheme(theme) {
+      const variants = theme.variants || [];
+      const prev = progressData[theme.id] || {};
+      const recent = Array.isArray(prev.recentVariants) ? prev.recentVariants : [];
+      let candidates = variants.map((_, idx) => idx).filter(idx => !recent.includes(idx));
+      if (candidates.length === 0) candidates = variants.map((_, idx) => idx);
+      const variantIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      const v = variants[variantIdx];
+
+      return {
+        themeId: theme.id,
+        variantIdx,
+        category: theme.category,
+        subTag: theme.subTag,
+        question: v.question,
+        answer: v.answer,
+        explanation: v.explanation
+      };
+    }
+
+    function startQuiz(category, customThemes = null, customTitle = null) {
+      currentCategory = category;
+      let pool = [];
+
+      if (customThemes) {
+        pool = customThemes;
+        currentTitle = customTitle || '演習モード';
+      } else if (category === 'mix') {
+        pool = getAllThemes();
+        currentTitle = '全範囲 ランダムミックス';
+      } else {
+        pool = (QUESTION_BANK[category] || []).map(t => ({ ...t, category }));
+        currentTitle = CATEGORY_META[category]?.name || '演習モード';
+      }
+
+      const shuffled = shuffle(pool);
+      const selected = (!customThemes && questionLimit !== 'all')
+        ? shuffled.slice(0, Number(questionLimit))
+        : shuffled;
+
+      sessionQuestions = selected.map(buildQuestionFromTheme);
+      currentIndex = 0;
+      sessionResults = [];
+      isFeedbackOpen = false;
+
+      document.getElementById('quiz-category-title').textContent = currentTitle;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+
+      showScreen('quiz-screen');
+      renderCurrentCard();
+    }
+
+    function retrySameCategory() {
+      startQuiz(currentCategory);
+    }
+
+    function retryWrongQuestions() {
+      const wrongIds = [...new Set(sessionResults.filter(r => !r.isCorrect).map(r => r.themeId))];
+      const themes = getAllThemes().filter(t => wrongIds.includes(t.id));
+      if (themes.length > 0) {
+        startQuiz(currentCategory, themes, '間違えた問題の復習');
+      }
+    }
+
+    function startWeaknessDrill() {
+      const weakThemes = getAllThemes().filter(t => getThemeStatus(t.id) !== 'mastered');
+      const selected = shuffle(weakThemes).slice(0, 15);
+      if (selected.length > 0) {
+        startQuiz('mix', selected, '苦手・未学習 集中特訓');
+      }
+    }
+
+    function startUnitDrill(unitNum) {
+      const themes = getAllThemes().filter(t => extractUnitNum(t.subTag) === unitNum);
+      if (themes.length > 0) {
+        startQuiz('mix', themes, `第${unitNum}章 集中演習`);
+      }
+    }
+
+    function renderCurrentCard() {
+      const stack = document.getElementById('card-stack');
+      stack.innerHTML = '';
+      isAnimating = false;
+
+      const total = sessionQuestions.length;
+      const q = sessionQuestions[currentIndex];
+      document.getElementById('quiz-progress-text').textContent = `${currentIndex + 1} / ${total}問`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+      if (currentIndex + 1 < total) {
+        const nextPreview = document.createElement('div');
+        nextPreview.className = 'absolute inset-0 bg-white rounded-3xl border border-slate-200/80 scale-[0.95] translate-y-2 opacity-60 pointer-events-none';
+        stack.appendChild(nextPreview);
+      }
+
+      const card = document.createElement('div');
+      card.id = 'active-card';
+      card.className = 'swipe-card relative w-full h-full bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between cursor-grab active:cursor-grabbing z-10';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <span class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-extrabold border border-blue-100 truncate">
+            ${q.subTag}
+          </span>
+          <span class="text-[11px] font-bold text-slate-400 shrink-0">Q.${currentIndex + 1}</span>
+        </div>
+
+        <div id="stamp-true" class="stamp absolute top-14 left-4 sm:left-5 border-4 border-emerald-500 text-emerald-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl -rotate-12 bg-white/85">
+          〇 正しい
+        </div>
+        <div id="stamp-false" class="stamp absolute top-14 right-4 sm:right-5 border-4 border-rose-500 text-rose-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl rotate-12 bg-white/85">
+          × 誤り
+        </div>
+
+        <div class="my-auto py-3 overflow-y-auto">
+          <p class="text-[15px] sm:text-lg font-bold text-slate-800 leading-relaxed tracking-wide">
+            ${q.question}
+          </p>
+        </div>
+
+        <div class="text-center text-[11px] font-bold text-slate-400 pt-2 border-t border-slate-100 shrink-0">
+          ← 左へスワイプで「×」 ｜ 右へスワイプで「〇」 →
+        </div>
+      `;
+
+      bindSwipeHandlers(card);
+      stack.appendChild(card);
+    }
+
+    function bindSwipeHandlers(card) {
+      let startX = 0, startY = 0, deltaX = 0, dragging = false, activePointerId = null;
+      const stampTrue = card.querySelector('#stamp-true');
+      const stampFalse = card.querySelector('#stamp-false');
+
+      card.addEventListener('pointerdown', e => {
+        if (isAnimating || isFeedbackOpen || dragging) return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        dragging = true;
+        activePointerId = e.pointerId;
+        startX = e.clientX;
+        startY = e.clientY;
+        deltaX = 0;
+        card.classList.remove('animating');
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      card.addEventListener('pointermove', e => {
+        if (!dragging || e.pointerId !== activePointerId) return;
+        deltaX = e.clientX - startX;
+        const deltaY = (e.clientY - startY) * 0.25;
+        card.style.transform = `translate(${deltaX}px, ${deltaY}px) rotate(${deltaX * 0.055}deg)`;
+
+        const opacity = Math.min(Math.abs(deltaX) / 80, 1);
+        if (deltaX > 0) {
+          stampTrue.style.opacity = opacity;
+          stampFalse.style.opacity = 0;
+        } else {
+          stampFalse.style.opacity = opacity;
+          stampTrue.style.opacity = 0;
+        }
+      });
+
+      const finishDrag = e => {
+        if (!dragging || (e && e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+        dragging = false;
+        activePointerId = null;
+        if (deltaX > 75) {
+          triggerAnswer(true);
+        } else if (deltaX < -75) {
+          triggerAnswer(false);
+        } else {
+          card.classList.add('animating');
+          card.style.transform = 'translate(0px, 0px) rotate(0deg)';
+          stampTrue.style.opacity = 0;
+          stampFalse.style.opacity = 0;
+        }
+        deltaX = 0;
+      };
+
+      card.addEventListener('pointerup', finishDrag);
+      card.addEventListener('pointercancel', finishDrag);
+    }
+
+    function triggerAnswer(userChoice) {
+      if (isAnimating || isFeedbackOpen) return;
+      isAnimating = true;
+
+      const card = document.getElementById('active-card');
+      const q = sessionQuestions[currentIndex];
+      const isCorrect = (userChoice === q.answer);
+
+      if (card) {
+        const stamp = card.querySelector(userChoice ? '#stamp-true' : '#stamp-false');
+        if (stamp) stamp.style.opacity = 1;
+      }
+
+      const prev = progressData[q.themeId] || { attempts: 0, correct: 0, lastCorrect: false };
+      const prevRecent = Array.isArray(prev.recentVariants) ? prev.recentVariants : [];
+      const nextRecent = [...prevRecent, q.variantIdx].slice(-2);
+
+      progressData[q.themeId] = {
+        attempts: prev.attempts + 1,
+        correct: prev.correct + (isCorrect ? 1 : 0),
+        lastCorrect: isCorrect,
+        recentVariants: nextRecent
+      };
+      saveProgress();
+
+      sessionResults.push({ ...q, userChoice, isCorrect });
+
+      if (card) {
+        card.classList.add('animating');
+        const flyX = userChoice ? 420 : -420;
+        card.style.transform = `translate(${flyX}px, 30px) rotate(${userChoice ? 20 : -20}deg)`;
+        card.style.opacity = '0';
+      }
+
+      setTimeout(() => openFeedbackModal(q, isCorrect), 210);
+    }
+
+    function openFeedbackModal(q, isCorrect) {
+      isFeedbackOpen = true;
+      const badge = document.getElementById('feedback-badge');
+      badge.className = isCorrect
+        ? 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black bg-emerald-100 text-emerald-700'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-black bg-rose-100 text-rose-700';
+      badge.textContent = isCorrect ? '🎉 正解！' : '💦 不正解…';
+
+      document.getElementById('feedback-correct-answer').textContent =
+        `正解：${q.answer ? '〇（正しい）' : '×（誤り）'}`;
+      document.getElementById('feedback-question').innerHTML = q.question;
+      document.getElementById('feedback-explanation').innerHTML = q.explanation;
+
+      const isLast = currentIndex >= sessionQuestions.length - 1;
+      document.getElementById('btn-next-text').textContent = isLast ? '学習結果を見る' : '次の問題へ';
+      const modal = document.getElementById('feedback-modal');
+      if (modal) modal.scrollTop = 0;
+      document.getElementById('feedback-overlay').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      if (!isFeedbackOpen) return;
+      isFeedbackOpen = false;
+      document.getElementById('feedback-overlay').classList.add('hidden');
+      currentIndex++;
+      if (currentIndex < sessionQuestions.length) {
+        renderCurrentCard();
+      } else {
+        renderResultScreen();
+      }
+    }
+
+    // iOS Safari でのカードスワイプ中の画面バウンス・横移動誤爆防止
+    const cardStackEl = document.getElementById('card-stack');
+    if (cardStackEl) {
+      cardStackEl.addEventListener('touchmove', e => {
+        e.preventDefault();
+      }, { passive: false });
+    }
+
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('quiz-screen').classList.contains('hidden')) return;
+      if (!isFeedbackOpen) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); triggerAnswer(false); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); triggerAnswer(true); }
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    function renderResultScreen() {
+      const total = sessionResults.length;
+      const correctCount = sessionResults.filter(r => r.isCorrect).length;
+      const rate = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      document.getElementById('result-category-badge').textContent = currentTitle;
+      document.getElementById('result-score').textContent = correctCount;
+      document.getElementById('result-total').textContent = total;
+      document.getElementById('result-rate').textContent = `${rate}%`;
+
+      let msg = '間違えたテーマを復習して物理の原理を定着させましょう！';
+      if (rate === 100) msg = 'パーフェクト！物理基礎の重要事項が完璧に定着しています！';
+      else if (rate >= 80) msg = '素晴らしい正答率です！この調子で全テーマ習得を目指しましょう。';
+      else if (rate >= 60) msg = 'あと一歩！間違えた問題の解説を確認しておきましょう。';
+      document.getElementById('result-message').textContent = msg;
+
+      const breakdownEl = document.getElementById('session-category-breakdown');
+      breakdownEl.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const items = sessionResults.filter(r => r.category === cat);
+        if (items.length === 0) return '';
+        const ok = items.filter(r => r.isCorrect).length;
+        const pct = Math.round((ok / items.length) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-[11px] font-bold text-slate-700 mb-1">
+              <span>${CATEGORY_META[cat].name}</span>
+              <span>${ok} / ${items.length}問 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${CATEGORY_META[cat].barColor} h-full rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const miniEl = document.getElementById('result-cumulative-mini');
+      miniEl.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const p = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        return `
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <div class="text-[10px] font-bold text-slate-500 truncate">${CATEGORY_META[cat].name}</div>
+            <div class="text-xs font-black text-slate-800 mt-0.5">${p}% <span class="text-[10px] font-normal text-slate-400">(${m}/${themes.length})</span></div>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('result-list');
+      listEl.innerHTML = sessionResults.map(r => `
+        <details class="bg-white rounded-2xl p-3.5 border ${r.isCorrect ? 'border-slate-200/80' : 'border-rose-200 bg-rose-50/20'} shadow-sm">
+          <summary class="list-none cursor-pointer flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-black mt-0.5 ${r.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+              ${r.isCorrect ? '〇' : '×'}
+            </span>
+            <div class="flex-1 text-xs font-bold text-slate-800 leading-relaxed">
+              <div class="text-[10px] text-slate-400 mb-0.5">${r.subTag}｜正解: ${r.answer ? '〇' : '×'}</div>
+              <div>${r.question}</div>
+            </div>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-slate-100 text-xs text-slate-600 leading-relaxed pl-8">
+            ${r.explanation}
+          </div>
+        </details>
+      `).join('');
+
+      const wrongCount = total - correctCount;
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (wrongCount > 0) {
+        retryBtn.classList.remove('hidden');
+        document.getElementById('wrong-count').textContent = wrongCount;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+
+      showScreen('result-screen');
+    }
+
+    function openAnalytics() {
+      const allThemes = getAllThemes();
+      const total = allThemes.length || 36;
+      let mastered = 0, review = 0, unanswered = 0;
+
+      allThemes.forEach(t => {
+        const st = getThemeStatus(t.id);
+        if (st === 'mastered') mastered++;
+        else if (st === 'review') review++;
+        else unanswered++;
+      });
+
+      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      document.getElementById('analytics-overall-rate').textContent = `${rate}%`;
+      document.getElementById('analytics-bar-mastered').style.width = `${(mastered / total) * 100}%`;
+      document.getElementById('analytics-bar-review').style.width = `${(review / total) * 100}%`;
+      document.getElementById('analytics-cnt-mastered').textContent = `${mastered}テーマ`;
+      document.getElementById('analytics-cnt-review').textContent = `${review}テーマ`;
+      document.getElementById('analytics-cnt-unanswered').textContent = `${unanswered}テーマ`;
+
+      const adviceEl = document.getElementById('analytics-advice');
+      if (mastered === total) {
+        adviceEl.textContent = '全36テーマを完全習得しました！ランダムミックスで知識の維持を続けましょう。';
+      } else if (review > 0) {
+        adviceEl.textContent = `現在「要復習」が${review}テーマあります。下の集中挑戦ボタンで弱点を潰すと一気に定着度が伸びます！`;
+      } else if (mastered > 0) {
+        adviceEl.textContent = `順調に習得が進んでいます！残り${unanswered}テーマの未学習単元にも挑戦してみましょう。`;
+      } else {
+        adviceEl.textContent = 'まずは4分野の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！';
+      }
+
+      const catContainer = document.getElementById('analytics-categories-container');
+      catContainer.innerHTML = Object.keys(CATEGORY_META).map(cat => {
+        const themes = QUESTION_BANK[cat] || [];
+        const tLen = themes.length || 1;
+        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const r = themes.filter(t => getThemeStatus(t.id) === 'review').length;
+        const pct = Math.round((m / tLen) * 100);
+        return `
+          <div>
+            <div class="flex justify-between items-center text-xs font-extrabold text-slate-700 mb-1">
+              <span>${CATEGORY_META[cat].name}（${CATEGORY_META[cat].range}）</span>
+              <span class="text-blue-700">${pct}% (${m}/${themes.length})</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+              <div class="bg-emerald-500 h-full" style="width:${(m / tLen) * 100}%"></div>
+              <div class="bg-rose-400 h-full" style="width:${(r / tLen) * 100}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const unitsEl = document.getElementById('analytics-units-list');
+      unitsEl.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(u => {
+        const uThemes = allThemes.filter(t => extractUnitNum(t.subTag) === u);
+        const m = uThemes.filter(t => getThemeStatus(t.id) === 'mastered').length;
+        const pct = uThemes.length > 0 ? Math.round((m / uThemes.length) * 100) : 0;
+        return `
+          <button type="button" onclick="startUnitDrill(${u})" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-blue-50/70 active:scale-[0.99] border border-slate-200/70 transition-all flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-slate-800 truncate">第${u}章：${UNIT_TITLES[u]}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">習得 ${m} / ${uThemes.length}テーマ</div>
+            </div>
+            <span class="text-xs font-black shrink-0 ${pct === 100 ? 'text-emerald-600' : 'text-slate-600'}">${pct}% →</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-practice-weak').disabled = (review + unanswered === 0);
+      showScreen('analytics-screen');
+    }
+
+    function confirmResetProgress() {
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function executeResetProgress() {
+      progressData = {};
+      saveProgress();
+      closeConfirmModal();
+      openAnalytics();
+      updateHomeStats();
+    }
+
+    function openMobileGuide() {
+      document.getElementById('mobile-guide-modal').classList.remove('hidden');
+    }
+
+    function closeMobileGuide() {
+      document.getElementById('mobile-guide-modal').classList.add('hidden');
+    }
+
+    // 初期化実行
+    setupMobilePWA();
+    loadProgress();
+    updateHomeStats();
+  </script>
+</body>
+</html>
