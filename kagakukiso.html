@@ -163,10 +163,10 @@
           <span>高校化学 〇×スワイプ</span>
         </h1>
         <p class="text-[11px] sm:text-xs font-bold text-teal-600 mt-0.5">
-          化学基礎版（第1章〜第7章｜4分野・全36テーマ）
+          化学基礎版（第1章〜第7章｜4分野・全43テーマ）
         </p>
         <p class="text-[11px] text-slate-500 mt-0.5">
-          右へスワイプで「〇」、左へスワイプで「×」
+          右へスワイプで「〇」、左へスワイプで「×」（累計3回正解で定着）
         </p>
       </div>
 
@@ -175,21 +175,25 @@
         <div class="flex items-center justify-between mb-1.5">
           <div class="flex items-center gap-1.5">
             <span class="text-sm">📊</span>
-            <span class="text-xs font-extrabold text-teal-950">累計の学習定着度（第1章〜第7章）</span>
+            <span class="text-xs font-extrabold text-teal-950">累計の学習定着度（3回正解で定着）</span>
           </div>
           <span class="text-[11px] font-bold text-teal-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
             詳細分析を見る
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </span>
         </div>
-        <!-- 全体プログレスバー -->
+        <!-- 全体4色プログレスバー（緑:定着 / 黄:学習中 / 赤:要復習 / 白:未学習） -->
         <div class="w-full h-2.5 bg-white rounded-full overflow-hidden flex border border-teal-100/80 mb-1.5">
           <div id="home-bar-mastered" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+          <div id="home-bar-learning" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
           <div id="home-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
         </div>
-        <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
-          <span>習得済み: <strong id="home-mastered-count" class="text-emerald-600">0</strong> / <span id="home-total-count">36</span>テーマ (<span id="home-mastered-rate">0%</span>)</span>
-          <span id="home-review-badge" class="text-rose-500 hidden">要復習: <strong id="home-review-count">0</strong>テーマ</span>
+        <div class="flex items-center justify-between gap-2 flex-wrap text-[11px] font-bold text-slate-600">
+          <span>定着済み: <strong id="home-mastered-count" class="text-emerald-600">0</strong> / <span id="home-total-count">43</span> (<span id="home-mastered-rate">0%</span>)</span>
+          <div class="flex items-center gap-2">
+            <span id="home-learning-badge" class="text-amber-600 hidden">学習中: <strong id="home-learning-count">0</strong></span>
+            <span id="home-review-badge" class="text-rose-500 hidden">要復習: <strong id="home-review-count">0</strong></span>
+          </div>
         </div>
       </button>
 
@@ -253,7 +257,7 @@
             <div class="flex-1 pr-2">
               <div class="flex items-center gap-2 mb-0.5 flex-wrap">
                 <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
-                  第5章（6テーマ・24種）
+                  第5章（10テーマ・40種）
                 </span>
                 <span id="home-cat-rate-acid_base" class="text-[11px] font-extrabold text-rose-100">定着度 0%</span>
               </div>
@@ -272,7 +276,7 @@
             <div class="flex-1 pr-2">
               <div class="flex items-center gap-2 mb-0.5 flex-wrap">
                 <span class="inline-block px-2 py-0.5 rounded-md bg-white/20 text-[10px] font-bold backdrop-blur-sm">
-                  第6章〜第7章（9テーマ・36種）
+                  第6章〜第7章（12テーマ・48種）
                 </span>
                 <span id="home-cat-rate-redox_battery" class="text-[11px] font-extrabold text-violet-100">定着度 0%</span>
               </div>
@@ -294,7 +298,7 @@
               </div>
               <div>
                 <h3 id="mix-btn-title" class="text-xs sm:text-sm font-bold">全範囲 ランダムミックス（10問）</h3>
-                <p class="text-[10px] sm:text-[11px] text-slate-300">第1章〜第7章（全36テーマ・144パターン）から出題</p>
+                <p class="text-[10px] sm:text-[11px] text-slate-300">第1章〜第7章（全43テーマ・172パターン）から出題</p>
               </div>
             </div>
             <svg class="w-4 h-4 text-slate-400 group-hover:text-white transition-colors shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -384,13 +388,18 @@
       <div id="feedback-overlay" class="hidden absolute inset-0 bg-slate-900/50 backdrop-blur-[2px] z-30 flex items-end sm:items-center justify-center p-3 sm:p-4">
         <div id="feedback-modal" class="scroll-touch w-full max-h-[86dvh] overflow-y-auto bg-white rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-100 animate-pop-in">
           <!-- 正誤バッジ -->
-          <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
             <div id="feedback-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-black">
               <!-- JSで挿入 -->
             </div>
             <div id="feedback-correct-answer" class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
               <!-- JSで挿入 -->
             </div>
+          </div>
+
+          <!-- 定着進捗ステータスバー（3回正解で定着） -->
+          <div id="feedback-mastery" class="mb-3 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 border">
+            <!-- JSで挿入 -->
           </div>
 
           <!-- 問題文の振り返り（小さく表示） -->
@@ -464,7 +473,7 @@
 
           <!-- 累計の4分野定着度ミニ比較（2x2グリッド） -->
           <div class="pt-2.5 border-t border-slate-100">
-            <div class="text-[10px] font-bold text-slate-400 mb-1.5">累計の分野別 習得率（第1章〜第7章）</div>
+            <div class="text-[10px] font-bold text-slate-400 mb-1.5">累計の分野別 定着率（累計3回正解で定着）</div>
             <div class="grid grid-cols-2 gap-2 text-center" id="result-cumulative-mini">
               <!-- JSで動的挿入 -->
             </div>
@@ -520,29 +529,37 @@
 
         <!-- 1. 総合定着度サマリー & 学習アドバイス -->
         <div class="bg-gradient-to-br from-teal-600 via-emerald-600 to-teal-700 rounded-2xl p-4 text-white shadow-lg">
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-1">
             <span class="text-xs font-bold text-teal-100">化学基礎 全範囲（第1章〜第7章）</span>
             <span id="analytics-overall-rate" class="text-xl font-black text-amber-300">0%</span>
           </div>
+          <div class="text-[10px] text-teal-100/90 mb-2">
+            ※累計3回正解で「定着済み」（直近で誤答すると「要復習」に戻ります）
+          </div>
 
-          <!-- 3色スタックバー（習得済み / 要復習 / 未学習） -->
+          <!-- 4色スタックバー（定着済み / 学習中 / 要復習 / 未学習） -->
           <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden flex mb-2.5">
             <div id="analytics-bar-mastered" class="bg-emerald-300 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="analytics-bar-learning" class="bg-amber-300 h-full transition-all duration-500" style="width: 0%"></div>
             <div id="analytics-bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%"></div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2 text-center bg-white/10 rounded-xl p-2 backdrop-blur-sm mb-3">
+          <div class="grid grid-cols-4 gap-1.5 text-center bg-white/10 rounded-xl p-2 backdrop-blur-sm mb-3">
             <div>
-              <div class="text-[10px] text-emerald-200 font-bold">● 習得済み</div>
-              <div id="analytics-cnt-mastered" class="text-sm font-black">0テーマ</div>
+              <div class="text-[10px] text-emerald-200 font-bold">● 定着</div>
+              <div id="analytics-cnt-mastered" class="text-xs sm:text-sm font-black">0</div>
             </div>
-            <div class="border-x border-white/15">
+            <div class="border-l border-white/15">
+              <div class="text-[10px] text-amber-200 font-bold">● 学習中</div>
+              <div id="analytics-cnt-learning" class="text-xs sm:text-sm font-black">0</div>
+            </div>
+            <div class="border-l border-white/15">
               <div class="text-[10px] text-rose-200 font-bold">● 要復習</div>
-              <div id="analytics-cnt-review" class="text-sm font-black">0テーマ</div>
+              <div id="analytics-cnt-review" class="text-xs sm:text-sm font-black">0</div>
             </div>
-            <div>
+            <div class="border-l border-white/15">
               <div class="text-[10px] text-teal-100 font-bold">● 未学習</div>
-              <div id="analytics-cnt-unanswered" class="text-sm font-black">36テーマ</div>
+              <div id="analytics-cnt-unanswered" class="text-xs sm:text-sm font-black">43</div>
             </div>
           </div>
 
@@ -555,9 +572,9 @@
 
         <!-- 2. 4分野別の詳細比較 -->
         <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm">
-          <h3 class="text-xs font-extrabold text-slate-800 mb-3 flex items-center justify-between">
-            <span>分野別の定着度・累計正答率</span>
-            <span class="text-[10px] font-bold text-slate-400">緑:習得 / 赤:要復習 / 灰:未学習</span>
+          <h3 class="text-xs font-extrabold text-slate-800 mb-3 flex items-center justify-between flex-wrap gap-1">
+            <span>分野別の定着度・進捗</span>
+            <span class="text-[10px] font-bold text-slate-400">緑:定着 / 黄:学習中 / 赤:要復習 / 灰:未学習</span>
           </h3>
           <div id="analytics-categories-container" class="space-y-4">
             <!-- JSで4分野のバーと指標を描画 -->
@@ -580,7 +597,7 @@
       <!-- 下部アクション（弱点克服モード） -->
       <div class="p-3.5 sm:p-4 bg-white border-t border-slate-200 space-y-2 shrink-0">
         <button type="button" id="btn-practice-weak" onclick="startWeaknessDrill()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-sm shadow-md shadow-rose-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none">
-          <span>🔥 苦手・要復習＋未学習の問題に集中挑戦（最大15問）</span>
+          <span>🔥 要復習・学習中・未学習に集中挑戦（最大15問）</span>
         </button>
       </div>
     </div>
@@ -593,7 +610,7 @@
         </div>
         <h3 class="text-base font-extrabold text-slate-900 mb-1.5">学習履歴をリセットしますか？</h3>
         <p class="text-xs text-slate-500 leading-relaxed mb-5">
-          化学基礎版のこれまでの正答数・習得済みステータス・章別データがすべて初期状態に戻ります。
+          化学基礎版のこれまでの正答数・定着ステータス・章別データがすべて初期状態に戻ります。
         </p>
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" onclick="closeConfirmModal()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors">
@@ -702,7 +719,7 @@
 
     /**
      * 高校化学 〇×問題データベース【化学基礎版 v1.0（4カテゴリ構成）】
-     * 全36テーマ × 同一暗記事項4バリエーション（〇2種・×2種）＝ 144パターン
+     * 全43テーマ × 同一暗記事項4バリエーション（〇2種・×2種）＝ 172パターン
      */
     const QUESTION_BANK = {
       "matter": [
@@ -1411,6 +1428,110 @@
               "explanation": "×（誤り）です。弱酸と弱塩基の滴定は中和点付近の pH ジャンプが非常に小さく不明瞭になるため、指示薬で正確に中和点を決めることはできません。"
             }
           ]
+        },
+        {
+          "id": "c5_7",
+          "subTag": "第5章｜pHの計算（酸・塩基の濃度と電離度）",
+          "variants": [
+            {
+              "question": "0.050 mol/L の酢酸水溶液（1価、電離度 α＝0.020）では、[H<sup>+</sup>]＝1 × 0.050 × 0.020 ＝ 1.0×10<sup>-3</sup> mol/L となるため、水溶液の pH は 3 である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。モル濃度 c〔mol/L〕、電離度 α の a 価の酸では [H<sup>+</sup>]＝acα で求められ、[H<sup>+</sup>]＝1.0×10<sup>-n</sup> mol/L のとき pH＝n となります。"
+            },
+            {
+              "question": "0.0050 mol/L の水酸化バリウム Ba(OH)<sub>2</sub> 水溶液（2価の強塩基、電離度 α＝1）では、[OH<sup>-</sup>]＝2 × 0.0050 × 1 ＝ 1.0×10<sup>-2</sup> mol/L（[H<sup>+</sup>]＝1.0×10<sup>-12</sup> mol/L）となるため、25℃での pH は 12 である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。b 価の塩基では [OH<sup>-</sup>]＝bcα で求められ、25℃で [OH<sup>-</sup>]＝1.0×10<sup>-2</sup> mol/L のとき [H<sup>+</sup>]＝1.0×10<sup>-12</sup> mol/L なので pH＝12 になります。"
+            },
+            {
+              "question": "0.050 mol/L の希硫酸 H<sub>2</sub>SO<sub>4</sub>（2価の強酸、電離度 α＝1）は、モル濃度が 0.050 mol/L であるため、水溶液の pH は 2 である。",
+              "answer": false,
+              "explanation": "×（誤り）です。硫酸は 2 価の強酸なので、[H<sup>+</sup>]＝acα＝2 × 0.050 × 1 ＝ 0.10 ＝ 1.0×10<sup>-1</sup> mol/L となり、pH は 1 です。"
+            },
+            {
+              "question": "0.010 mol/L の水酸化ナトリウム NaOH 水溶液（1価の強塩基、電離度 α＝1）は、[OH<sup>-</sup>]＝1.0×10<sup>-2</sup> mol/L となるため、25℃での pH は 2 である。",
+              "answer": false,
+              "explanation": "×（誤り）です。[OH<sup>-</sup>]＝1.0×10<sup>-2</sup> mol/L のとき、水素イオン濃度は [H<sup>+</sup>]＝1.0×10<sup>-12</sup> mol/L となるため、pH は 12（強い塩基性）です。"
+            }
+          ]
+        },
+        {
+          "id": "c5_8",
+          "subTag": "第5章｜3種類の塩の水溶液の液性とpHの大小",
+          "variants": [
+            {
+              "question": "同濃度の塩化アンモニウム NH<sub>4</sub>Cl、塩化ナトリウム NaCl、酢酸ナトリウム CH<sub>3</sub>COONa の水溶液を pH の小さい順に並べると、「NH<sub>4</sub>Cl ＜ NaCl ＜ CH<sub>3</sub>COONa」となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。強酸と弱塩基の塩 NH<sub>4</sub>Cl は酸性（pH＜7）、強酸と強塩基の塩 NaCl は中性（pH＝7）、弱酸と強塩基の塩 CH<sub>3</sub>COONa は塩基性（pH＞7）を示します。"
+            },
+            {
+              "question": "同濃度の硫酸水素ナトリウム NaHSO<sub>4</sub>、硝酸カリウム KNO<sub>3</sub>、炭酸水素ナトリウム NaHCO<sub>3</sub> の水溶液を pH の小さい順に並べると、「NaHSO<sub>4</sub> ＜ KNO<sub>3</sub> ＜ NaHCO<sub>3</sub>」となる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。強酸と強塩基の酸性塩 NaHSO<sub>4</sub> は電離して H<sup>+</sup> を生じるため酸性（pH＜7）、正塩 KNO<sub>3</sub> は中性（pH＝7）、弱酸と強塩基の酸性塩 NaHCO<sub>3</sub> は塩基性（pH＞7）を示します。"
+            },
+            {
+              "question": "同濃度の炭酸ナトリウム Na<sub>2</sub>CO<sub>3</sub>、硫酸カリウム K<sub>2</sub>SO<sub>4</sub>、硫酸銅(II) CuSO<sub>4</sub> の水溶液を pH の小さい順に並べると、「Na<sub>2</sub>CO<sub>3</sub> ＜ K<sub>2</sub>SO<sub>4</sub> ＜ CuSO<sub>4</sub>」となる。",
+              "answer": false,
+              "explanation": "×（誤り）です。大小が逆です。CuSO<sub>4</sub>（強酸と弱塩基の塩：酸性）＜ K<sub>2</sub>SO<sub>4</sub>（強酸と強塩基の塩：中性）＜ Na<sub>2</sub>CO<sub>3</sub>（弱酸と強塩基の塩：塩基性）の順になります。"
+            },
+            {
+              "question": "同濃度の炭酸水素ナトリウム NaHCO<sub>3</sub>、塩化ナトリウム NaCl、塩化アンモニウム NH<sub>4</sub>Cl の水溶液を pH の小さい順に並べると、「NaHCO<sub>3</sub> ＜ NaCl ＜ NH<sub>4</sub>Cl」となる。",
+              "answer": false,
+              "explanation": "×（誤り）です。NaHCO<sub>3</sub> は組成上「酸性塩」ですが、弱酸（H<sub>2</sub>CO<sub>3</sub>）と強塩基（NaOH）の塩なので水溶液は塩基性（pH＞7）を示します。正しい順は「NH<sub>4</sub>Cl ＜ NaCl ＜ NaHCO<sub>3</sub>」です。"
+            }
+          ]
+        },
+        {
+          "id": "c5_9",
+          "subTag": "第5章｜酸・塩基の分類と酸化物の水との反応",
+          "variants": [
+            {
+              "question": "シュウ酸 H<sub>2</sub>C<sub>2</sub>O<sub>4</sub> は2価の弱酸、リン酸 H<sub>3</sub>PO<sub>4</sub> は3価の弱酸（中程度の強さの酸）、水酸化カルシウム Ca(OH)<sub>2</sub> は2価の強塩基に分類される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。塩酸・硝酸（1価）と硫酸（2価）が強酸、水酸化ナトリウム・水酸化カリウム（1価）と水酸化カルシウム（2価）が強塩基です。"
+            },
+            {
+              "question": "水酸化銅(II) Cu(OH)<sub>2</sub> は水に溶けにくいが酸と反応するため2価の弱塩基に分類され、酸化カルシウム CaO は水と反応して Ca(OH)<sub>2</sub> を生じる塩基性酸化物である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。金属元素の酸化物（Na<sub>2</sub>O、CaO）は水と反応して塩基を生じる塩基性酸化物、非金属元素の酸化物（CO<sub>2</sub>、SO<sub>2</sub>）は水と反応して酸を生じる酸性酸化物です。"
+            },
+            {
+              "question": "硫酸 H<sub>2</sub>SO<sub>4</sub> は2価の強酸であるため、水溶液中では第1段階・第2段階ともに100%完全に電離し、2段階とも不可逆の矢印（→）で表される。",
+              "answer": false,
+              "explanation": "×（誤り）です。2価以上の酸は段階的に電離し、硫酸は第1段階がほぼ完全電離（H<sub>2</sub>SO<sub>4</sub> → H<sup>+</sup> + HSO<sub>4</sub><sup>-</sup>）、第2段階は一部電離（HSO<sub>4</sub><sup>-</sup> ⇄ H<sup>+</sup> + SO<sub>4</sub><sup>2-</sup>）となります。"
+            },
+            {
+              "question": "二酸化硫黄 SO<sub>2</sub> や二酸化炭素 CO<sub>2</sub> は塩基性酸化物に分類され、水と反応すると水酸化物イオン OH<sup>-</sup> を生じて塩基性を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。CO<sub>2</sub> と SO<sub>2</sub> は非金属元素の酸化物（酸性酸化物）であり、水と反応して炭酸 H<sub>2</sub>CO<sub>3</sub> や亜硫酸 H<sub>2</sub>SO<sub>3</sub> を生じ、酸性を示します。"
+            }
+          ]
+        },
+        {
+          "id": "c5_10",
+          "subTag": "第5章｜中和滴定の器具とpH指示薬の色変化",
+          "variants": [
+            {
+              "question": "中和滴定において、一定体積を正確にはかり取るホールピペットと滴下体積を読み取るビュレットは、純水でぬれている場合は使用する溶液で内部を2〜3回すすぐ（共洗い）必要がある。",
+              "answer": true,
+              "explanation": "〇（正しい）です。一方、正確な濃度の溶液を調製するメスフラスコや、反応を行うコニカルビーカーは純水でぬれていてもかまいません。"
+            },
+            {
+              "question": "pH指示薬の変色は、メチルオレンジ（pH 3.1〜4.4）とメチルレッド（pH 4.2〜6.2）が「赤→黄」、ブロモチモールブルー（pH 6.0〜7.6）が「黄→青」、フェノールフタレイン（pH 8.0〜9.8）が「無色→赤」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。酸性側から塩基性側へ変化するときの4種類の指示薬の変色域と色の組み合わせは頻出です。"
+            },
+            {
+              "question": "中和滴定では、正確な濃度の溶液を調製するメスフラスコや、溶液を反応させるコニカルビーカーも、使用前に用いる溶液で共洗いしなければならない。",
+              "answer": false,
+              "explanation": "×（誤り）です。メスフラスコやコニカルビーカーを共洗いすると溶質の物質量が変わってしまうため、純水でぬれたまま使用します。"
+            },
+            {
+              "question": "ブロモチモールブルー（BTB）は pH 6.0 未満の酸性で青色、pH 7.6 より大きい塩基性で黄色を示し、フェノールフタレインは酸性で赤色、塩基性で無色を示す。",
+              "answer": false,
+              "explanation": "×（誤り）です。色が逆です。ブロモチモールブルーは酸性で「黄色」・塩基性で「青色」、フェノールフタレインは酸性で「無色」・塩基性で「赤色」を示します。"
+            }
+          ]
         }
       ],
       "redox_battery": [
@@ -1647,6 +1768,84 @@
               "explanation": "×（誤り）です。Al<sup>3+</sup> は水溶液中で電気分解しても析出しないため、融解した氷晶石に Al<sub>2</sub>O<sub>3</sub> を溶かして水を含まない状態で電気分解する「溶融塩電解」によって製造します。"
             }
           ]
+        },
+        {
+          "id": "c6_5",
+          "subTag": "第6章｜金属のイオン化列（順番）と水・空気との反応",
+          "variants": [
+            {
+              "question": "金属のイオン化傾向が大きい順（イオン化列）は、「Li ＞ K ＞ Ca ＞ Na ＞ Mg ＞ Al ＞ Zn ＞ Fe ＞ Ni ＞ Sn ＞ Pb ＞ (H<sub>2</sub>) ＞ Cu ＞ Hg ＞ Ag ＞ Pt ＞ Au」である。",
+              "answer": true,
+              "explanation": "〇（正しい）です。このイオン化列の順番をもとに、空気・水・酸との反応性や電池の正極・負極の決まり方が導かれます。"
+            },
+            {
+              "question": "イオン化列において、Li・K・Ca・Na は空気中で常温でも速やかに酸化され、Pt と Au は空気中で強熱しても酸化されない。",
+              "answer": true,
+              "explanation": "〇（正しい）です。空気との反応は、Li〜Na が常温で速やかに酸化、Mg が加熱により酸化、Al〜Ag が強熱により酸化、Pt・Au が反応しません。"
+            },
+            {
+              "question": "金属のイオン化列の順番において、亜鉛 Zn はアルミニウム Al よりもイオン化傾向が大きく、鉛 Pb はスズ Sn よりもイオン化傾向が大きい。",
+              "answer": false,
+              "explanation": "×（誤り）です。正しくは「Al ＞ Zn」「Sn ＞ Pb」の順（Li ＞ K ＞ Ca ＞ Na ＞ Mg ＞ Al ＞ Zn ＞ Fe ＞ Ni ＞ Sn ＞ Pb）です。"
+            },
+            {
+              "question": "金属のイオン化列において、銅 Cu は水素 (H<sub>2</sub>) よりもイオン化傾向が大きく、水銀 Hg と銀 Ag では銀 Ag の方がイオン化傾向が大きい。",
+              "answer": false,
+              "explanation": "×（誤り）です。正しくは「(H<sub>2</sub>) ＞ Cu ＞ Hg ＞ Ag ＞ Pt ＞ Au」の順です。"
+            }
+          ]
+        },
+        {
+          "id": "c6_6",
+          "subTag": "第6章｜代表的な酸化剤・還元剤の半反応式と色の変化",
+          "variants": [
+            {
+              "question": "ヨウ化カリウム KI 水溶液は還元剤としてはたらき（2I<sup>-</sup> → I<sub>2</sub> + 2e<sup>-</sup>）、無色の水溶液から褐色のヨウ素 I<sub>2</sub> を生じる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。ほかにも硫酸鉄(II)（Fe<sup>2+</sup> → Fe<sup>3+</sup> + e<sup>-</sup>）や塩化スズ(II)（Sn<sup>2+</sup> → Sn<sup>4+</sup> + 2e<sup>-</sup>）、シュウ酸（(COOH)<sub>2</sub> → 2CO<sub>2</sub> + 2H<sup>+</sup> + 2e<sup>-</sup>）などが代表的な還元剤です。"
+            },
+            {
+              "question": "過マンガン酸カリウム KMnO<sub>4</sub> は硫酸酸性水溶液中では Mn<sup>2+</sup>（無色〜淡桃色）に還元されるが、中性または塩基性水溶液中では黒褐色の MnO<sub>2</sub> に還元される。",
+              "answer": true,
+              "explanation": "〇（正しい）です。中性・塩基性での半反応式は「MnO<sub>4</sub><sup>-</sup> + 2H<sub>2</sub>O + 3e<sup>-</sup> → MnO<sub>2</sub> + 4OH<sup>-</sup>」となります。"
+            },
+            {
+              "question": "濃硝酸が酸化剤としてはたらくときは一酸化窒素 NO が生じ、希硝酸が酸化剤としてはたらくときは二酸化窒素 NO<sub>2</sub> が生じる。",
+              "answer": false,
+              "explanation": "×（誤り）です。生成物が逆です。濃硝酸では二酸化窒素 NO<sub>2</sub>（HNO<sub>3</sub> + H<sup>+</sup> + e<sup>-</sup> → NO<sub>2</sub> + H<sub>2</sub>O）、希硝酸では一酸化窒素 NO（HNO<sub>3</sub> + 3H<sup>+</sup> + 3e<sup>-</sup> → NO + 2H<sub>2</sub>O）が生じます。"
+            },
+            {
+              "question": "硫酸酸性のニクロム酸カリウム K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> 水溶液が酸化剤としてはたらくと、赤橙色の Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup> が還元されて無色の Cr<sup>3+</sup> になる。",
+              "answer": false,
+              "explanation": "×（誤り）です。Cr<sub>2</sub>O<sub>7</sub><sup>2-</sup>（赤橙色）が還元されて生じる Cr<sup>3+</sup> の水溶液は「緑色」になります（無色〜淡桃色になるのは KMnO<sub>4</sub> の Mn<sup>2+</sup> です）。"
+            }
+          ]
+        },
+        {
+          "id": "c7_6",
+          "subTag": "第7章｜鉄・銅・アルミニウムの製錬と反応式",
+          "variants": [
+            {
+              "question": "鉄の製錬では、溶鉱炉でコークスから生じた CO により酸化鉄(III)を還元（Fe<sub>2</sub>O<sub>3</sub> + 3CO → 2Fe + 3CO<sub>2</sub>）して炭素を約 4% 含む銑鉄を得て、さらに転炉で酸素を吹き込み炭素分を減らして鋼をつくる。",
+              "answer": true,
+              "explanation": "〇（正しい）です。溶鉱炉内で 2C + O<sub>2</sub> → 2CO により生じた一酸化炭素 CO が還元剤としてはたらきます。"
+            },
+            {
+              "question": "アルミニウムの製錬では、ボーキサイトから得たアルミナ Al<sub>2</sub>O<sub>3</sub> を融解した氷晶石 Na<sub>3</sub>AlF<sub>6</sub> に溶かし、炭素電極を用いて溶融塩電解することで陰極に Al を析出させる（Al<sup>3+</sup> + 3e<sup>-</sup> → Al）。",
+              "answer": true,
+              "explanation": "〇（正しい）です。このとき陽極では炭素電極が反応し、C + O<sup>2-</sup> → CO + 2e<sup>-</sup>（または C + 2O<sup>2-</sup> → CO<sub>2</sub> + 4e<sup>-</sup>）の反応が起こります。"
+            },
+            {
+              "question": "溶鉱炉から取り出されたばかりの「鋼」には炭素が約 4% 含まれていて硬くてもろいため、転炉で酸素を吹き込んで炭素を減らすことで、粘り強い「銑鉄」がつくられる。",
+              "answer": false,
+              "explanation": "×（誤り）です。名称が逆です。溶鉱炉で得られる炭素約 4% の鉄が「銑鉄」、転炉で酸素を吹き込んで炭素分を減らした粘り強い鉄が「鋼」です。"
+            },
+            {
+              "question": "銅の電解精錬では、粗銅（Cu 99%程度）を陰極、純銅を陽極にして硫酸酸性の CuSO<sub>4</sub> 水溶液を電気分解することで、陽極に純度 99.99% 以上の純銅を析出させる。",
+              "answer": false,
+              "explanation": "×（誤り）です。極板が逆です。「粗銅を陽極（Cu → Cu<sup>2+</sup> + 2e<sup>-</sup>）、純銅を陰極（Cu<sup>2+</sup> + 2e<sup>-</sup> → Cu）」にして電気分解し、陰極に純銅を析出させます。"
+            }
+          ]
         }
       ]
     };
@@ -1689,6 +1888,8 @@
     };
 
     const STORAGE_KEY = 'chemquiz_basic_4cat_v1';
+    const MASTERY_COUNT = 3; // 定着に必要な累計正解数
+
     let progressData = {};
     let questionLimit = 10;
     let currentCategory = 'matter';
@@ -1729,10 +1930,51 @@
       return list;
     }
 
+    /**
+     * 4段階ステータス判定
+     * - unanswered: 未学習（attempts === 0）
+     * - review:     要復習（直近不正解 または 累計正解0回）※定着後に誤答した場合もここに戻る
+     * - mastered:   定着済み（直近正解 かつ 累計3回以上正解）
+     * - learning:   学習中（直近正解 かつ 累計1〜2回正解）
+     */
     function getThemeStatus(id) {
       const rec = progressData[id];
       if (!rec || !rec.attempts) return 'unanswered';
-      return rec.lastCorrect ? 'mastered' : 'review';
+      const correct = rec.correct || 0;
+      if (!rec.lastCorrect || correct === 0) return 'review';
+      if (correct >= MASTERY_COUNT) return 'mastered';
+      return 'learning';
+    }
+
+    function getProgressDots(correctCount) {
+      const filled = Math.min(correctCount || 0, MASTERY_COUNT);
+      return '●'.repeat(filled) + '○'.repeat(MASTERY_COUNT - filled);
+    }
+
+    function getStatusBadgeHTML(id) {
+      const rec = progressData[id] || { attempts: 0, correct: 0 };
+      const st = getThemeStatus(id);
+      const dots = getProgressDots(rec.correct);
+      const capped = Math.min(rec.correct || 0, MASTERY_COUNT);
+
+      if (st === 'mastered') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold shrink-0">定着 ${dots}</span>`;
+      }
+      if (st === 'learning') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-extrabold shrink-0">学習中 ${dots} (${capped}/${MASTERY_COUNT})</span>`;
+      }
+      if (st === 'review') {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-extrabold shrink-0">要復習 ${dots} (${capped}/${MASTERY_COUNT})</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 text-[10px] font-bold shrink-0">未学習 ${dots}</span>`;
+    }
+
+    function countThemeStatuses(themes) {
+      const counts = { mastered: 0, learning: 0, review: 0, unanswered: 0 };
+      themes.forEach(t => {
+        counts[getThemeStatus(t.id)]++;
+      });
+      return counts;
     }
 
     function extractUnitNum(subTag) {
@@ -1780,37 +2022,43 @@
 
     function updateHomeStats() {
       const allThemes = getAllThemes();
-      const total = allThemes.length || 36;
-      let mastered = 0;
-      let review = 0;
+      const total = allThemes.length || 43;
+      const counts = countThemeStatuses(allThemes);
 
-      allThemes.forEach(t => {
-        const st = getThemeStatus(t.id);
-        if (st === 'mastered') mastered++;
-        else if (st === 'review') review++;
-      });
-
-      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
-      document.getElementById('home-mastered-count').textContent = mastered;
+      const rate = total > 0 ? Math.round((counts.mastered / total) * 100) : 0;
+      document.getElementById('home-mastered-count').textContent = counts.mastered;
       document.getElementById('home-total-count').textContent = total;
       document.getElementById('home-mastered-rate').textContent = `${rate}%`;
-      document.getElementById('home-bar-mastered').style.width = `${(mastered / total) * 100}%`;
-      document.getElementById('home-bar-review').style.width = `${(review / total) * 100}%`;
+      document.getElementById('home-bar-mastered').style.width = `${(counts.mastered / total) * 100}%`;
+      document.getElementById('home-bar-learning').style.width = `${(counts.learning / total) * 100}%`;
+      document.getElementById('home-bar-review').style.width = `${(counts.review / total) * 100}%`;
+
+      const learningBadge = document.getElementById('home-learning-badge');
+      if (counts.learning > 0) {
+        learningBadge.classList.remove('hidden');
+        document.getElementById('home-learning-count').textContent = counts.learning;
+      } else {
+        learningBadge.classList.add('hidden');
+      }
 
       const reviewBadge = document.getElementById('home-review-badge');
-      if (review > 0) {
+      if (counts.review > 0) {
         reviewBadge.classList.remove('hidden');
-        document.getElementById('home-review-count').textContent = review;
+        document.getElementById('home-review-count').textContent = counts.review;
       } else {
         reviewBadge.classList.add('hidden');
       }
 
       Object.keys(CATEGORY_META).forEach(cat => {
         const themes = QUESTION_BANK[cat] || [];
-        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
-        const pct = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        const c = countThemeStatuses(themes);
+        const pct = themes.length > 0 ? Math.round((c.mastered / themes.length) * 100) : 0;
         const el = document.getElementById(`home-cat-rate-${cat}`);
-        if (el) el.textContent = `定着度 ${pct}%`;
+        if (el) {
+          el.textContent = c.learning > 0
+            ? `定着度 ${pct}%（学習中 ${c.learning}）`
+            : `定着度 ${pct}%`;
+        }
       });
     }
 
@@ -1849,10 +2097,9 @@
         currentTitle = CATEGORY_META[category]?.name || '演習モード';
       }
 
-      const shuffled = shuffle(pool);
-      const selected = (!customThemes && questionLimit !== 'all')
-        ? shuffled.slice(0, Number(questionLimit))
-        : shuffled;
+      const selected = customThemes
+        ? pool
+        : (questionLimit !== 'all' ? shuffle(pool).slice(0, Number(questionLimit)) : shuffle(pool));
 
       sessionQuestions = selected.map(buildQuestionFromTheme);
       currentIndex = 0;
@@ -1872,22 +2119,26 @@
 
     function retryWrongQuestions() {
       const wrongIds = [...new Set(sessionResults.filter(r => !r.isCorrect).map(r => r.themeId))];
-      const themes = getAllThemes().filter(t => wrongIds.includes(t.id));
+      const themes = shuffle(getAllThemes().filter(t => wrongIds.includes(t.id)));
       if (themes.length > 0) {
         startQuiz(currentCategory, themes, '間違えた問題の復習');
       }
     }
 
     function startWeaknessDrill() {
-      const weakThemes = getAllThemes().filter(t => getThemeStatus(t.id) !== 'mastered');
-      const selected = shuffle(weakThemes).slice(0, 15);
+      const all = getAllThemes();
+      // 優先順：要復習（赤） → 学習中（黄） → 未学習（灰）
+      const reviewThemes = shuffle(all.filter(t => getThemeStatus(t.id) === 'review'));
+      const learningThemes = shuffle(all.filter(t => getThemeStatus(t.id) === 'learning'));
+      const unansweredThemes = shuffle(all.filter(t => getThemeStatus(t.id) === 'unanswered'));
+      const selected = [...reviewThemes, ...learningThemes, ...unansweredThemes].slice(0, 15);
       if (selected.length > 0) {
-        startQuiz('mix', selected, '苦手・未学習 集中特訓');
+        startQuiz('mix', selected, '要復習・学習中 集中特訓');
       }
     }
 
     function startUnitDrill(unitNum) {
-      const themes = getAllThemes().filter(t => extractUnitNum(t.subTag) === unitNum);
+      const themes = shuffle(getAllThemes().filter(t => extractUnitNum(t.subTag) === unitNum));
       if (themes.length > 0) {
         startQuiz('mix', themes, `第${unitNum}章 集中演習`);
       }
@@ -1909,21 +2160,28 @@
         stack.appendChild(nextPreview);
       }
 
+      const statusBadge = getStatusBadgeHTML(q.themeId);
+
       const card = document.createElement('div');
       card.id = 'active-card';
       card.className = 'swipe-card relative w-full h-full bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 flex flex-col justify-between cursor-grab active:cursor-grabbing z-10';
       card.innerHTML = `
-        <div class="flex items-center justify-between gap-2 shrink-0">
-          <span class="inline-block px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-[11px] font-extrabold border border-teal-100 truncate">
-            ${q.subTag}
-          </span>
-          <span class="text-[11px] font-bold text-slate-400 shrink-0">Q.${currentIndex + 1}</span>
+        <div class="space-y-1.5 shrink-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-block px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 text-[11px] font-extrabold border border-teal-100 truncate">
+              ${q.subTag}
+            </span>
+            <span class="text-[11px] font-bold text-slate-400 shrink-0">Q.${currentIndex + 1}</span>
+          </div>
+          <div class="flex items-center justify-end">
+            ${statusBadge}
+          </div>
         </div>
 
-        <div id="stamp-true" class="stamp absolute top-14 left-4 sm:left-5 border-4 border-emerald-500 text-emerald-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl -rotate-12 bg-white/85">
+        <div id="stamp-true" class="stamp absolute top-16 left-4 sm:left-5 border-4 border-emerald-500 text-emerald-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl -rotate-12 bg-white/85">
           〇 正しい
         </div>
-        <div id="stamp-false" class="stamp absolute top-14 right-4 sm:right-5 border-4 border-rose-500 text-rose-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl rotate-12 bg-white/85">
+        <div id="stamp-false" class="stamp absolute top-16 right-4 sm:right-5 border-4 border-rose-500 text-rose-500 font-black text-2xl sm:text-3xl px-3.5 py-1 rounded-2xl rotate-12 bg-white/85">
           × 誤り
         </div>
 
@@ -2010,17 +2268,20 @@
       }
 
       const prev = progressData[q.themeId] || { attempts: 0, correct: 0, lastCorrect: false };
+      const prevStatus = getThemeStatus(q.themeId);
       const prevRecent = Array.isArray(prev.recentVariants) ? prev.recentVariants : [];
       const nextRecent = [...prevRecent, q.variantIdx].slice(-2);
+      const newCorrect = (prev.correct || 0) + (isCorrect ? 1 : 0);
 
       progressData[q.themeId] = {
-        attempts: prev.attempts + 1,
-        correct: prev.correct + (isCorrect ? 1 : 0),
+        attempts: (prev.attempts || 0) + 1,
+        correct: newCorrect,
         lastCorrect: isCorrect,
         recentVariants: nextRecent
       };
       saveProgress();
 
+      const newStatus = getThemeStatus(q.themeId);
       sessionResults.push({ ...q, userChoice, isCorrect });
 
       if (card) {
@@ -2030,10 +2291,11 @@
         card.style.opacity = '0';
       }
 
-      setTimeout(() => openFeedbackModal(q, isCorrect), 210);
+      const masteryInfo = { prevStatus, newStatus, correctCount: newCorrect };
+      setTimeout(() => openFeedbackModal(q, isCorrect, masteryInfo), 210);
     }
 
-    function openFeedbackModal(q, isCorrect) {
+    function openFeedbackModal(q, isCorrect, masteryInfo) {
       isFeedbackOpen = true;
       const badge = document.getElementById('feedback-badge');
       badge.className = isCorrect
@@ -2043,6 +2305,35 @@
 
       document.getElementById('feedback-correct-answer').textContent =
         `正解：${q.answer ? '〇（正しい）' : '×（誤り）'}`;
+
+      // 定着ステータスフィードバック表示
+      const masteryEl = document.getElementById('feedback-mastery');
+      const { prevStatus, newStatus, correctCount } = masteryInfo;
+      const dots = getProgressDots(correctCount);
+
+      if (newStatus === 'mastered') {
+        masteryEl.className = 'mb-3 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 border bg-emerald-50 border-emerald-200 text-emerald-800';
+        let label = '';
+        if (correctCount === MASTERY_COUNT && prevStatus !== 'mastered') {
+          label = `🎉 定着達成！（累計${MASTERY_COUNT}回正解）`;
+        } else if (prevStatus !== 'mastered') {
+          label = `✨ 定着済みに復帰！（累計${correctCount}回正解）`;
+        } else {
+          label = `✅ 定着済みキープ（累計${correctCount}回正解）`;
+        }
+        masteryEl.innerHTML = `<span>${label}</span><span class="tracking-widest shrink-0">${dots}</span>`;
+      } else if (newStatus === 'learning') {
+        const remain = MASTERY_COUNT - correctCount;
+        masteryEl.className = 'mb-3 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 border bg-amber-50 border-amber-200 text-amber-800';
+        masteryEl.innerHTML = `<span>📘 学習中：定着まであと ${remain} 回（${correctCount}/${MASTERY_COUNT}）</span><span class="tracking-widest shrink-0">${dots}</span>`;
+      } else {
+        masteryEl.className = 'mb-3 px-3 py-2 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 border bg-rose-50 border-rose-200 text-rose-800';
+        const label = correctCount >= MASTERY_COUNT
+          ? '🔁 要復習に戻りました（次1回正解で定着復帰）'
+          : `🔁 要復習（現在 ${correctCount}/${MASTERY_COUNT} 回正解）`;
+        masteryEl.innerHTML = `<span>${label}</span><span class="tracking-widest shrink-0">${dots}</span>`;
+      }
+
       document.getElementById('feedback-question').innerHTML = q.question;
       document.getElementById('feedback-explanation').innerHTML = q.explanation;
 
@@ -2094,9 +2385,9 @@
       document.getElementById('result-total').textContent = total;
       document.getElementById('result-rate').textContent = `${rate}%`;
 
-      let msg = '間違えたテーマを復習して知識を定着させましょう！';
-      if (rate === 100) msg = 'パーフェクト！基礎知識が完璧に定着しています！';
-      else if (rate >= 80) msg = '素晴らしい正答率です！この調子で全テーマ習得を目指しましょう。';
+      let msg = '間違えたテーマを復習して、累計3回正解の定着を目指しましょう！';
+      if (rate === 100) msg = 'パーフェクト！繰り返して全テーマの完全定着を目指しましょう！';
+      else if (rate >= 80) msg = '素晴らしい正答率です！学習中のテーマもあと少しで定着します。';
       else if (rate >= 60) msg = 'あと一歩！間違えた問題の解説を確認しておきましょう。';
       document.getElementById('result-message').textContent = msg;
 
@@ -2122,12 +2413,13 @@
       const miniEl = document.getElementById('result-cumulative-mini');
       miniEl.innerHTML = Object.keys(CATEGORY_META).map(cat => {
         const themes = QUESTION_BANK[cat] || [];
-        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
-        const p = themes.length > 0 ? Math.round((m / themes.length) * 100) : 0;
+        const c = countThemeStatuses(themes);
+        const p = themes.length > 0 ? Math.round((c.mastered / themes.length) * 100) : 0;
+        const learningNote = c.learning > 0 ? ` <span class="text-[10px] font-bold text-amber-600">学習中${c.learning}</span>` : '';
         return `
           <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
             <div class="text-[10px] font-bold text-slate-500 truncate">${CATEGORY_META[cat].name}</div>
-            <div class="text-xs font-black text-slate-800 mt-0.5">${p}% <span class="text-[10px] font-normal text-slate-400">(${m}/${themes.length})</span></div>
+            <div class="text-xs font-black text-slate-800 mt-0.5">${p}% <span class="text-[10px] font-normal text-slate-400">(${c.mastered}/${themes.length})</span>${learningNote}</div>
           </div>
         `;
       }).join('');
@@ -2139,8 +2431,11 @@
             <span class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-xs font-black mt-0.5 ${r.isCorrect ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
               ${r.isCorrect ? '〇' : '×'}
             </span>
-            <div class="flex-1 text-xs font-bold text-slate-800 leading-relaxed">
-              <div class="text-[10px] text-slate-400 mb-0.5">${r.subTag}｜正解: ${r.answer ? '〇' : '×'}</div>
+            <div class="flex-1 text-xs font-bold text-slate-800 leading-relaxed min-w-0">
+              <div class="flex items-center justify-between gap-1.5 flex-wrap mb-1">
+                <span class="text-[10px] text-slate-400">${r.subTag}｜正解: ${r.answer ? '〇' : '×'}</span>
+                ${getStatusBadgeHTML(r.themeId)}
+              </div>
               <div>${r.question}</div>
             </div>
           </summary>
@@ -2164,31 +2459,28 @@
 
     function openAnalytics() {
       const allThemes = getAllThemes();
-      const total = allThemes.length || 36;
-      let mastered = 0, review = 0, unanswered = 0;
+      const total = allThemes.length || 43;
+      const counts = countThemeStatuses(allThemes);
 
-      allThemes.forEach(t => {
-        const st = getThemeStatus(t.id);
-        if (st === 'mastered') mastered++;
-        else if (st === 'review') review++;
-        else unanswered++;
-      });
-
-      const rate = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const rate = total > 0 ? Math.round((counts.mastered / total) * 100) : 0;
       document.getElementById('analytics-overall-rate').textContent = `${rate}%`;
-      document.getElementById('analytics-bar-mastered').style.width = `${(mastered / total) * 100}%`;
-      document.getElementById('analytics-bar-review').style.width = `${(review / total) * 100}%`;
-      document.getElementById('analytics-cnt-mastered').textContent = `${mastered}テーマ`;
-      document.getElementById('analytics-cnt-review').textContent = `${review}テーマ`;
-      document.getElementById('analytics-cnt-unanswered').textContent = `${unanswered}テーマ`;
+      document.getElementById('analytics-bar-mastered').style.width = `${(counts.mastered / total) * 100}%`;
+      document.getElementById('analytics-bar-learning').style.width = `${(counts.learning / total) * 100}%`;
+      document.getElementById('analytics-bar-review').style.width = `${(counts.review / total) * 100}%`;
+      document.getElementById('analytics-cnt-mastered').textContent = `${counts.mastered}`;
+      document.getElementById('analytics-cnt-learning').textContent = `${counts.learning}`;
+      document.getElementById('analytics-cnt-review').textContent = `${counts.review}`;
+      document.getElementById('analytics-cnt-unanswered').textContent = `${counts.unanswered}`;
 
       const adviceEl = document.getElementById('analytics-advice');
-      if (mastered === total) {
-        adviceEl.textContent = '全36テーマを完全習得しました！ランダムミックスで知識の維持を続けましょう。';
-      } else if (review > 0) {
-        adviceEl.textContent = `現在「要復習」が${review}テーマあります。下の集中挑戦ボタンで弱点を潰すと一気に定着度が伸びます！`;
-      } else if (mastered > 0) {
-        adviceEl.textContent = `順調に習得が進んでいます！残り${unanswered}テーマの未学習単元にも挑戦してみましょう。`;
+      if (counts.mastered === total) {
+        adviceEl.textContent = '全43テーマが完全定着しました！ランダムミックスで知識の維持を続けましょう。';
+      } else if (counts.review > 0) {
+        adviceEl.textContent = `現在「要復習」が${counts.review}テーマ、「学習中」が${counts.learning}テーマあります。下の集中挑戦ボタンで要復習と定着間近のテーマを一気に仕上げましょう！`;
+      } else if (counts.learning > 0) {
+        adviceEl.textContent = `「学習中」が${counts.learning}テーマあります！あと1〜2回の正解で定着済みになるので、下の集中挑戦ボタンで仕上げましょう。`;
+      } else if (counts.mastered > 0) {
+        adviceEl.textContent = `順調に定着が進んでいます！残り${counts.unanswered}テーマの未学習単元にも挑戦してみましょう。`;
       } else {
         adviceEl.textContent = 'まずは4分野の問題に挑戦して、自分の得意・苦手単元を可視化しましょう！';
       }
@@ -2197,18 +2489,24 @@
       catContainer.innerHTML = Object.keys(CATEGORY_META).map(cat => {
         const themes = QUESTION_BANK[cat] || [];
         const tLen = themes.length || 1;
-        const m = themes.filter(t => getThemeStatus(t.id) === 'mastered').length;
-        const r = themes.filter(t => getThemeStatus(t.id) === 'review').length;
-        const pct = Math.round((m / tLen) * 100);
+        const c = countThemeStatuses(themes);
+        const pct = Math.round((c.mastered / tLen) * 100);
         return `
           <div>
             <div class="flex justify-between items-center text-xs font-extrabold text-slate-700 mb-1">
               <span>${CATEGORY_META[cat].name}（${CATEGORY_META[cat].range}）</span>
-              <span class="text-teal-700">${pct}% (${m}/${themes.length})</span>
+              <span class="text-teal-700">${pct}% (${c.mastered}/${themes.length})</span>
             </div>
-            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
-              <div class="bg-emerald-500 h-full" style="width:${(m / tLen) * 100}%"></div>
-              <div class="bg-rose-400 h-full" style="width:${(r / tLen) * 100}%"></div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex mb-1">
+              <div class="bg-emerald-500 h-full transition-all duration-300" style="width:${(c.mastered / tLen) * 100}%"></div>
+              <div class="bg-amber-400 h-full transition-all duration-300" style="width:${(c.learning / tLen) * 100}%"></div>
+              <div class="bg-rose-400 h-full transition-all duration-300" style="width:${(c.review / tLen) * 100}%"></div>
+            </div>
+            <div class="flex items-center gap-2.5 text-[10px] font-bold text-slate-500">
+              <span class="text-emerald-600">定着 ${c.mastered}</span>
+              <span class="text-amber-600">学習中 ${c.learning}</span>
+              <span class="text-rose-500">要復習 ${c.review}</span>
+              <span class="text-slate-400">未学習 ${c.unanswered}</span>
             </div>
           </div>
         `;
@@ -2217,20 +2515,31 @@
       const unitsEl = document.getElementById('analytics-units-list');
       unitsEl.innerHTML = [1, 2, 3, 4, 5, 6, 7].map(u => {
         const uThemes = allThemes.filter(t => extractUnitNum(t.subTag) === u);
-        const m = uThemes.filter(t => getThemeStatus(t.id) === 'mastered').length;
-        const pct = uThemes.length > 0 ? Math.round((m / uThemes.length) * 100) : 0;
+        const uLen = uThemes.length || 1;
+        const c = countThemeStatuses(uThemes);
+        const pct = Math.round((c.mastered / uLen) * 100);
         return `
-          <button type="button" onclick="startUnitDrill(${u})" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-teal-50/70 active:scale-[0.99] border border-slate-200/70 transition-all flex items-center justify-between gap-2">
-            <div class="min-w-0">
+          <button type="button" onclick="startUnitDrill(${u})" class="w-full text-left p-2.5 rounded-xl bg-slate-50 hover:bg-teal-50/70 active:scale-[0.99] border border-slate-200/70 transition-all">
+            <div class="flex items-center justify-between gap-2 mb-1">
               <div class="text-xs font-extrabold text-slate-800 truncate">第${u}章：${UNIT_TITLES[u]}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">習得 ${m} / ${uThemes.length}テーマ</div>
+              <span class="text-xs font-black shrink-0 ${pct === 100 ? 'text-emerald-600' : 'text-slate-600'}">${pct}% →</span>
             </div>
-            <span class="text-xs font-black shrink-0 ${pct === 100 ? 'text-emerald-600' : 'text-slate-600'}">${pct}% →</span>
+            <div class="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden flex mb-1">
+              <div class="bg-emerald-500 h-full" style="width:${(c.mastered / uLen) * 100}%"></div>
+              <div class="bg-amber-400 h-full" style="width:${(c.learning / uLen) * 100}%"></div>
+              <div class="bg-rose-400 h-full" style="width:${(c.review / uLen) * 100}%"></div>
+            </div>
+            <div class="text-[10px] font-bold text-slate-500 flex items-center gap-2">
+              <span class="text-emerald-600">定着 ${c.mastered}</span>
+              <span class="text-amber-600">学習中 ${c.learning}</span>
+              <span class="text-rose-500">要復習 ${c.review}</span>
+              <span class="text-slate-400">/ 計${uThemes.length}テーマ</span>
+            </div>
           </button>
         `;
       }).join('');
 
-      document.getElementById('btn-practice-weak').disabled = (review + unanswered === 0);
+      document.getElementById('btn-practice-weak').disabled = (counts.review + counts.learning + counts.unanswered === 0);
       showScreen('analytics-screen');
     }
 
